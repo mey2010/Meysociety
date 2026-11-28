@@ -3426,3 +3426,6 @@ img.asm__p.asm__mir { backface-visibility: visible; -webkit-backface-visibility:
 .tr__tripH { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); }
 .tr__rm { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; font-size: 20px; line-height: 1; color: #fff; background: rgb(255 255 255 / .12); }
 .tr__trip label, .tr__trip input { min-width: 0; max-width: 100%; }
+/* map window: no coordinates, the button centred */
+.pop .btn, .pop #popBook { justify-self: center; margin-top: 6px; }
+.pop__fine { text-align: center; }

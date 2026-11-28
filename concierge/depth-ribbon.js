@@ -214,7 +214,7 @@ export function createDepthRibbon(root, opts = {}) {
    (title, line, buttons) changes with the card, not after it. */
 export function createInfiniteSpiral(root, opts = {}) {
   const o = { items: [], speed: .55, radius: 190, cardWidth: 230, cardHeight: 230, verticalSpacing: 78, perspective: 1000,
-    cardsPerTurn: 7, cardRadius: 22, centerScale: 1.18, edgeFade: .3, edgeBlur: 5, scroll: true, autoplay: 0, onFront: null, onPick: null, ...opts };
+    cardsPerTurn: 7, cardRadius: 22, centerScale: 1.18, edgeFade: .3, edgeBlur: 5, scroll: true, home: 0, autoplay: 0, onFront: null, onPick: null, ...opts };
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b), mod = (v, d) => ((v % d) + d) % d;
   const sstep = (a, b, v) => { const x = clamp((v - a) / (b - a || 1), 0, 1); return x * x * (3 - 2 * x); };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -240,7 +240,7 @@ export function createInfiniteSpiral(root, opts = {}) {
       else target = coast.from + (coast.goal - coast.from) * (1 - Math.exp(-FRICTION * tau));
     } else if (!dragging && now > idleAt) target += (Math.round(target) - target) * (1 - Math.exp(-dt * 6));   // settle square on a card
     // on its own, the spiral glides to the next service every few seconds while nobody touches it
-    if (o.autoplay && !reduced && !drag && !coast && !held && N > 1) { if (!autoAt) autoAt = now + o.autoplay * 1000; else if (now >= autoAt) { target = Math.round(target) + 1; idleAt = 0; autoAt = now + o.autoplay * 1000; } } else autoAt = 0;
+    if (o.autoplay && !reduced && !drag && !coast && !held && N > 1) { if (!autoAt) autoAt = now + o.autoplay * 1000; else if (now >= autoAt) { target = Math.round(target) + 1; idleAt = 0; autoMoved = true; autoAt = now + o.autoplay * 1000; } } else autoAt = 0;
     prog += (target - prog) * (reduced ? 1 : 1 - Math.exp(-dt * (dragging || coast ? 24 : 11)));
     if (N) {
       const half = N / 2, fit = Math.min(1, W / (o.cardWidth * 2.6), H / (o.cardHeight * 2.1)), rr = Math.min(o.radius, Math.max(72, W * .36)) * fit;
@@ -262,10 +262,15 @@ export function createInfiniteSpiral(root, opts = {}) {
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(render); };
   new ResizeObserver(() => { measure(); wake(); }).observe(root);
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) wake(); }, { threshold: .02 }).observe(root);
+  /* home: the card waiting in front whenever the spiral comes into view; while the page is still scrolling towards it,
+     it stays put on that card, so the visitor always lands on it (until they touch the spiral themselves) */
+  let touched = false, autoMoved = false;
+  const toHome = () => { if (!N) return; coast = null; const h = mod(o.home, N), cur = Math.round(target); let d = h - mod(cur, N); if (d > N / 2) d -= N; if (d < -N / 2) d += N;
+    target = prog = cur + d; idleAt = 0; autoAt = performance.now() + (o.autoplay || 0) * 1000; wake(); };
+  new IntersectionObserver(([en]) => { const was = visible; visible = en.isIntersecting; if (visible && !was) { touched = autoMoved = false; toHome(); } if (visible) wake(); }, { threshold: .02 }).observe(root);
   // the page scroll turns the helix while it is on screen
   let lastY = scrollY;
-  addEventListener("scroll", () => { const y = scrollY, d = y - lastY; lastY = y; if (!o.scroll || !visible || !d || drag?.moved || coast) return;
+  addEventListener("scroll", () => { const y = scrollY, d = y - lastY; lastY = y; if (visible && !touched && !autoMoved && !drag) { autoAt = performance.now() + (o.autoplay || 0) * 1000; return; } /* still arriving: hold the home card */ if (!o.scroll || !visible || !d || drag?.moved || coast) return;
     target += clamp(d * (o.speed / .55) / Math.max(o.verticalSpacing * 2, 1), -1.5, 1.5); idleAt = performance.now() + 160; autoAt = performance.now() + 3000; wake(); }, { passive: true });
   /* Dragging: a sideways swipe on a phone (an angle up to ~55° from horizontal still counts as sideways, so a
      slightly slanted swipe never scrolls the page by mistake; a clearly vertical one scrolls the page as usual),
@@ -273,7 +278,7 @@ export function createInfiniteSpiral(root, opts = {}) {
      flick moves one or two services, a long fast one spins through several, always landing square on a card. */
   const FRICTION = 2.4, PX = () => o.cardWidth * .55;
   let drag = null, coast = null, dragged = false;
-  const grab = (x, y) => { coast = null; drag = { x, y, moved: false, samples: [], from: target }; dragged = false; };
+  const grab = (x, y) => { touched = true; coast = null; drag = { x, y, moved: false, samples: [], from: target }; dragged = false; };
   const moveBy = dx => { const d = drag; d.moved = true; dragged = true; target -= dx / PX();
     const now = performance.now(); d.samples.push([now, target]); while (d.samples.length > 2 && now - d.samples[0][0] > 110) d.samples.shift();
     idleAt = now + 120; autoAt = now + 6000; wake(); };
@@ -303,8 +308,8 @@ export function createInfiniteSpiral(root, opts = {}) {
   // a tap (not a drag) on a card: the one in front is picked, another one is brought to the front
   root.addEventListener("click", e => { if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
     const c = e.target.closest?.(".infinite-spiral__item"); if (!c) return; const i = +c.dataset.i; if (i === front) o.onPick?.(i); else goTo(i); }, true);
-  const goTo = i => { if (!N) return; coast = null; const cur = Math.round(target), c = mod(cur, N); let d = i - c; if (d > N / 2) d -= N; if (d < -N / 2) d += N; target = cur + d; idleAt = 0; autoAt = performance.now() + 6000; wake(); };
-  const by = d => { coast = null; target = Math.round(target) + d; idleAt = 0; autoAt = performance.now() + 6000; wake(); };
+  const goTo = i => { if (!N) return; touched = true; coast = null; const cur = Math.round(target), c = mod(cur, N); let d = i - c; if (d > N / 2) d -= N; if (d < -N / 2) d += N; target = cur + d; idleAt = 0; autoAt = performance.now() + 6000; wake(); };
+  const by = d => { touched = true; coast = null; target = Math.round(target) + d; idleAt = 0; autoAt = performance.now() + 6000; wake(); };
   root.tabIndex = 0; root.addEventListener("keydown", e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); by(d); } });
   measure(); setItems(o.items);
   // hold(true) pauses the glide (a finger or the mouse on the buttons below); any touch on the spiral restarts its count
