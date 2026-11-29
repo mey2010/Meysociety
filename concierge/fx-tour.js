@@ -250,6 +250,7 @@ export function initFormenteraTour({ onBook } = {}) {
   const bar = () => root.querySelector(".fx__bar");
   function frame() {
     raf = 0; const vh = scroller.clientHeight, top = scroller.scrollTop;
+    root.style.setProperty("--dim", Math.min(1, top / (vh * .85)).toFixed(3));   // the video steps back to the dotted white page as the reading starts
     if (!REDUCED) for (const im of parEls) {       // the photos drift a little slower than the page
       const r = im.parentElement.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) continue;
       const k = (r.top + r.height / 2 - vh / 2) / vh; im.style.transform = `translate3d(0, ${(k * -9).toFixed(2)}%, 0) scale(1.18)`;
@@ -321,7 +322,7 @@ export function initFormenteraTour({ onBook } = {}) {
     if (!root) create();
     build(); lastFocus = document.activeElement;
     root.hidden = false; document.documentElement.classList.add("fx-open");
-    scroller.scrollTop = 0; root.querySelector(".fx__lb").hidden = true; onScroll();
+    scroller.scrollTop = 0; root.style.setProperty("--dim", 0); root.querySelector(".fx__lb").hidden = true; onScroll();
     warm();
     video.play().catch(() => {});
     requestAnimationFrame(() => root.querySelector(".fx__x").focus({ preventScroll: true }));

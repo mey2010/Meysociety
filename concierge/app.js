@@ -581,7 +581,7 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     };
   } catch { fallback(); }
   onRealResize(() => post({ type: "size", ...state() }));
-  addEventListener("scroll", () => { if (!past) post({ type: "scroll", scrollY }); }, { passive: true });   // past the first screen the dots are hidden: nothing to move
+  addEventListener("scroll", () => { if (!past && !root.classList.contains("svc-page")) post({ type: "scroll", scrollY }); }, { passive: true });   // past the first screen the dots are hidden: nothing to move
   addEventListener("pointermove", e => post({ type: "pointer", x: e.clientX / innerWidth - .5, y: e.clientY / innerHeight - .5 }), { passive: true });
   addEventListener("pointerdown", e => {
     if (e.target.closest("a, button, input, textarea, .map, .pop, .staggered-menu-panel, .modal, .dash")) return;
@@ -591,13 +591,25 @@ const TURN = 1400; window.__logoLoader = logoLoader;
   /* below the first screen the dots have faded to almost nothing: there the canvas stops drawing and is taken out
      of the page altogether, so a phone has one less full-screen layer to keep painted while scrolling fast */
   const root = document.documentElement; let past = null;
-  const vis = () => post({ type: "visible", visible: !document.hidden && !root.classList.contains("is-covered") && !past });
+  const vis = () => post({ type: "visible", visible: !document.hidden && (root.classList.contains("svc-page") || (!root.classList.contains("is-covered") && !past)) });
   // the dot canvas is hidden on its own (a class on <html> restyled the whole page in one frame mid-scroll)
   const drapes = document.getElementsByClassName("drape"), touchMQ = matchMedia("(pointer: coarse), (hover: none)");
-  const checkPast = () => { const p = scrollY > innerHeight * 1.05; if (p !== past) { past = p; for (const d of drapes) d.style.visibility = p && touchMQ.matches ? "hidden" : ""; vis(); } };
+  const checkPast = () => { if (root.classList.contains("svc-page")) return; const p = scrollY > innerHeight * 1.05; if (p !== past) { past = p; for (const d of drapes) d.style.visibility = p && touchMQ.matches ? "hidden" : ""; vis(); } };
   // read once per frame, not on every scroll event: reading scrollY inside the event forced a layout each time
   let pastTick = false; addEventListener("scroll", () => { if (!pastTick) { pastTick = true; requestAnimationFrame(() => { pastTick = false; checkPast(); }); } }, { passive: true }); checkPast();
   document.addEventListener("visibilitychange", vis); document.addEventListener("coverchange", vis);
+  /* the service pages (fleet, villas, transfers, Formentera, chef) sit on the very same background as the top of the
+     home page: while one is open the dot canvas comes forward under it, on white, drawn as it is on the first screen */
+  let onPage = false;
+  const pageSync = () => {
+    const fl = document.getElementById("fleet"), open = (fl && !fl.hidden) || root.classList.contains("fx-open");
+    if (open === onPage) return; onPage = open; root.classList.toggle("svc-page", open);
+    for (const d of drapes) { d.classList.toggle("drape--page", open); if (open) d.style.visibility = ""; }
+    if (open) { post({ type: "scroll", scrollY: 0 }); post({ type: "visible", visible: !document.hidden }); }
+    else { past = null; checkPast(); post({ type: "scroll", scrollY }); vis(); }
+  };
+  const pmo = new MutationObserver(pageSync); pmo.observe(root, { attributes: true, attributeFilter: ["class"] });
+  { const fl = document.getElementById("fleet"); if (fl) pmo.observe(fl, { attributes: true, attributeFilter: ["hidden"] }); }
 }
 
 // glass buttons float only while on screen, and hold still while the page is scrolling
