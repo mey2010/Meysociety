@@ -856,7 +856,7 @@ const SVC_TREE = [
     { value: "motos-all", label: "Ver toda la flota", icon: "jetski" },
     { value: "motos-seadoo", label: "Sea-Doo", icon: "jetski" }, { value: "motos-yamaha", label: "Yamaha", icon: "jetski" } ] },
   { label: "Villas", svc: "villas", children: [
-    { value: "villas-ver", label: "Ver algunas villas", icon: "villa" },
+    { value: "villas-ver", label: "Ver villas", icon: "villa" },
     { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Molí", icon: "villa2" } ] },
   { label: "Coches y motos", svc: "coches", children: [
     { value: "coches-all", label: "Ver toda la flota", icon: "car" },

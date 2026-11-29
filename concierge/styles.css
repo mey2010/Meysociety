@@ -3429,3 +3429,41 @@ img.asm__p.asm__mir { backface-visibility: visible; -webkit-backface-visibility:
 /* map window: no coordinates, the button centred */
 .pop .btn, .pop #popBook { justify-self: center; margin-top: 6px; }
 .pop__fine { text-align: center; }
+
+/* ================= service pages (fleet, villas, jet skis, cars, transfers, Formentera, private chef) =================
+   "Aurora índigo": lighter and softer than the old navy, built only from the logo — a lavender-indigo base with a cyan
+   glow from the top left and a violet one from the bottom right, so white text keeps strong contrast */
+:root { --svc-bg:
+  radial-gradient(95% 60% at 8% -4%, rgb(120 199 228 / .34), transparent 60%),
+  radial-gradient(85% 65% at 104% 96%, rgb(171 80 219 / .36), transparent 62%),
+  radial-gradient(70% 50% at 50% 42%, rgb(81 92 159 / .42), transparent 72%),
+  linear-gradient(168deg, #3d439d 0%, #312e84 48%, #2c2574 100%); }
+.fleet, .fleet--scroll { background: var(--svc-bg); background-color: #312e84; }
+.chef { background: var(--svc-bg); background-color: #312e84; }
+.chef__shade { background: linear-gradient(180deg, rgb(49 46 132 / .25) 0%, rgb(49 46 132 / .55) 45%, #322d82 92%), radial-gradient(120% 80% at 50% 0%, transparent 40%, rgb(171 80 219 / .22)); }
+.chef__shade::after { background: #322d82; }
+.chef__promise li, .chef__where li { background: linear-gradient(170deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04)); box-shadow: inset 0 0 0 1px rgb(217 220 239 / .22), 0 20px 40px -28px rgb(13 10 56 / .7); }
+.chef__how li, .chef__chips li { background: rgb(255 255 255 / .08); }
+.chef__vs li, .chef__open li { background: rgb(255 255 255 / .07); }
+.chef__open { background: radial-gradient(120% 140% at 50% 0%, rgb(120 199 228 / .28), rgb(171 80 219 / .22) 60%, rgb(255 255 255 / .04)); }
+.fx { background: var(--svc-bg); background-color: #312e84; }
+.fx__sec { background: rgb(49 46 132 / .55); box-shadow: inset 0 0 0 1px rgb(217 220 239 / .2), 0 24px 50px -24px rgb(13 10 56 / .6); }
+
+/* transfers: "También la vuelta" as the same outlined pill as "Añadir otro trayecto", in the logo's pink-violet */
+.tr__form .tr__check { justify-self: center; display: inline-flex; align-items: center; gap: 10px; width: auto; height: 46px; padding: 0 20px; border-radius: 99px; cursor: pointer;
+  font: 600 15px var(--sans); letter-spacing: 0; color: #fff; box-shadow: inset 0 0 0 1.5px rgb(171 80 219 / .8); }
+.tr__form .tr__check:hover, .tr__form .tr__check:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--violet); background: rgb(171 80 219 / .16); }
+.tr__form .tr__check input { accent-color: var(--violet); }
+
+/* service cards: the two buttons swap colours (the first one filled, the second one outlined) */
+.svc-ribbon__btns .btn--glass { color: #fff !important; background: linear-gradient(140deg, var(--royal), var(--indigo) 70%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(120 199 228 / .35), 0 10px 26px -10px rgb(30 36 187 / .7) !important; }
+.svc-ribbon__btns .btn--primary { color: var(--royal) !important; background: transparent !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--royal) 55%, transparent) !important; }
+.svc-ribbon__btns .btn--primary::before { display: none; }
+html[data-theme="dark"] .svc-ribbon__btns .btn--primary { color: #fff !important; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5) !important; }
+/* the services arrows stay inside the page (they showed through the full-screen pages on top) */
+.svc-ribbon__nav { z-index: 2; isolation: isolate; } .svc-ribbon__nav .stack__nav { z-index: 1; }
+/* the transfer suggestion reads as one natural line, no stretched gaps */
+.tr__sug { text-align: left !important; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
+@media (max-width: 700px) { .svc-ribbon__btns { gap: 8px; } .svc-ribbon__btns .btn { --h: 46px; height: 46px; padding: 0 15px; font-size: 14px; white-space: nowrap; } }
+@media (max-width: 380px) { .svc-ribbon__over { padding-inline: 10px !important; } .svc-ribbon__btns { gap: 6px; } .svc-ribbon__btns .btn { padding: 0 12px; font-size: 13.5px; } }

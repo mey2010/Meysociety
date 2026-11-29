@@ -257,6 +257,7 @@ const D = {
   "Escríbeme por WhatsApp": ["Message me on WhatsApp", "Scrivimi su WhatsApp", "Écrivez-moi sur WhatsApp", "Schreib mir auf WhatsApp"],
   "Ver toda la flota": ["See the whole fleet", "Vedi tutta la flotta", "Voir toute la flotte", "Die ganze Flotte ansehen"],
   "Ver algunas villas": ["See some villas", "Vedi alcune ville", "Voir quelques villas", "Einige Villen ansehen"],
+  "Ver villas": ["See villas", "Vedi ville", "Voir les villas", "Villen ansehen"],
   "Todas": ["All", "Tutte", "Toutes", "Alle"],
   "Toda la flota": ["The whole fleet", "Tutta la flotta", "Toute la flotte", "Die ganze Flotte"],
   "Ver todos los servicios": ["See all services", "Vedi tutti i servizi", "Voir tous les services", "Alle Services ansehen"],
