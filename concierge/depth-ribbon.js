@@ -401,3 +401,107 @@ export function attachPixelCard(card, opts = {}) {
     if (st.visible && !introDone && s.intro && !reduce) { introDone = true; build(); st.introAt = st.time + s.introDelay / 1000; }
     if (st.visible) wake(); }).observe(card);
 }
+
+/* FluxLines (React Bits), rewritten without React: glowing contour lines of a slowly churning fluid, drawn by one
+   WebGL2 shader. The cursor curls the lines around it and a click stirs a swirl. Used as the "water" behind the boats
+   and the water toys. Returns { destroy } — or null where WebGL2 is not available (the page keeps its plain colour). */
+export function createFluxLines(container, opts = {}) {
+  const s = { colors: ["#ffffff"], speed: .5, scale: 1.6, turbulence: 1, fluidity: .1, rimWidth: .2, sharpness: 2.5, shimmer: 1.5, glow: 2, lineWidth: 1,
+    flow: "down", opacity: 1, mouseInteraction: true, mouseStrength: 1, mouseRadius: .35, mouseDampening: .15, clickSwirl: true, intro: true, lightMode: false, dpr: 0, ...opts };
+  const MAX = 8, FLOW = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] }, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const canvas = document.createElement("canvas"); canvas.className = "flux-lines-canvas"; canvas.setAttribute("aria-hidden", "true"); container.appendChild(canvas);
+  const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+  if (!gl) { canvas.remove(); return null; }
+  const VS = `#version 300 es
+in vec2 aPosition; void main() { gl_Position = vec4(aPosition, 0.0, 1.0); }`;
+  const FS = `#version 300 es
+precision highp float; precision highp int;
+uniform vec2 uResolution; uniform float uTime; uniform vec2 uFlow; uniform float uSpeed; uniform float uScale; uniform float uTurbulence; uniform float uFluidity;
+uniform float uRimWidth; uniform float uSharpness; uniform float uShimmer; uniform float uGlow; uniform float uLine; uniform float uMaxHalf;
+uniform vec3 uColors[${MAX}]; uniform int uColorCount; uniform vec4 uMagnet; uniform vec4 uSwirl; uniform float uReveal; uniform float uLight; uniform float uOpacity;
+out vec4 outColor;
+float hash(vec3 p3) { p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.zyx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float smin(float a, float b, float k) { float r = exp2(-a / k) + exp2(-b / k); return -k * log2(r); }
+float sinlerp(float a, float b, float w) { return mix(a, b, (sin(w * 3.14159265 - 3.14159265 / 2.0) + 1.0) / 2.0); }
+float vn(vec2 p, float s, float seed) { vec2 c = floor(p / s); vec2 r = mod(p, s);
+  float g1 = hash(vec3(c, seed)); float g2 = hash(vec3(c.x + 1.0, c.y, seed)); float g3 = hash(vec3(c.x + 1.0, c.y + 1.0, seed)); float g4 = hash(vec3(c.x, c.y + 1.0, seed));
+  return sinlerp(sinlerp(g1, g2, r.x / s), sinlerp(g4, g3, r.x / s), r.y / s); }
+float dbn(vec2 p, float s, float seed) { float o = s / 2.0;
+  return (2.0 * vn(p, s, seed) + 1.5 * vn(p + vec2(o, o), s, seed + 0.1) + 1.25 * vn(p + vec2(-o, o), s, seed + 0.2) + 1.125 * vn(p + vec2(o, -o), s, seed + 0.3) + vn(p + vec2(-o, -o), s, seed + 0.4)) / 7.0; }
+vec3 palette(float h) { float x = clamp(h, 0.0, 1.0) * float(uColorCount - 1); int i = int(floor(x)); int j = min(i + 1, uColorCount - 1); return mix(uColors[i], uColors[j], smoothstep(0.0, 1.0, x - float(i))); }
+void main() {
+  float ref = 700.0 / max(uScale, 0.05); vec2 frag = gl_FragCoord.xy;
+  vec2 toM = (frag - uMagnet.xy) / uResolution.y; float pull = uMagnet.z * exp(-dot(toM, toM) / (uMagnet.w * uMagnet.w));
+  if (pull > 0.001) { float a = pull * 0.55; float c = cos(a); float s = sin(a); frag = uMagnet.xy + mat2(c, s, -s, c) * (frag - uMagnet.xy); }
+  if (uSwirl.w > 0.0) { vec2 d = frag - uSwirl.xy; float a = uSwirl.w * exp(-dot(d, d) / (uSwirl.z * uSwirl.z)); float c = cos(a); float s = sin(a); frag = uSwirl.xy + mat2(c, s, -s, c) * d; }
+  vec2 p = frag / uResolution.y * ref; float spd = 200.0 * uSpeed; float t = uTime; vec2 dir = uFlow; vec2 perp = vec2(-dir.y, dir.x);
+  float d1 = vn(p + perp * (t * spd), 60.0, 10.0) * 50.0 * uTurbulence; float d2 = vn(p - perp * (t * spd), 120.0, 15.0) * 100.0 * uTurbulence;
+  float peaks = dbn(p + d1 + dir * (t * spd * 0.5), 40.0, 1.0); float peaks2 = dbn(p + d2 - dir * (t * spd * 0.5), 40.0, 0.0);
+  float field = smin(peaks, peaks2, max(uFluidity, 0.001));
+  float slope = length(vec2(dFdx(field), dFdy(field))); float gap = abs(field - 0.4); float pixels = gap / max(slope, 1e-6);
+  float halfBand = max(uRimWidth, 0.001) * 0.5; float across = max(gap / halfBand, pixels / uMaxHalf); float band = 5.0 * uRimWidth * (1.0 - across);
+  float reveal = smoothstep(0.2, 0.85, pull); float shim = vn(p + dir * (t * spd * 0.5), 60.0, 12.0) * uShimmer * (1.0 - reveal * 0.75);
+  float lit = clamp(band - shim, 0.0, 1.0); float glow = pow(lit, uSharpness) * uGlow * (1.0 + reveal * 0.25);
+  float core = uLine > 0.0 ? smoothstep(uLine + 0.75, uLine - 0.75, pixels) * max(smoothstep(0.08, 0.6, glow), reveal) : 0.0;
+  float shine = clamp(glow, 0.0, 1.0); float energy = max(shine * shine, core * 0.85) * uReveal;
+  vec3 tint = palette(clamp(0.5 + (peaks - peaks2) * 0.8, 0.0, 1.0));
+  if (uLight > 0.5) { float chroma = max(tint.r, max(tint.g, tint.b)) - min(tint.r, min(tint.g, tint.b));
+    vec3 ink = mix(vec3(0.07, 0.07, 0.08), tint * 0.55, clamp(chroma * 1.6, 0.0, 1.0)); float cover = energy * uOpacity; outColor = vec4(ink * cover, cover); return; }
+  vec3 light = tint * energy * uOpacity; outColor = vec4(light, max(light.r, max(light.g, light.b)));
+}`;
+  const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return gl.getShaderParameter(x, gl.COMPILE_STATUS) ? x : null; };
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS), prog = gl.createProgram();
+  if (!vs || !fs) { canvas.remove(); return null; }
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.bindAttribLocation(prog, 0, "aPosition"); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return null; }
+  const u = {}; for (let i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i < n; i++) { const info = gl.getActiveUniform(prog, i); u[info.name.replace("[0]", "")] = gl.getUniformLocation(prog, info.name); }
+  const vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const rgb = c => { probe.clearRect(0, 0, 1, 1); probe.fillStyle = "#000"; probe.fillStyle = c; probe.fillRect(0, 0, 1, 1); const d = probe.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; };
+  const pal = new Float32Array(MAX * 3); const cols = s.colors.slice(0, MAX); cols.forEach((c, i) => pal.set(rgb(c), i * 3));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, flow = FLOW[s.flow] || FLOW.down;
+  const pointer = { x: 0, y: 0, inside: false }, magnet = { x: 0, y: 0, active: 0 }, swirl = { x: 0, y: 0, age: 10 };
+  let time = 0, reveal = s.intro && !reduce ? 0 : 1, raf = 0, last = 0, visible = true, dead = false;
+  function render() {
+    const ratio = canvas.width / Math.max(1, container.clientWidth), it = Math.min(1, reveal);
+    gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(prog); gl.bindVertexArray(vao);
+    gl.uniform2f(u.uResolution, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform2f(u.uFlow, flow[0], flow[1]);
+    gl.uniform1f(u.uSpeed, s.speed); gl.uniform1f(u.uScale, s.scale); gl.uniform1f(u.uTurbulence, s.turbulence); gl.uniform1f(u.uFluidity, s.fluidity);
+    gl.uniform1f(u.uRimWidth, s.rimWidth); gl.uniform1f(u.uSharpness, s.sharpness); gl.uniform1f(u.uShimmer, s.shimmer); gl.uniform1f(u.uGlow, s.glow);
+    gl.uniform1f(u.uLine, s.lineWidth * ratio * .5); gl.uniform1f(u.uMaxHalf, 28 * ratio); gl.uniform3fv(u.uColors, pal); gl.uniform1i(u.uColorCount, cols.length);
+    gl.uniform4f(u.uMagnet, magnet.x, magnet.y, magnet.active * s.mouseStrength, s.mouseRadius);
+    const age = swirl.age, twist = 1.9 * Math.min(1, age / .23) * Math.exp(-Math.max(0, age - .23) * 1.1);
+    gl.uniform4f(u.uSwirl, swirl.x, swirl.y, canvas.height * .22 * (1 + age * .5), age < 6 ? twist : 0);
+    gl.uniform1f(u.uReveal, it * it * (3 - 2 * it)); gl.uniform1f(u.uLight, s.lightMode ? 1 : 0); gl.uniform1f(u.uOpacity, s.opacity);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function frame(now) {
+    raf = 0; if (dead || !visible || document.hidden) return;
+    const dt = last ? clamp((now - last) / 1000, .0005, .05) : 1 / 60; last = now;
+    if (!reduce) time += dt; swirl.age += dt;
+    if (reveal < 1) reveal = reduce || !s.intro ? 1 : Math.min(1, reveal + dt / 1.8);
+    const engaged = s.mouseInteraction && pointer.inside, follow = s.mouseDampening > 0 ? 1 - Math.exp(-dt / s.mouseDampening) : 1;
+    if (engaged) { magnet.x += (pointer.x - magnet.x) * follow; magnet.y += (pointer.y - magnet.y) * follow; }
+    const target = engaged ? 1 : 0; magnet.active += (target - magnet.active) * (1 - Math.exp(-dt / .3)); if (Math.abs(target - magnet.active) < .001) magnet.active = target;
+    render();
+    if (!reduce || magnet.active !== target || reveal < 1 || swirl.age < 6) raf = requestAnimationFrame(frame); else last = 0;
+  }
+  const wake = () => { if (!raf && visible && !document.hidden && !dead) raf = requestAnimationFrame(frame); };
+  const resize = () => { const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight), r = Math.min(s.dpr || devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); render(); wake(); };
+  const locate = e => { const r = container.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = canvas.width / Math.max(1, r.width);
+    pointer.inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height; pointer.x = x * k; pointer.y = (r.height - y) * k; };
+  const onMove = e => { const was = pointer.inside; locate(e); if (pointer.inside && !was && magnet.active < .05) { magnet.x = pointer.x; magnet.y = pointer.y; } wake(); };
+  const onDown = e => { onMove(e); if (!pointer.inside || !s.clickSwirl || reduce) return; swirl.x = pointer.x; swirl.y = pointer.y; swirl.age = 0; wake(); };
+  const onUp = e => { if (e.pointerType !== "mouse") pointer.inside = false; };
+  const onVis = () => { last = 0; wake(); };
+  const ro = new ResizeObserver(resize); ro.observe(container);
+  const io = new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); if (visible) { last = 0; wake(); } }); io.observe(container);
+  addEventListener("pointermove", onMove, { passive: true }); addEventListener("pointerdown", onDown, { passive: true });
+  addEventListener("pointerup", onUp, { passive: true }); addEventListener("pointercancel", onUp, { passive: true }); document.addEventListener("visibilitychange", onVis);
+  resize();
+  return { destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+    removeEventListener("pointermove", onMove); removeEventListener("pointerdown", onDown); removeEventListener("pointerup", onUp); removeEventListener("pointercancel", onUp);
+    document.removeEventListener("visibilitychange", onVis); gl.getExtension("WEBGL_lose_context")?.loseContext(); canvas.remove(); } };
+}

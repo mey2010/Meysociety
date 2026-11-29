@@ -1,7 +1,7 @@
 /* Mey Society · Ibiza — illustrated island map, StaggeredMenu + BranchedMenu, services, client area. */
 import { ICONS } from "./icons.js";
 import { createCircularCarousel } from "./circular-carousel.js";
-import { createDepthRibbon, createInfiniteSpiral, attachPixelCard } from "./depth-ribbon.js";
+import { createDepthRibbon, createInfiniteSpiral, attachPixelCard, createFluxLines } from "./depth-ribbon.js";
 import { FLEET, FLEET_TYPES, TYPE_NOTE } from "./fleet-data.js";
 import { initVillaTour, readingStops, prewarmVillaTour } from "./villa-tour.js";
 import { initFormenteraTour } from "./fx-tour.js";
@@ -1730,6 +1730,12 @@ function openFleet(cat = "all", brand = "") {
   fleet.hidden = false; document.body.style.overflow = "hidden"; fleet.scrollTop = 0; fleetSolo = cat; fleetSub = brand;
   // transfers: the request page sits right under the vans, in the same scroll
   const withPage = cat === "transfer"; fleet.classList.toggle("fleet--scroll", withPage); fleetMore.hidden = !withPage;
+  // boats and water toys: their own background, pearl-coloured water (FluxLines, React Bits) in the logo's colours
+  { const water = !SOLO.includes(cat) || cat === TOY; fleet.classList.toggle("fleet--water", water);
+    let w = fleet.querySelector(".fleet__water"); if (water && !w) { w = document.createElement("div"); w.className = "fleet__water"; w.setAttribute("aria-hidden", "true"); fleet.prepend(w);
+      createFluxLines(w, { colors: ["#5fd0f0", "#7c86ff", "#c86ee8", "#ff9fd8", "#9ad7f2", "#b28dff"], lightMode: false, speed: .22, scale: 1.35, turbulence: .9, fluidity: .22,
+        rimWidth: .22, sharpness: 2.4, shimmer: 1.1, glow: 2.4, lineWidth: 1, flow: "right", opacity: .9, mouseStrength: .9 }); }
+    if (w) w.hidden = !water; }
   if (withPage) transferPage.mount(fleetMore, +String(brand).replace(/\D/g, "") || 0);
   // the villa gallery warms up the tour: its index and first part start downloading while the visitor looks at the card
   if (cat === VILLA) prewarmVillaTour();   // the whole film starts streaming in, and the tour picks it up where it is
