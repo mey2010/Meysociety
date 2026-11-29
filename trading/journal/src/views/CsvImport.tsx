@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, newTrade, uid, type Trade } from '../db'
 import { I, Modal, toast } from '../ui'
+import { riskFromSl } from '../stats'
 
 export function parseCsv(text: string): string[][] {
   const first = text.split(/\r?\n/)[0] ?? ''
@@ -50,6 +51,8 @@ const FIELDS = [
   { k: 'commission', l: 'Comisión', re: /commission|comisi/i },
   { k: 'swap', l: 'Swap', re: /swap/i },
   { k: 'net', l: 'Neto', re: /net|neto|p&l|profit|beneficio/i },
+  { k: 'sl', l: 'Stop loss', re: /stop.?loss|^s\/?l$/i },
+  { k: 'tp', l: 'Take profit', re: /take.?profit|^t\/?p$/i },
   { k: 'positionId', l: 'ID posición', re: /position|posici[oó]n|^id$|ticket/i },
 ] as const
 type FK = (typeof FIELDS)[number]['k']
@@ -102,8 +105,12 @@ export function CsvImport({ onClose }: { onClose: () => void }) {
         commission,
         swap,
         net: netRaw !== undefined ? parseNum(netRaw) : gross + commission + swap,
+        sl: parseNum(get(r, 'sl')) || undefined,
+        tp: parseNum(get(r, 'tp')) || undefined,
         riskAmount: (acc.startBalance * acc.riskPerTradePct) / 100 || undefined,
       }))
+      const last = out[out.length - 1]
+      last.riskAmount = riskFromSl(last) ?? last.riskAmount
     }
     // No pisar el análisis de operaciones ya importadas
     const existing = new Map((await db.trades.bulkGet(out.map((t) => t.id))).filter(Boolean).map((t) => [t!.id, t!]))
@@ -154,4 +161,4 @@ export function CsvImport({ onClose }: { onClose: () => void }) {
   )
 }
 
-const pick = (t: Trade) => ({ symbol: t.symbol, side: t.side, openTime: t.openTime, closeTime: t.closeTime, entryPrice: t.entryPrice, exitPrice: t.exitPrice, lots: t.lots, gross: t.gross, commission: t.commission, swap: t.swap, net: t.net })
+const pick = (t: Trade) => ({ sl: t.sl, tp: t.tp, riskAmount: t.riskAmount, symbol: t.symbol, side: t.side, openTime: t.openTime, closeTime: t.closeTime, entryPrice: t.entryPrice, exitPrice: t.exitPrice, lots: t.lots, gross: t.gross, commission: t.commission, swap: t.swap, net: t.net })

@@ -17,6 +17,30 @@ export function sessionOf(ms: number): string {
 
 export const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 
+/**
+ * Riesgo real en dinero según el stop loss: distancia entrada→SL × (dinero por unidad de precio),
+ * donde el dinero por unidad sale del propio resultado bruto de la operación. Sin tablas de contrato.
+ */
+export function riskFromSl(t: Pick<Trade, 'sl' | 'entryPrice' | 'exitPrice' | 'gross'>) {
+  if (!t.sl || !t.entryPrice || !t.exitPrice || t.exitPrice === t.entryPrice || !t.gross) return undefined
+  const perUnit = Math.abs(t.gross / (t.exitPrice - t.entryPrice))
+  const r = Math.abs(t.entryPrice - t.sl) * perUnit
+  return r > 0 ? Math.round(r * 100) / 100 : undefined
+}
+
+/** Peor caída dentro de cada día (sobre operaciones cerradas en orden): 0 o negativa. */
+export function intradayDrawdowns(trades: Trade[]) {
+  const m = new Map<string, { cum: number; low: number }>()
+  for (const t of sortByClose(trades)) {
+    const k = dayKey(t.closeTime)
+    const d = m.get(k) ?? { cum: 0, low: 0 }
+    d.cum += t.net
+    d.low = Math.min(d.low, d.cum)
+    m.set(k, d)
+  }
+  return new Map([...m].map(([k, v]) => [k, v.low]))
+}
+
 export const rMultiple = (t: Trade) => (t.riskAmount && t.riskAmount > 0 ? t.net / t.riskAmount : undefined)
 
 export interface Stats {
@@ -168,8 +192,8 @@ export function equityCurve(trades: Trade[], start = 0) {
 export function ruleStatus(acc: Account, trades: Trade[], now = Date.now()) {
   const ts = sortByClose(trades)
   const start = acc.startBalance
-  let bal = start, peak = start, minBalance = start
-  for (const t of ts) { bal += t.net; peak = Math.max(peak, bal); minBalance = Math.min(minBalance, bal) }
+  let bal = start, peak = start, minBalance = start, maxPeakDD = 0
+  for (const t of ts) { bal += t.net; peak = Math.max(peak, bal); minBalance = Math.min(minBalance, bal); maxPeakDD = Math.min(maxPeakDD, bal - peak) }
   const target = start * (1 + acc.targetPct / 100)
   const ddAmount = start * (acc.maxDDPct / 100)
   // Trailing: el suelo sube con el pico de balance y se congela al llegar al balance inicial.
@@ -178,7 +202,11 @@ export function ruleStatus(acc: Account, trades: Trade[], now = Date.now()) {
   const today = days.get(dayKey(now)) ?? 0
   const dailyLimit = -start * (acc.dailyDDPct / 100)
   const worstDay = Math.min(0, ...days.values())
-  const breachedDaily = acc.dailyDDPct > 0 && worstDay <= dailyLimit
+  const idd = intradayDrawdowns(ts)
+  let worstDailyDD = 0, worstDailyDDDay = ''
+  for (const [k, v] of idd) if (v < worstDailyDD) { worstDailyDD = v; worstDailyDDDay = k }
+  const todayDD = idd.get(dayKey(now)) ?? 0
+  const breachedDaily = acc.dailyDDPct > 0 && worstDailyDD <= dailyLimit
   const breachedMax = minBalance <= floor && acc.maxDDPct > 0
   return {
     balance: bal,
@@ -192,6 +220,15 @@ export function ruleStatus(acc: Account, trades: Trade[], now = Date.now()) {
     dailyLimit,
     dailyRoom: today - dailyLimit,
     worstDay,
+    /** Drawdown diario: peor caída dentro de un día (hoy y el máximo histórico). */
+    todayDD,
+    worstDailyDD,
+    worstDailyDDDay,
+    /** Drawdown total: bajo el balance inicial (lo que mide la regla estática) y desde el pico. */
+    totalDDNow: Math.min(0, bal - start),
+    maxTotalDD: Math.min(0, minBalance - start),
+    peakDDNow: bal - peak,
+    maxPeakDD,
     breachedDaily,
     breachedMax,
     tradingDays: days.size,

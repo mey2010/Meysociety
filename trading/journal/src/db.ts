@@ -56,6 +56,7 @@ export interface Trade {
   sl?: number
   tp?: number
   riskAmount?: number // riesgo planeado en dinero (para R)
+  exitReason?: string // 'Stop loss' | 'Take profit' | 'Stop out' | 'Manual'
   // journal
   setup: string
   timeframe: string

@@ -7,7 +7,7 @@ const TRADING = { NEW_ORDER: 2106, CANCEL_ORDER: 2108, AMEND_ORDER: 2109, AMEND_
 describe('seguridad de la conexión con cTrader', () => {
   it('la lista blanca no incluye ningún mensaje que opere', () => {
     for (const t of Object.values(TRADING)) expect(ALLOWED_OUT.has(t)).toBe(false)
-    expect([...ALLOWED_OUT].sort()).toEqual([PT.HEARTBEAT, PT.APP_AUTH_REQ, PT.ACCOUNT_AUTH_REQ, PT.SYMBOLS_LIST_REQ, PT.SYMBOL_BY_ID_REQ, PT.TRADER_REQ, PT.DEAL_LIST_REQ, PT.ACCOUNTS_BY_TOKEN_REQ, PT.REFRESH_TOKEN_REQ].sort())
+    expect([...ALLOWED_OUT].sort()).toEqual([PT.HEARTBEAT, PT.APP_AUTH_REQ, PT.ACCOUNT_AUTH_REQ, PT.SYMBOLS_LIST_REQ, PT.SYMBOL_BY_ID_REQ, PT.TRADER_REQ, PT.DEAL_LIST_REQ, PT.ORDER_LIST_REQ, PT.ACCOUNTS_BY_TOKEN_REQ, PT.REFRESH_TOKEN_REQ].sort())
   })
   it('el cliente se niega a enviar órdenes aunque se lo pidan', async () => {
     const c = new CTraderClient(false)

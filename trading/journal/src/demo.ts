@@ -2,7 +2,11 @@
 import { db, newAccount, newTrade } from './db'
 
 export async function seedDemo() {
-  if ((await db.accounts.count()) > 0) return
+  // Los datos de ejemplo se regeneran cuando cambia su versión
+  const DEMO_VERSION = 2
+  if ((await db.kv.get('demoVersion'))?.value === DEMO_VERSION) return
+  await Promise.all([db.accounts.clear(), db.trades.clear(), db.payouts.clear(), db.shots.clear()])
+  await db.kv.put({ key: 'demoVersion', value: DEMO_VERSION })
   const acc = newAccount({ id: 'demo-a1', name: 'Funded Hive 5K · Fase 1', fee: 49, purchaseDate: '2026-10-01', traderLogin: 3087654 })
   await db.accounts.bulkPut([acc, newAccount({ id: 'demo-a0', name: 'Funded Hive 10K (perdida)', status: 'suspendida', fee: 89, purchaseDate: '2026-09-02', size: 10000, startBalance: 10000 })])
   const setups = ['Ruptura', 'Pullback', 'Liquidez / barrida', 'Rango']
@@ -23,9 +27,13 @@ export async function seedDemo() {
     const bad = gross < 0 && rnd() < 0.7 ? [mist[Math.floor(rnd() * mist.length)]] : []
     const commission = -Math.round((3 + rnd() * 4) * 100) / 100
     const price = Math.round((2650 + rnd() * 40) * 100) / 100
+    const side = rnd() < 0.5 ? 'BUY' : 'SELL'
+    const dir = side === 'BUY' ? 1 : -1
     trades.push(newTrade(acc.id, {
-      id: `demo-t${i}`, source: 'ctrader', positionId: 9000 + i, symbol: rnd() < 0.75 ? 'XAUUSD' : 'EURUSD', side: rnd() < 0.5 ? 'BUY' : 'SELL',
-      openTime: open, closeTime: open + (gross > 0 ? 40 : 95) * 60000 * (0.4 + rnd()), entryPrice: price, exitPrice: Math.round((price + gross / 50) * 100) / 100,
+      id: `demo-t${i}`, source: 'ctrader', positionId: 9000 + i, symbol: rnd() < 0.75 ? 'XAUUSD' : 'EURUSD', side,
+      openTime: open, closeTime: open + (gross > 0 ? 40 : 95) * 60000 * (0.4 + rnd()), entryPrice: price, exitPrice: Math.round((price + dir * gross / 50) * 100) / 100,
+      sl: Math.round((price - dir * 5) * 100) / 100, tp: Math.round((price + dir * 10) * 100) / 100,
+      exitReason: gross > 60 ? 'Take profit' : gross < -50 ? 'Stop loss' : 'Manual',
       volumeUnits: 50, lots: 0.5, gross: Math.round(gross * 100) / 100, commission, swap: rnd() < 0.2 ? -1.4 : 0,
       net: Math.round((gross + commission) * 100) / 100, riskAmount: 50, setup: setups[Math.floor(rnd() * 4)], timeframe: 'M15',
       emotionBefore: bad.length ? 'Impaciente' : 'Tranquilo', followedPlan: bad.length ? false : i % 5 ? true : null,

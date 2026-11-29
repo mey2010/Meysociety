@@ -12,7 +12,8 @@ export function RuleCard({ acc, trades }: { acc: Account; trades: Trade[] }) {
   const cur = acc.currency
   const ddAmount = (acc.startBalance * acc.maxDDPct) / 100
   const ddUsed = ddAmount ? Math.min(1, Math.max(0, 1 - r.roomToFloor / ddAmount)) : 0
-  const dailyUsed = acc.dailyDDPct ? Math.min(1, Math.max(0, -r.todayPnl / -r.dailyLimit)) : 0
+  const dailyUsed = acc.dailyDDPct ? Math.min(1, Math.max(0, -r.todayDD / -r.dailyLimit)) : 0
+  const pctOf = (v: number) => fmtPct(v / acc.startBalance, 2)
   return (
     <div className="card">
       <div className="row between" style={{ marginBottom: 14 }}>
@@ -21,12 +22,13 @@ export function RuleCard({ acc, trades }: { acc: Account; trades: Trade[] }) {
           <div className="faint" style={{ fontSize: 12.5 }}>{acc.firm} · {acc.phase}{acc.traderLogin ? ` · #${acc.traderLogin}` : ''}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div className="num" style={{ fontWeight: 700 }}>{fmtMoney(r.balance, cur)}</div>
-          <div className={`num ${pnlClass(r.profit)}`} style={{ fontSize: 12.5 }}>{fmtMoney(r.profit, cur, true)} · {fmtPct(r.profitPct, 2)}</div>
+          <div className="faint" style={{ fontSize: 11.5, textTransform: 'uppercase' }}>Balance</div>
+          <div className="num" style={{ fontWeight: 700, fontSize: 18 }}>{fmtMoney(r.balance, cur)}</div>
+          <div className={`num ${pnlClass(r.profit)}`} style={{ fontSize: 13, fontWeight: 600 }}>Total {fmtMoney(r.profit, cur, true)} · {fmtPct(r.profitPct, 2)}</div>
         </div>
       </div>
       {(r.breachedMax || r.breachedDaily) && <Alert style={{ marginBottom: 12 }}><b>Límite {r.breachedMax ? 'de pérdida máxima' : 'diario'} superado</b>Según tus operaciones cerradas. Revisa el estado de la cuenta en Funded Hive.</Alert>}
-      {!r.breachedDaily && !r.breachedMax && dailyUsed >= 0.66 && <Alert style={{ marginBottom: 12 }}><b>Cerca del límite diario</b>Hoy llevas {fmtMoney(r.todayPnl, cur)} de {fmtMoney(r.dailyLimit, cur)}. Valora parar por hoy.</Alert>}
+      {!r.breachedDaily && !r.breachedMax && dailyUsed >= 0.66 && <Alert style={{ marginBottom: 12 }}><b>Cerca del límite diario</b>Hoy tu caída llega a {fmtMoney(r.todayDD, cur)} de {fmtMoney(r.dailyLimit, cur)}. Valora parar por hoy.</Alert>}
       {!r.breachedMax && ddUsed >= 0.66 && <Alert style={{ marginBottom: 12 }}><b>Cerca del suelo de la cuenta</b>Te quedan {fmtMoney(r.roomToFloor, cur)} hasta la pérdida máxima.</Alert>}
       <div className="stack" style={{ gap: 12 }}>
         {acc.targetPct > 0 && (
@@ -36,13 +38,20 @@ export function RuleCard({ acc, trades }: { acc: Account; trades: Trade[] }) {
           </div>
         )}
         <div className="rule">
-          <div className="t"><span>Pérdida diaria hoy ({acc.dailyDDPct}%)</span><b className={pnlClass(r.todayPnl)}>{fmtMoney(r.todayPnl, cur)} / {fmtMoney(r.dailyLimit, cur)}</b></div>
+          <div className="t"><span>Drawdown diario hoy (límite {acc.dailyDDPct}%)</span><b className={pnlClass(r.todayDD)}>{fmtMoney(r.todayDD, cur)} / {fmtMoney(r.dailyLimit, cur)}</b></div>
           <div className={`bar ${dailyUsed > 0.66 ? 'neg' : ''}`}><i style={{ width: `${dailyUsed * 100}%` }} /></div>
         </div>
         <div className="rule">
           <div className="t"><span>Margen hasta el suelo ({acc.maxDDPct}% {acc.ddType})</span><b>{fmtMoney(r.roomToFloor, cur)}</b></div>
           <div className={`bar ${ddUsed > 0.66 ? 'neg' : ''}`}><i style={{ width: `${ddUsed * 100}%` }} /></div>
         </div>
+        <div className="ddgrid">
+          <div><span>DD diario hoy</span><b className={pnlClass(r.todayDD)}>{fmtMoney(r.todayDD, cur)}</b><small>{pctOf(r.todayDD)} · hoy P&L {fmtMoney(r.todayPnl, cur, true)}</small></div>
+          <div><span>DD diario máximo</span><b className={pnlClass(r.worstDailyDD)}>{fmtMoney(r.worstDailyDD, cur)}</b><small>{pctOf(r.worstDailyDD)}{r.worstDailyDDDay ? ` · ${r.worstDailyDDDay.split('-').reverse().join('/')}` : ''}</small></div>
+          <div><span>DD total actual</span><b className={pnlClass(r.totalDDNow)}>{fmtMoney(r.totalDDNow, cur)}</b><small>{pctOf(r.totalDDNow)} bajo el inicial · desde el pico {fmtMoney(r.peakDDNow, cur)}</small></div>
+          <div><span>DD total máximo</span><b className={pnlClass(r.maxTotalDD)}>{fmtMoney(r.maxTotalDD, cur)}</b><small>{pctOf(r.maxTotalDD)} de {acc.maxDDPct}% · desde el pico {fmtMoney(r.maxPeakDD, cur)}</small></div>
+        </div>
+        <div className="faint" style={{ fontSize: 11.5 }}>Calculado con operaciones cerradas: las pérdidas flotantes de posiciones abiertas no se ven aquí.</div>
         <div className="row between faint" style={{ fontSize: 12.5 }}>
           <span>Riesgo por operación: <b className="honey">{fmtMoney(r.riskPerTrade, cur)}</b></span>
           <span>Días operados: {r.tradingDays}{acc.minDays ? ` / ${acc.minDays}` : ''}</span>

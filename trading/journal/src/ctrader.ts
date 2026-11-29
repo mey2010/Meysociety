@@ -3,6 +3,7 @@
  * Códigos y campos según spotware/openapi-proto-messages.
  */
 import { db, getKV, newTrade, setKV, type Account, type Trade } from './db'
+import { riskFromSl } from './stats'
 
 export const PT = {
   HEARTBEAT: 51,
@@ -13,6 +14,7 @@ export const PT = {
   TRADER_REQ: 2121, TRADER_RES: 2122,
   EXECUTION_EVENT: 2126,
   DEAL_LIST_REQ: 2133, DEAL_LIST_RES: 2134,
+  ORDER_LIST_REQ: 2175, ORDER_LIST_RES: 2176,
   ERROR_RES: 2142,
   TOKEN_INVALIDATED: 2147,
   CLIENT_DISCONNECT: 2148,
@@ -27,7 +29,7 @@ export const PT = {
  */
 export const ALLOWED_OUT: ReadonlySet<number> = new Set([
   PT.HEARTBEAT, PT.APP_AUTH_REQ, PT.ACCOUNT_AUTH_REQ, PT.SYMBOLS_LIST_REQ, PT.SYMBOL_BY_ID_REQ,
-  PT.TRADER_REQ, PT.DEAL_LIST_REQ, PT.ACCOUNTS_BY_TOKEN_REQ, PT.REFRESH_TOKEN_REQ,
+  PT.TRADER_REQ, PT.DEAL_LIST_REQ, PT.ORDER_LIST_REQ, PT.ACCOUNTS_BY_TOKEN_REQ, PT.REFRESH_TOKEN_REQ,
 ])
 /** Únicos servidores a los que se conecta (TLS). No configurables desde la interfaz. */
 export const HOSTS = { live: 'wss://live.ctraderapi.com:5036', demo: 'wss://demo.ctraderapi.com:5036' } as const
@@ -198,6 +200,27 @@ export class CTraderClient {
     for (const s of (r.payload?.symbol as { symbolId: number; lotSize?: number }[]) ?? []) if (s.lotSize) m.set(Number(s.symbolId), s.lotSize)
     return m
   }
+  /** Historial de órdenes (de él salen el SL, el TP y el motivo de cierre). Mismo troceo que los deals. */
+  async orders(id: number, from: number, to: number): Promise<RawOrder[]> {
+    const WEEK = 7 * 864e5
+    const all = new Map<number, RawOrder>()
+    for (let a = from; a < to; a += WEEK) {
+      let b = Math.min(a + WEEK, to)
+      for (;;) {
+        const r = await this.request(PT.ORDER_LIST_REQ, { ctidTraderAccountId: id, fromTimestamp: a, toTimestamp: b }, PT.ORDER_LIST_RES)
+        const list = (r.payload?.order as RawOrder[]) ?? []
+        for (const o of list) all.set(Number(o.orderId), o)
+        if (!r.payload?.hasMore || !list.length) break
+        const minTs = Math.min(...list.map((o) => Number(o.utcLastUpdateTimestamp ?? a)))
+        if (minTs <= a) break
+        b = minTs
+        await sleep(250)
+      }
+      await sleep(220)
+    }
+    return [...all.values()]
+  }
+
   /** Descarga todos los deals en ventanas de 7 días (límite de la API) respetando hasMore. */
   async deals(id: number, from: number, to: number, onProgress?: (pct: number) => void): Promise<RawDeal[]> {
     const WEEK = 7 * 864e5
@@ -225,6 +248,70 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 const isBuy = (s: number | string) => s === 1 || s === 'BUY'
 const isFilled = (s: number | string) => s === 2 || s === 3 || s === 'FILLED' || s === 'PARTIALLY_FILLED'
+
+export interface RawOrder {
+  orderId: number
+  positionId?: number
+  orderType: number | string // 1 MARKET … 4 STOP_LOSS_TAKE_PROFIT
+  orderStatus: number | string // 2 FILLED
+  closingOrder?: boolean
+  executionPrice?: number
+  stopLoss?: number
+  takeProfit?: number
+  relativeStopLoss?: number
+  relativeTakeProfit?: number
+  isStopOut?: boolean
+  utcLastUpdateTimestamp?: number
+  tradeData?: { tradeSide?: number | string; openTimestamp?: number }
+}
+
+export interface Protection { sl?: number; tp?: number; exitReason?: string }
+
+const isSlTpOrder = (t: number | string) => t === 4 || t === 'STOP_LOSS_TAKE_PROFIT'
+const isFilledOrder = (s: number | string) => s === 2 || s === 'ORDER_STATUS_FILLED'
+const px = (n: number) => Math.round(n * 1e5) / 1e5
+
+/**
+ * SL y TP iniciales de cada posición (de la primera orden que los lleve, absolutos o relativos)
+ * y motivo de cierre: orden SL/TP ejecutada → «Stop loss» o «Take profit» según el lado; stop out; o manual.
+ */
+export function protections(orders: RawOrder[], trades: Pick<BuiltTrade, 'positionId' | 'side' | 'entryPrice'>[]) {
+  const byPos = new Map<number, RawOrder[]>()
+  for (const o of orders) {
+    if (o.positionId === undefined) continue
+    const k = Number(o.positionId)
+    if (!byPos.has(k)) byPos.set(k, [])
+    byPos.get(k)!.push(o)
+  }
+  const out = new Map<number, Protection>()
+  for (const t of trades) {
+    const os = (byPos.get(t.positionId) ?? []).sort((a, b) => Number(a.utcLastUpdateTimestamp ?? 0) - Number(b.utcLastUpdateTimestamp ?? 0))
+    if (!os.length) continue
+    const buy = t.side === 'BUY'
+    const p: Protection = {}
+    for (const o of os) {
+      if (p.sl === undefined) {
+        if (o.stopLoss) p.sl = px(o.stopLoss)
+        else if (o.relativeStopLoss && t.entryPrice) p.sl = px(buy ? t.entryPrice - o.relativeStopLoss / 1e5 : t.entryPrice + o.relativeStopLoss / 1e5)
+      }
+      if (p.tp === undefined) {
+        if (o.takeProfit) p.tp = px(o.takeProfit)
+        else if (o.relativeTakeProfit && t.entryPrice) p.tp = px(buy ? t.entryPrice + o.relativeTakeProfit / 1e5 : t.entryPrice - o.relativeTakeProfit / 1e5)
+      }
+    }
+    const closing = os.filter((o) => isFilledOrder(o.orderStatus) && (o.closingOrder || isSlTpOrder(o.orderType)))
+    const last = closing[closing.length - 1]
+    if (last) {
+      if (last.isStopOut) p.exitReason = 'Stop out'
+      else if (isSlTpOrder(last.orderType) && last.executionPrice && t.entryPrice) {
+        const lost = buy ? last.executionPrice < t.entryPrice : last.executionPrice > t.entryPrice
+        p.exitReason = lost ? 'Stop loss' : 'Take profit'
+      } else p.exitReason = 'Manual'
+    }
+    out.set(t.positionId, p)
+  }
+  return out
+}
 
 export interface BuiltTrade {
   positionId: number
@@ -304,7 +391,7 @@ export function buildTrades(deals: RawDeal[]): BuiltTrade[] {
 }
 
 /** Inserta o actualiza operaciones sin pisar lo que escribiste en el journal. */
-export async function upsertTrades(acc: Account, built: BuiltTrade[], names: Map<number, string>, lots: Map<number, number>) {
+export async function upsertTrades(acc: Account, built: BuiltTrade[], names: Map<number, string>, lots: Map<number, number>, prot: Map<number, Protection> = new Map()) {
   let added = 0, updated = 0
   await db.transaction('rw', db.trades, async () => {
     for (const b of built) {
@@ -329,11 +416,18 @@ export async function upsertTrades(acc: Account, built: BuiltTrade[], names: Map
         brokerLabel: b.label,
         brokerComment: b.comment,
       }
+      const pr = prot.get(b.positionId)
+      if (pr?.sl !== undefined) broker.sl = pr.sl
+      if (pr?.tp !== undefined) broker.tp = pr.tp
+      if (pr?.exitReason) broker.exitReason = pr.exitReason
+      const slRisk = riskFromSl({ ...b, sl: broker.sl ?? existing?.sl })
       if (existing) {
-        await db.trades.put({ ...existing, ...broker, updatedAt: Date.now() })
+        // El riesgo según el SL real sustituye a la estimación, salvo que ya revisaras la operación
+        const riskAmount = slRisk && !existing.reviewed ? slRisk : existing.riskAmount
+        await db.trades.put({ ...existing, ...broker, riskAmount, updatedAt: Date.now() })
         updated++
       } else {
-        const riskAmount = acc.startBalance * (acc.riskPerTradePct / 100) || undefined
+        const riskAmount = slRisk ?? (acc.startBalance * (acc.riskPerTradePct / 100) || undefined)
         await db.trades.put(newTrade(acc.id, { ...broker, id, riskAmount }))
         added++
       }
@@ -390,7 +484,14 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
         const deals = await c.deals(acc.ctidTraderAccountId!, from, Date.now() + 60000, (p) => onStatus(`Descargando operaciones de ${acc.name}… ${Math.round(p * 100)}%`))
         const built = buildTrades(deals)
         const lots = await c.lotSizes(acc.ctidTraderAccountId!, [...new Set(built.map((b) => b.symbolId))])
-        const r = await upsertTrades(acc, built, names, lots)
+        onStatus(`Leyendo stop loss y take profit de ${acc.name}…`)
+        let prot = new Map<number, Protection>()
+        try {
+          prot = protections(await c.orders(acc.ctidTraderAccountId!, from - 30 * 864e5, Date.now() + 60000), built)
+        } catch (e) {
+          if (!(e instanceof CTraderError)) throw e // si cTrader no da órdenes, se sigue sin SL/TP
+        }
+        const r = await upsertTrades(acc, built, names, lots, prot)
         const tr = await c.trader(acc.ctidTraderAccountId!)
         const patch: Partial<Account> = { lastSyncAt: Date.now(), brokerBalance: tr.balance, traderLogin: tr.traderLogin ?? acc.traderLogin }
         if (acc.autoSetup) {

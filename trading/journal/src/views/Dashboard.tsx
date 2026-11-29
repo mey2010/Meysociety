@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Account, Trade } from '../db'
 import { computeStats, dailyPnl, equityCurve, groupBy, insights, rMultiple, sessionOf, WEEKDAYS } from '../stats'
 import { AlertGlyph, EquityChart, HBars, I, Kpi, PnlBars, Seg } from '../ui'
-import { fmtDateTime, fmtMoney, fmtNum, fmtPct, pnlClass } from '../util'
+import { fmtDateTime, fmtMoney, fmtNum, fmtPct, fmtPrice, pnlClass } from '../util'
 import { RuleCard } from './Accounts'
 import { BrandMark } from '../ui'
 
@@ -20,7 +20,11 @@ export function TradeRow({ t, cur, onOpen }: { t: Trade; cur: string; onOpen: (t
   const r = rMultiple(t)
   return (
     <tr className="click" onClick={() => onOpen(t)}>
-      <td><b>{t.symbol}</b> <span className={`tag ${t.side === 'BUY' ? 'buy' : 'sell'}`}>{t.side === 'BUY' ? 'C' : 'V'}</span></td>
+      <td>
+        <b>{t.symbol}</b> <span className={`tag ${t.side === 'BUY' ? 'buy' : 'sell'}`}>{t.side === 'BUY' ? 'C' : 'V'}</span>
+        {t.exitReason && t.exitReason !== 'Manual' && <> <span className={`tag ${t.exitReason === 'Take profit' ? 'exit-tp' : 'exit-sl'}`}>{t.exitReason === 'Take profit' ? 'TP' : t.exitReason === 'Stop loss' ? 'SL' : 'Stop out'}</span></>}
+        <span className="sltp">SL {t.sl ? fmtPrice(t.sl) : '—'} · TP {t.tp ? fmtPrice(t.tp) : '—'}</span>
+      </td>
       <td className="muted">{fmtDateTime(t.closeTime)}</td>
       <td className="hide-m">{t.setup || <span className="faint">—</span>}</td>
       <td className="hide-m num r">{fmtNum(t.lots, 2)}</td>

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getLists, newTrade, TIMEFRAMES, uid, type Lists, type Shot, type ShotKind, type Trade } from './db'
-import { rMultiple, sessionOf } from './stats'
+import { riskFromSl, rMultiple, sessionOf } from './stats'
 import { I, Stars, toast, useObjectUrl } from './ui'
-import { compressImage, fmtDuration, fmtMoney, fromLocalInput, pnlClass, toLocalInput } from './util'
+import { compressImage, fmtDuration, fmtMoney, fmtPrice, fromLocalInput, pnlClass, toLocalInput } from './util'
 
 const KINDS: ShotKind[] = ['antes', 'entrada', 'salida', 'después']
 
@@ -42,6 +42,7 @@ export function TradeEditor({ trade, onClose }: { trade: Trade | 'new'; onClose:
     setDirty(true)
     setT((p) => {
       const n = { ...p, [k]: v }
+      if (k === 'sl' || k === 'entryPrice' || k === 'exitPrice' || k === 'gross') { const rk = riskFromSl(n); if (rk) n.riskAmount = rk }
       if (!isBroker && (k === 'gross' || k === 'commission' || k === 'swap')) n.net = Math.round((n.gross + n.commission + n.swap) * 100) / 100
       return n
     })
@@ -118,6 +119,10 @@ export function TradeEditor({ trade, onClose }: { trade: Trade | 'new'; onClose:
             <div className="card kpi"><div className="l">Duración</div><div className="v">{fmtDuration(t.closeTime - t.openTime)}</div></div>
             <div className="card kpi"><div className="l">Sesión</div><div className="v" style={{ fontSize: 17, fontFamily: 'var(--font)' }}>{sessionOf(t.openTime)}</div></div>
             <div className="card kpi"><div className="l">Costes</div><div className="v neg">{fmtMoney(t.commission + t.swap, cur)}</div></div>
+            <div className="card kpi"><div className="l">Stop loss</div><div className="v neg">{t.sl ? fmtPrice(t.sl) : '—'}</div><div className="s">{t.sl && t.entryPrice ? `${fmtPrice(Math.abs(t.entryPrice - t.sl))} de distancia` : 'Sin SL registrado'}</div></div>
+            <div className="card kpi"><div className="l">Take profit</div><div className="v pos">{t.tp ? fmtPrice(t.tp) : '—'}</div><div className="s">{t.tp && t.sl && t.entryPrice ? `Ratio ${(Math.abs(t.tp - t.entryPrice) / Math.abs(t.entryPrice - t.sl)).toFixed(2)} : 1` : t.tp ? '' : 'Sin TP registrado'}</div></div>
+            <div className="card kpi"><div className="l">Cierre por</div><div className="v" style={{ fontSize: 18 }}>{t.exitReason ?? '—'}</div></div>
+            <div className="card kpi"><div className="l">Riesgo</div><div className="v">{t.riskAmount ? fmtMoney(t.riskAmount, cur) : '—'}</div><div className="s">{t.sl && riskFromSl(t) ? 'Según el stop loss' : 'Estimado'}</div></div>
           </div>
 
           <div className="section-t">Datos de la operación</div>

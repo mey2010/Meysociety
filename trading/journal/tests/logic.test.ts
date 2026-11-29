@@ -89,3 +89,41 @@ describe('primera sincronización de cuentas que ya tienen operaciones', () => {
     expect(inferStart(9870, -110)).toEqual({ startBalance: 10000, size: 10000 })
   })
 })
+
+import { protections, type RawOrder } from '../src/ctrader'
+import { riskFromSl } from '../src/stats'
+describe('stop loss, take profit y drawdown', () => {
+  const o = (x: Partial<RawOrder>): RawOrder => ({ orderId: Math.random(), orderType: 1, orderStatus: 2, utcLastUpdateTimestamp: 1, ...x })
+  it('SL y TP absolutos de la orden de apertura y cierre por TP', () => {
+    const p = protections([o({ positionId: 1, stopLoss: 1990, takeProfit: 2030 }), o({ positionId: 1, orderType: 4, executionPrice: 2030, utcLastUpdateTimestamp: 2 })], [{ positionId: 1, side: 'BUY', entryPrice: 2000 }])
+    expect(p.get(1)).toEqual({ sl: 1990, tp: 2030, exitReason: 'Take profit' })
+  })
+  it('SL relativo en una venta y cierre por SL', () => {
+    const p = protections([o({ positionId: 2, relativeStopLoss: 500000 }), o({ positionId: 2, orderType: 'STOP_LOSS_TAKE_PROFIT', orderStatus: 'ORDER_STATUS_FILLED', executionPrice: 2005, utcLastUpdateTimestamp: 2 })], [{ positionId: 2, side: 'SELL', entryPrice: 2000 }])
+    expect(p.get(2)).toMatchObject({ sl: 2005, exitReason: 'Stop loss' })
+  })
+  it('cierre manual y stop out', () => {
+    const p = protections([o({ positionId: 3, closingOrder: true, executionPrice: 2001 }), o({ positionId: 4, closingOrder: true, isStopOut: true, executionPrice: 1900 })], [{ positionId: 3, side: 'BUY', entryPrice: 2000 }, { positionId: 4, side: 'BUY', entryPrice: 2000 }])
+    expect(p.get(3)?.exitReason).toBe('Manual')
+    expect(p.get(4)?.exitReason).toBe('Stop out')
+  })
+  it('riesgo en dinero según el SL (sin tablas de contrato)', () => {
+    // compra 2000 → 2010 ganó 100: 10 por punto; SL a 1995 = 5 puntos = 50 de riesgo
+    expect(riskFromSl({ entryPrice: 2000, exitPrice: 2010, gross: 100, sl: 1995 })).toBe(50)
+    expect(riskFromSl({ entryPrice: 2000, exitPrice: 2000, gross: 0, sl: 1995 })).toBeUndefined()
+  })
+  it('drawdown diario intradía y total', () => {
+    const acc = newAccount({ startBalance: 5000, dailyDDPct: 3, maxDDPct: 10 })
+    const t = (net: number, h: number, day = 2) => newTrade(acc.id, { net, openTime: Date.UTC(2026, 10, day, h), closeTime: Date.UTC(2026, 10, day, h) })
+    // día 2: −100, −60 (mín −160), +200 → cierra +40 pero tocó −160: supera −150
+    const ts = [t(-100, 8), t(-60, 9), t(200, 10), t(-30, 9, 3)]
+    const r = ruleStatus(acc, ts, Date.UTC(2026, 10, 3, 12))
+    expect(r.worstDailyDD).toBe(-160)
+    expect(r.worstDailyDDDay).toBe(new Date(Date.UTC(2026, 10, 2, 8)).toISOString().slice(0, 10))
+    expect(r.breachedDaily).toBe(true)
+    expect(r.todayDD).toBe(-30)
+    expect(r.maxTotalDD).toBe(-160)
+    expect(r.totalDDNow).toBe(0) // balance 5010 > inicial
+    expect(r.peakDDNow).toBe(-30)
+  })
+})
