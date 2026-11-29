@@ -528,3 +528,22 @@ def tsmom_daily(b, lookback=20, atr_mult=1.5):
 
 CATALOG["tsmom_daily"] = ("Cada día, del lado del retorno de los últimos N días (momentum), stop a 1,5 ATR diario",
                           "tendencia", tsmom_daily, [15], {"lookback": [20, 60], "atr_mult": [1.0, 1.5, 2.0]})
+
+
+def drift_momentum(b, lookback=60, atr_mult=1.5):
+    """Deriva asiática larga SOLO si el retorno de los últimos N días de trading (cortados a las 23:00 UTC,
+    sin datos de la vela de entrada) es positivo: no comprar de noche cuando el oro está en tendencia bajista."""
+    o = session_drift(b, "asia", 1, atr_mult)
+    if o is None:
+        return None
+    sh = b.copy()
+    sh.index = sh.index + pd.Timedelta(hours=1)
+    dc = sh.c.resample("1D").last().dropna()
+    ret = (dc / dc.shift(lookback) - 1).shift()
+    key = (pd.DatetimeIndex(o.ts_active) + pd.Timedelta(hours=1)).normalize()
+    r = ret.reindex(key).values
+    return o[np.isfinite(r) & (r > 0)].reset_index(drop=True)
+
+
+CATALOG["drift_momentum"] = ("Deriva asiática larga solo con momentum de N días positivo", "tendencia alcista",
+                             drift_momentum, [15], {"lookback": [20, 60, 120]})
