@@ -22,6 +22,7 @@ Las fichas de los setups ganadores están en [`ESTRATEGIAS.md`](ESTRATEGIAS.md).
 | `results/` | Salidas de Lab: `results.json`, `leaderboard.csv`, trades fuera de muestra |
 | `cbot/GoldShield/` | El cBot para cTrader (C#): `GoldShieldBot.cs`, `Shield.cs`, `Setups.cs`, `SetupCore.cs`, `Modes.cs` |
 | `cbot/GoldShield.Tests/` | Tests de Shield y de paridad Python ↔ C# (`dotnet test`) |
+| `journal/` | Hive Journal: app de registro de operaciones con sincronización con cTrader (ver `journal/README.md`) |
 | `data/` | Datos descargados (no se suben; se regeneran con los scripts) |
 
 ## Reproducir la investigación

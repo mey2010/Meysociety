@@ -1,0 +1,395 @@
+/**
+ * Cliente de cTrader Open API (JSON sobre WebSocket, puerto 5036) que corre en el navegador.
+ * Códigos y campos según spotware/openapi-proto-messages.
+ */
+import { db, getKV, newTrade, setKV, type Account, type Trade } from './db'
+
+export const PT = {
+  HEARTBEAT: 51,
+  APP_AUTH_REQ: 2100, APP_AUTH_RES: 2101,
+  ACCOUNT_AUTH_REQ: 2102, ACCOUNT_AUTH_RES: 2103,
+  SYMBOLS_LIST_REQ: 2114, SYMBOLS_LIST_RES: 2115,
+  SYMBOL_BY_ID_REQ: 2116, SYMBOL_BY_ID_RES: 2117,
+  TRADER_REQ: 2121, TRADER_RES: 2122,
+  EXECUTION_EVENT: 2126,
+  DEAL_LIST_REQ: 2133, DEAL_LIST_RES: 2134,
+  ERROR_RES: 2142,
+  TOKEN_INVALIDATED: 2147,
+  CLIENT_DISCONNECT: 2148,
+  ACCOUNTS_BY_TOKEN_REQ: 2149, ACCOUNTS_BY_TOKEN_RES: 2150,
+  REFRESH_TOKEN_REQ: 2173, REFRESH_TOKEN_RES: 2174,
+} as const
+
+export interface Credentials {
+  clientId: string
+  clientSecret: string
+  accessToken: string
+  refreshToken: string
+  autoSync: boolean
+}
+export const EMPTY_CREDS: Credentials = { clientId: '', clientSecret: '', accessToken: '', refreshToken: '', autoSync: true }
+export const loadCreds = () => getKV<Credentials>('ctrader', EMPTY_CREDS)
+export const saveCreds = (c: Credentials) => setKV('ctrader', c)
+
+export interface CtAccount {
+  ctidTraderAccountId: number
+  isLive?: boolean
+  traderLogin?: number
+  brokerTitleShort?: string
+  lastClosingDealTimestamp?: number
+}
+
+export interface RawDeal {
+  dealId: number
+  orderId: number
+  positionId: number
+  volume: number
+  filledVolume: number
+  symbolId: number
+  createTimestamp: number
+  executionTimestamp: number
+  executionPrice?: number
+  tradeSide: number | string // 1 BUY, 2 SELL (o el nombre del enum)
+  dealStatus: number | string // 2 FILLED, 3 PARTIALLY_FILLED
+  commission?: number
+  moneyDigits?: number
+  label?: string
+  comment?: string
+  closePositionDetail?: {
+    entryPrice: number
+    grossProfit: number
+    swap: number
+    commission: number
+    balance: number
+    closedVolume?: number
+    moneyDigits?: number
+    pnlConversionFee?: number
+  }
+}
+
+type Msg = { clientMsgId?: string; payloadType: number; payload?: Record<string, unknown> }
+
+export class CTraderError extends Error {
+  code: string
+  constructor(code: string, description?: string) {
+    super(description ? `${code}: ${description}` : code)
+    this.code = code
+  }
+}
+
+export class CTraderClient {
+  private ws?: WebSocket
+  private pending = new Map<string, { resolve: (m: Msg) => void; reject: (e: Error) => void; expect: number }>()
+  private hb?: number
+  private seq = 0
+  onEvent?: (m: Msg) => void
+  onClose?: () => void
+  readonly host: string
+
+  constructor(live: boolean) {
+    this.host = live ? 'wss://live.ctraderapi.com:5036' : 'wss://demo.ctraderapi.com:5036'
+  }
+
+  connect(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const ws = new WebSocket(this.host)
+      this.ws = ws
+      const t = setTimeout(() => reject(new Error('Tiempo de conexión agotado con cTrader')), 15000)
+      ws.onopen = () => {
+        clearTimeout(t)
+        this.hb = window.setInterval(() => this.raw({ payloadType: PT.HEARTBEAT, payload: {} }), 10000)
+        resolve()
+      }
+      ws.onerror = () => { clearTimeout(t); reject(new Error('No se pudo conectar con cTrader (revisa tu conexión)')) }
+      ws.onclose = () => {
+        clearInterval(this.hb)
+        for (const p of this.pending.values()) p.reject(new Error('Conexión cerrada por cTrader'))
+        this.pending.clear()
+        this.onClose?.()
+      }
+      ws.onmessage = (ev) => {
+        let m: Msg
+        try { m = JSON.parse(ev.data) } catch { return }
+        const p = m.clientMsgId ? this.pending.get(m.clientMsgId) : undefined
+        if (p) {
+          this.pending.delete(m.clientMsgId!)
+          if (m.payloadType === PT.ERROR_RES || (m.payload && 'errorCode' in m.payload && m.payloadType !== p.expect)) {
+            const pl = m.payload as { errorCode: string; description?: string }
+            p.reject(new CTraderError(pl.errorCode, pl.description))
+          } else p.resolve(m)
+        } else if (m.payloadType !== PT.HEARTBEAT) this.onEvent?.(m)
+      }
+    })
+  }
+
+  private raw(m: Msg) {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m))
+  }
+
+  request(payloadType: number, payload: Record<string, unknown>, expect: number, timeout = 30000): Promise<Msg> {
+    const clientMsgId = `m${++this.seq}`
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => { this.pending.delete(clientMsgId); reject(new Error('cTrader no respondió a tiempo')) }, timeout)
+      this.pending.set(clientMsgId, {
+        resolve: (m) => { clearTimeout(t); resolve(m) },
+        reject: (e) => { clearTimeout(t); reject(e) },
+        expect,
+      })
+      this.raw({ clientMsgId, payloadType, payload })
+    })
+  }
+
+  close() { clearInterval(this.hb); this.ws?.close() }
+  get open() { return this.ws?.readyState === WebSocket.OPEN }
+
+  authApp(c: Credentials) {
+    return this.request(PT.APP_AUTH_REQ, { clientId: c.clientId.trim(), clientSecret: c.clientSecret.trim() }, PT.APP_AUTH_RES)
+  }
+  async accounts(accessToken: string): Promise<CtAccount[]> {
+    const r = await this.request(PT.ACCOUNTS_BY_TOKEN_REQ, { accessToken }, PT.ACCOUNTS_BY_TOKEN_RES)
+    return ((r.payload?.ctidTraderAccount as CtAccount[]) ?? []).map((a) => ({ ...a, ctidTraderAccountId: Number(a.ctidTraderAccountId) }))
+  }
+  authAccount(id: number, accessToken: string) {
+    return this.request(PT.ACCOUNT_AUTH_REQ, { ctidTraderAccountId: id, accessToken }, PT.ACCOUNT_AUTH_RES)
+  }
+  async refresh(refreshToken: string) {
+    const r = await this.request(PT.REFRESH_TOKEN_REQ, { refreshToken }, PT.REFRESH_TOKEN_RES)
+    return r.payload as { accessToken: string; refreshToken: string; expiresIn: number }
+  }
+  async trader(id: number) {
+    const r = await this.request(PT.TRADER_REQ, { ctidTraderAccountId: id }, PT.TRADER_RES)
+    const t = r.payload?.trader as { balance: number; moneyDigits?: number; traderLogin?: number }
+    return { balance: t.balance / 10 ** (t.moneyDigits ?? 2), traderLogin: t.traderLogin }
+  }
+  async symbolNames(id: number) {
+    const r = await this.request(PT.SYMBOLS_LIST_REQ, { ctidTraderAccountId: id, includeArchivedSymbols: true }, PT.SYMBOLS_LIST_RES)
+    const m = new Map<number, string>()
+    for (const s of (r.payload?.symbol as { symbolId: number; symbolName?: string }[]) ?? []) m.set(Number(s.symbolId), s.symbolName ?? String(s.symbolId))
+    for (const s of (r.payload?.archivedSymbol as { symbolId: number; name: string }[]) ?? []) if (!m.has(Number(s.symbolId))) m.set(Number(s.symbolId), s.name)
+    return m
+  }
+  async lotSizes(id: number, symbolIds: number[]) {
+    const m = new Map<number, number>()
+    if (!symbolIds.length) return m
+    const r = await this.request(PT.SYMBOL_BY_ID_REQ, { ctidTraderAccountId: id, symbolId: symbolIds }, PT.SYMBOL_BY_ID_RES)
+    for (const s of (r.payload?.symbol as { symbolId: number; lotSize?: number }[]) ?? []) if (s.lotSize) m.set(Number(s.symbolId), s.lotSize)
+    return m
+  }
+  /** Descarga todos los deals en ventanas de 7 días (límite de la API) respetando hasMore. */
+  async deals(id: number, from: number, to: number, onProgress?: (pct: number) => void): Promise<RawDeal[]> {
+    const WEEK = 7 * 864e5
+    const all = new Map<number, RawDeal>()
+    for (let a = from; a < to; a += WEEK) {
+      let b = Math.min(a + WEEK, to)
+      for (;;) {
+        const r = await this.request(PT.DEAL_LIST_REQ, { ctidTraderAccountId: id, fromTimestamp: a, toTimestamp: b }, PT.DEAL_LIST_RES)
+        const list = (r.payload?.deal as RawDeal[]) ?? []
+        for (const d of list) all.set(Number(d.dealId), d)
+        if (!r.payload?.hasMore || !list.length) break
+        const minTs = Math.min(...list.map((d) => Number(d.executionTimestamp)))
+        if (minTs <= a) break
+        b = minTs // pide lo que falta de la ventana
+        await sleep(250)
+      }
+      onProgress?.(Math.min(1, (a + WEEK - from) / (to - from)))
+      await sleep(220) // ~5 peticiones históricas/seg como máximo
+    }
+    return [...all.values()]
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+const isBuy = (s: number | string) => s === 1 || s === 'BUY'
+const isFilled = (s: number | string) => s === 2 || s === 3 || s === 'FILLED' || s === 'PARTIALLY_FILLED'
+
+export interface BuiltTrade {
+  positionId: number
+  symbolId: number
+  side: 'BUY' | 'SELL'
+  openTime: number
+  closeTime: number
+  entryPrice: number
+  exitPrice: number
+  volumeCents: number
+  gross: number
+  swap: number
+  commission: number
+  net: number
+  label?: string
+  comment?: string
+}
+
+const wavg = (xs: { p: number; v: number }[]) => {
+  const v = xs.reduce((a, x) => a + x.v, 0)
+  return v ? xs.reduce((a, x) => a + x.p * x.v, 0) / v : 0
+}
+const r2 = (n: number) => Math.round(n * 100) / 100
+
+/**
+ * Convierte deals en operaciones cerradas (una por posición).
+ * Comisión: se usa la mayor (en valor absoluto) entre la suma de comisiones de todos los deals
+ * de la posición y la comisión realizada de closePositionDetail, para no contarla dos veces ni dejar fuera la de apertura.
+ */
+export function buildTrades(deals: RawDeal[]): BuiltTrade[] {
+  const byPos = new Map<number, RawDeal[]>()
+  for (const d of deals) {
+    if (!isFilled(d.dealStatus)) continue
+    const k = Number(d.positionId)
+    if (!byPos.has(k)) byPos.set(k, [])
+    byPos.get(k)!.push(d)
+  }
+  const out: BuiltTrade[] = []
+  for (const [positionId, ds] of byPos) {
+    ds.sort((a, b) => a.executionTimestamp - b.executionTimestamp)
+    const opens = ds.filter((d) => !d.closePositionDetail)
+    const closes = ds.filter((d) => d.closePositionDetail)
+    if (!closes.length) continue // posición aún abierta
+    const openVol = opens.reduce((a, d) => a + Number(d.filledVolume), 0)
+    const closedVol = closes.reduce((a, d) => a + Number(d.closePositionDetail!.closedVolume ?? d.filledVolume), 0)
+    if (opens.length && closedVol < openVol) continue // cerrada a medias: esperar al cierre total
+    const md = (d: RawDeal) => 10 ** (d.closePositionDetail?.moneyDigits ?? d.moneyDigits ?? 2)
+    const gross = closes.reduce((a, d) => a + d.closePositionDetail!.grossProfit / md(d), 0)
+    const swap = closes.reduce((a, d) => a + d.closePositionDetail!.swap / md(d), 0)
+    const fee = closes.reduce((a, d) => a + (d.closePositionDetail!.pnlConversionFee ?? 0) / md(d), 0)
+    const dealComm = ds.reduce((a, d) => a + (d.commission ?? 0) / 10 ** (d.moneyDigits ?? 2), 0)
+    const detailComm = closes.reduce((a, d) => a + d.closePositionDetail!.commission / md(d), 0)
+    const commission = (Math.abs(dealComm) >= Math.abs(detailComm) ? dealComm : detailComm) + fee
+    const first = opens[0] ?? closes[0]
+    const side: 'BUY' | 'SELL' = opens.length ? (isBuy(first.tradeSide) ? 'BUY' : 'SELL') : isBuy(closes[0].tradeSide) ? 'SELL' : 'BUY'
+    const entryPrice = opens.length
+      ? wavg(opens.map((d) => ({ p: d.executionPrice ?? 0, v: Number(d.filledVolume) })))
+      : wavg(closes.map((d) => ({ p: d.closePositionDetail!.entryPrice, v: Number(d.filledVolume) })))
+    out.push({
+      positionId,
+      symbolId: Number(first.symbolId),
+      side,
+      openTime: Number(first.executionTimestamp),
+      closeTime: Number(closes[closes.length - 1].executionTimestamp),
+      entryPrice: Math.round(entryPrice * 1e5) / 1e5,
+      exitPrice: Math.round(wavg(closes.map((d) => ({ p: d.executionPrice ?? 0, v: Number(d.filledVolume) }))) * 1e5) / 1e5,
+      volumeCents: opens.length ? openVol : closedVol,
+      gross: r2(gross),
+      swap: r2(swap),
+      commission: r2(commission),
+      net: r2(gross + swap + commission),
+      label: first.label,
+      comment: first.comment,
+    })
+  }
+  return out.sort((a, b) => a.closeTime - b.closeTime)
+}
+
+/** Inserta o actualiza operaciones sin pisar lo que escribiste en el journal. */
+export async function upsertTrades(acc: Account, built: BuiltTrade[], names: Map<number, string>, lots: Map<number, number>) {
+  let added = 0, updated = 0
+  await db.transaction('rw', db.trades, async () => {
+    for (const b of built) {
+      const id = `ct-${acc.ctidTraderAccountId}-${b.positionId}`
+      const existing = await db.trades.get(id)
+      const broker: Partial<Trade> = {
+        accountId: acc.id,
+        source: 'ctrader',
+        positionId: b.positionId,
+        symbol: (names.get(b.symbolId) ?? String(b.symbolId)).replace('/', ''),
+        side: b.side,
+        openTime: b.openTime,
+        closeTime: b.closeTime,
+        entryPrice: b.entryPrice,
+        exitPrice: b.exitPrice,
+        volumeUnits: b.volumeCents / 100,
+        lots: lots.get(b.symbolId) ? r2(b.volumeCents / lots.get(b.symbolId)!) : r2(b.volumeCents / 100 / 100000),
+        gross: b.gross,
+        commission: b.commission,
+        swap: b.swap,
+        net: b.net,
+        brokerLabel: b.label,
+        brokerComment: b.comment,
+      }
+      if (existing) {
+        await db.trades.put({ ...existing, ...broker, updatedAt: Date.now() })
+        updated++
+      } else {
+        const riskAmount = acc.startBalance * (acc.riskPerTradePct / 100) || undefined
+        await db.trades.put(newTrade(acc.id, { ...broker, id, riskAmount }))
+        added++
+      }
+    }
+  })
+  return { added, updated }
+}
+
+export interface SyncResult { account: string; added: number; updated: number; balance?: number }
+
+/** Sincroniza todas las cuentas del journal vinculadas a cTrader. */
+export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult[]> {
+  const creds = await loadCreds()
+  if (!creds.clientId || !creds.accessToken) throw new Error('Falta configurar la conexión con cTrader')
+  const linked = (await db.accounts.toArray()).filter((a) => a.ctidTraderAccountId)
+  if (!linked.length) throw new Error('No hay cuentas vinculadas a cTrader')
+  const results: SyncResult[] = []
+  for (const live of [false, true]) {
+    const group = linked.filter((a) => !!a.isLive === live)
+    if (!group.length) continue
+    const c = new CTraderClient(live)
+    onStatus(`Conectando con cTrader (${live ? 'live' : 'demo'})…`)
+    await c.connect()
+    try {
+      await c.authApp(creds)
+      for (const acc of group) {
+        onStatus(`Autorizando ${acc.name}…`)
+        await authWithRefresh(c, acc.ctidTraderAccountId!, creds)
+        const names = await c.symbolNames(acc.ctidTraderAccountId!)
+        const from = acc.lastSyncAt ? acc.lastSyncAt - 3 * 864e5 : new Date(acc.purchaseDate).getTime() - 864e5
+        const deals = await c.deals(acc.ctidTraderAccountId!, from, Date.now() + 60000, (p) => onStatus(`Descargando operaciones de ${acc.name}… ${Math.round(p * 100)}%`))
+        const built = buildTrades(deals)
+        const lots = await c.lotSizes(acc.ctidTraderAccountId!, [...new Set(built.map((b) => b.symbolId))])
+        const r = await upsertTrades(acc, built, names, lots)
+        const tr = await c.trader(acc.ctidTraderAccountId!)
+        await db.accounts.update(acc.id, { lastSyncAt: Date.now(), brokerBalance: tr.balance, traderLogin: tr.traderLogin ?? acc.traderLogin })
+        results.push({ account: acc.name, ...r, balance: tr.balance })
+      }
+    } finally {
+      c.close()
+    }
+  }
+  await setKV('lastSync', Date.now())
+  return results
+}
+
+async function authWithRefresh(c: CTraderClient, id: number, creds: Credentials) {
+  try {
+    await c.authAccount(id, creds.accessToken)
+  } catch (e) {
+    if (e instanceof CTraderError && /TOKEN|AUTH/i.test(e.code) && creds.refreshToken) {
+      const t = await c.refresh(creds.refreshToken)
+      creds.accessToken = t.accessToken
+      creds.refreshToken = t.refreshToken
+      await saveCreds(creds)
+      await c.authAccount(id, creds.accessToken)
+    } else throw e
+  }
+}
+
+/** Lista las cuentas a las que da acceso el token (en demo y en live). */
+export async function discoverAccounts(creds: Credentials): Promise<CtAccount[]> {
+  const c = new CTraderClient(false)
+  await c.connect()
+  try {
+    await c.authApp(creds)
+    try {
+      return await c.accounts(creds.accessToken)
+    } catch (e) {
+      if (e instanceof CTraderError && creds.refreshToken) {
+        const t = await c.refresh(creds.refreshToken)
+        creds.accessToken = t.accessToken
+        creds.refreshToken = t.refreshToken
+        await saveCreds(creds)
+        return await c.accounts(creds.accessToken)
+      }
+      throw e
+    }
+  } finally {
+    c.close()
+  }
+}
