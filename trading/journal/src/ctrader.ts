@@ -342,6 +342,21 @@ export async function upsertTrades(acc: Account, built: BuiltTrade[], names: Map
   return { added, updated }
 }
 
+/** Primera sincronización: todo el historial (hasta 2 años) o desde la fecha de inicio si es anterior. */
+export const HISTORY_DAYS = 730
+export function syncStart(acc: Pick<Account, 'lastSyncAt' | 'purchaseDate'>, now = Date.now()) {
+  if (acc.lastSyncAt) return acc.lastSyncAt - 3 * 864e5
+  return Math.min(new Date(acc.purchaseDate).getTime() - 864e5, now - HISTORY_DAYS * 864e5)
+}
+
+const SIZES = [2500, 5000, 10000, 15000, 25000, 50000, 100000, 200000]
+/** Deduce balance inicial y tamaño a partir del balance actual menos el resultado de todas las operaciones. */
+export function inferStart(brokerBalance: number, netSum: number) {
+  const start = Math.round((brokerBalance - netSum) * 100) / 100
+  const size = SIZES.reduce((best, s) => (Math.abs(s - start) < Math.abs(best - start) ? s : best), SIZES[0])
+  return { startBalance: Math.abs(size - start) / size < 0.02 ? size : start, size }
+}
+
 export interface SyncResult { account: string; added: number; updated: number; balance?: number }
 
 /** Sincroniza todas las cuentas del journal vinculadas a cTrader. */
@@ -371,13 +386,27 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
         onStatus(`Autorizando ${acc.name}…`)
         await authWithRefresh(c, acc.ctidTraderAccountId!, creds)
         const names = await c.symbolNames(acc.ctidTraderAccountId!)
-        const from = acc.lastSyncAt ? acc.lastSyncAt - 3 * 864e5 : new Date(acc.purchaseDate).getTime() - 864e5
+        const from = syncStart(acc)
         const deals = await c.deals(acc.ctidTraderAccountId!, from, Date.now() + 60000, (p) => onStatus(`Descargando operaciones de ${acc.name}… ${Math.round(p * 100)}%`))
         const built = buildTrades(deals)
         const lots = await c.lotSizes(acc.ctidTraderAccountId!, [...new Set(built.map((b) => b.symbolId))])
         const r = await upsertTrades(acc, built, names, lots)
         const tr = await c.trader(acc.ctidTraderAccountId!)
-        await db.accounts.update(acc.id, { lastSyncAt: Date.now(), brokerBalance: tr.balance, traderLogin: tr.traderLogin ?? acc.traderLogin })
+        const patch: Partial<Account> = { lastSyncAt: Date.now(), brokerBalance: tr.balance, traderLogin: tr.traderLogin ?? acc.traderLogin }
+        if (acc.autoSetup) {
+          const all = await db.trades.where('accountId').equals(acc.id).toArray()
+          if (all.length) {
+            const first = Math.min(...all.map((t) => t.openTime))
+            Object.assign(patch, inferStart(tr.balance, all.reduce((s, t) => s + t.net, 0)), { purchaseDate: new Date(first).toISOString().slice(0, 10) })
+            const sz = (patch.size ?? acc.size) / 1000
+            patch.name = `Funded Hive ${sz}K #${tr.traderLogin ?? acc.traderLogin ?? acc.ctidTraderAccountId}`
+            // el riesgo planeado de las operaciones importadas se recalcula con el balance real
+            const risk = ((patch.startBalance ?? acc.startBalance) * acc.riskPerTradePct) / 100
+            await db.trades.where('accountId').equals(acc.id).modify((t) => { if (t.source === 'ctrader' && !t.reviewed) t.riskAmount = risk })
+          }
+          patch.autoSetup = false
+        }
+        await db.accounts.update(acc.id, patch)
         results.push({ account: acc.name, ...r, balance: tr.balance })
       }
     } finally {

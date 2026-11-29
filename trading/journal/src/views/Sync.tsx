@@ -33,10 +33,10 @@ export function Sync({ onSync, syncing, status }: { onSync: () => void; syncing:
     // desvincular la que la tuviera
     for (const a of accounts.filter((a) => a.ctidTraderAccountId === ct.ctidTraderAccountId)) await db.accounts.update(a.id, { ctidTraderAccountId: undefined })
     if (accountId === 'new') {
-      await db.accounts.put(newAccount({ name: `Funded Hive #${ct.traderLogin ?? ct.ctidTraderAccountId}`, ctidTraderAccountId: ct.ctidTraderAccountId, traderLogin: ct.traderLogin, isLive: !!ct.isLive }))
-      toast('Cuenta creada y vinculada: revisa su tamaño, precio y reglas en «Cuentas»')
+      await db.accounts.put(newAccount({ name: `Funded Hive #${ct.traderLogin ?? ct.ctidTraderAccountId}`, ctidTraderAccountId: ct.ctidTraderAccountId, traderLogin: ct.traderLogin, isLive: !!ct.isLive, autoSetup: true }))
+      toast('Cuenta creada. Pulsa «Sincronizar ahora»: se importa todo su historial')
     } else if (accountId) {
-      await db.accounts.update(accountId, { ctidTraderAccountId: ct.ctidTraderAccountId, traderLogin: ct.traderLogin, isLive: !!ct.isLive })
+      await db.accounts.update(accountId, { ctidTraderAccountId: ct.ctidTraderAccountId, traderLogin: ct.traderLogin, isLive: !!ct.isLive, lastSyncAt: undefined })
       toast('Cuenta vinculada')
     }
   }
@@ -110,7 +110,7 @@ export function Sync({ onSync, syncing, status }: { onSync: () => void; syncing:
           <li><span>Cuando aparezca como <b>Active</b>, copia el <b>Client ID</b> y el <b>Secret</b> en este formulario.</span></li>
           <li><span>En la misma app pulsa <b>Playground</b> → elige el permiso <b>Account info</b> (solo lectura, basta para el journal) → <b>Get token</b>, autoriza tus cuentas de Funded Hive y copia el <b>Access token</b> y el <b>Refresh token</b>.</span></li>
           <li><span>Pulsa <b>Conectar y buscar mis cuentas</b> y vincula cada cuenta de cTrader con su cuenta del journal (o crea una nueva).</span></li>
-          <li><span>Pulsa <b>Sincronizar ahora</b>. Se importan las operaciones cerradas desde la fecha de compra de cada cuenta, con su comisión y swap reales.</span></li>
+          <li><span>Pulsa <b>Sincronizar ahora</b>. La primera vez se importa <b>todo el historial</b> de cada cuenta (hasta 2 años), con su comisión y swap reales; las cuentas creadas aquí se configuran solas: fecha de inicio, balance inicial y tamaño. Solo te queda poner el precio que pagaste y revisar las reglas.</span></li>
         </ol>
         <div className="note" style={{ marginTop: 16 }}>
           <b>Qué hace solo y qué no:</b> mientras la app esté abierta (móvil u ordenador) se sincroniza al abrirla y cada 5 minutos. Con la app cerrada no puede descargar nada; al abrirla trae todo lo pendiente, sin perder operaciones. Lo que escribes (notas, errores, capturas) nunca se pisa al sincronizar.

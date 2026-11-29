@@ -71,3 +71,21 @@ describe('CSV', () => {
     expect(parseCsv('a;b\n"x;1";2\n')).toEqual([['a', 'b'], ['x;1', '2']])
   })
 })
+
+import { inferStart, syncStart, HISTORY_DAYS } from '../src/ctrader'
+describe('primera sincronización de cuentas que ya tienen operaciones', () => {
+  const now = Date.UTC(2026, 10, 29)
+  it('una cuenta creada hoy importa el historial completo, no solo desde hoy', () => {
+    expect(syncStart({ purchaseDate: '2026-11-29' }, now)).toBe(now - HISTORY_DAYS * 864e5)
+  })
+  it('si la fecha de inicio es más antigua, empieza ahí', () => {
+    expect(syncStart({ purchaseDate: '2024-01-10' }, now)).toBe(new Date('2024-01-10').getTime() - 864e5)
+  })
+  it('después, solo lo nuevo (con 3 días de margen)', () => {
+    expect(syncStart({ purchaseDate: '2026-11-29', lastSyncAt: now }, now)).toBe(now - 3 * 864e5)
+  })
+  it('deduce el balance inicial y el tamaño', () => {
+    expect(inferStart(5230.5, 230.5)).toEqual({ startBalance: 5000, size: 5000 })
+    expect(inferStart(9870, -110)).toEqual({ startBalance: 10000, size: 10000 })
+  })
+})

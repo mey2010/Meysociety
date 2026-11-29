@@ -28,6 +28,8 @@ export interface Account {
   traderLogin?: number
   isLive?: boolean
   lastSyncAt?: number
+  /** Creada desde cTrader: en la primera sincronización se deducen fecha de inicio, balance inicial y tamaño. */
+  autoSetup?: boolean
   brokerBalance?: number
 }
 
