@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, newAccount, type Account, type Phase, type Trade } from '../db'
 import { ruleStatus } from '../stats'
-import { I, Modal, toast } from '../ui'
+import { Alert, I, Modal, toast } from '../ui'
 import { fmtDate, fmtMoney, fmtPct, pnlClass } from '../util'
 
 const PHASES: Phase[] = ['Fase 1', 'Fase 2', 'Fondeada', 'Instantánea', 'Personal']
@@ -25,7 +25,9 @@ export function RuleCard({ acc, trades }: { acc: Account; trades: Trade[] }) {
           <div className={`num ${pnlClass(r.profit)}`} style={{ fontSize: 12.5 }}>{fmtMoney(r.profit, cur, true)} · {fmtPct(r.profitPct, 2)}</div>
         </div>
       </div>
-      {(r.breachedMax || r.breachedDaily) && <div className="note bad" style={{ marginBottom: 12 }}>⚠ Según tus operaciones cerradas se superó el límite {r.breachedMax ? 'de pérdida máxima' : 'diario'}. Revisa el estado en Funded Hive.</div>}
+      {(r.breachedMax || r.breachedDaily) && <Alert style={{ marginBottom: 12 }}><b>Límite {r.breachedMax ? 'de pérdida máxima' : 'diario'} superado</b>Según tus operaciones cerradas. Revisa el estado de la cuenta en Funded Hive.</Alert>}
+      {!r.breachedDaily && !r.breachedMax && dailyUsed >= 0.66 && <Alert style={{ marginBottom: 12 }}><b>Cerca del límite diario</b>Hoy llevas {fmtMoney(r.todayPnl, cur)} de {fmtMoney(r.dailyLimit, cur)}. Valora parar por hoy.</Alert>}
+      {!r.breachedMax && ddUsed >= 0.66 && <Alert style={{ marginBottom: 12 }}><b>Cerca del suelo de la cuenta</b>Te quedan {fmtMoney(r.roomToFloor, cur)} hasta la pérdida máxima.</Alert>}
       <div className="stack" style={{ gap: 12 }}>
         {acc.targetPct > 0 && (
           <div className="rule">

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getKV, setKV, type Account, type Trade } from '../db'
 import { computeStats, dailyPnl, dayKey, groupBy, insights, monthKey, sessionOf } from '../stats'
-import { HBars, I, Kpi } from '../ui'
+import { AlertGlyph, HBars, I, Kpi } from '../ui'
 import { fmtDateTime, fmtMoney, fmtNum, fmtPct, monthLabel, pnlClass } from '../util'
 
 function Delta({ a, b, money, cur }: { a: number; b: number; money?: boolean; cur: string }) {
@@ -128,7 +128,7 @@ export function Monthly({ trades, accounts, cur, onOpen }: { trades: Trade[]; ac
         <div className="card">
           <h3>Diagnóstico del mes</h3>
           {ins.length ? ins.slice(0, 6).map((x, i) => (
-            <div key={i} className={`ins ${x.tone}`}><div className="dot">{x.tone === 'bad' ? '!' : x.tone === 'good' ? '✓' : 'i'}</div><div><b>{x.title}</b><span>{x.detail}</span></div></div>
+            <div key={i} className={`ins ${x.tone}`}><div className="dot">{x.tone === 'bad' ? <AlertGlyph /> : x.tone === 'good' ? '✓' : 'i'}</div><div><b>{x.title}</b><span>{x.detail}</span></div></div>
           )) : <span className="faint" style={{ fontSize: 13.5 }}>Necesitas al menos 5 operaciones en el mes.</span>}
         </div>
         <div className="card"><h3>Por setup</h3><HBars rows={groupBy(mt, (t) => t.setup || 'Sin setup')} cur={cur} extra={(r) => `${r.count} · ${Math.round(r.winRate * 100)}%`} /></div>

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getKV, newAccount } from '../db'
-import { discoverAccounts, EMPTY_CREDS, loadCreds, saveCreds, type Credentials, type CtAccount } from '../ctrader'
-import { I, toast } from '../ui'
+import { discoverAccounts, EMPTY_CREDS, forgetCredentials, loadCreds, saveCreds, type Credentials, type CtAccount } from '../ctrader'
+import { Alert, I, toast } from '../ui'
 import { fmtDateTime } from '../util'
 
 export function Sync({ onSync, syncing, status }: { onSync: () => void; syncing: boolean; status: string }) {
@@ -55,7 +55,7 @@ export function Sync({ onSync, syncing, status }: { onSync: () => void; syncing:
               <input type="checkbox" checked={c.autoSync} onChange={async (e) => { const n = { ...c, autoSync: e.target.checked }; setC(n); await saveCreds(n) }} style={{ width: 18, height: 18, accentColor: 'var(--honey)' }} />
               <span>Sincronizar sola al abrir la app y cada 5 minutos mientras esté abierta</span>
             </label>
-            {status && <div className="note">{status}</div>}
+            {status && (status.startsWith('Error') ? <Alert><b>La sincronización falló</b>{status.replace(/^Error: /, '')}</Alert> : <div className="note">{status}</div>)}
             <button className="btn primary" disabled={syncing || !linked.length} onClick={onSync}>{I.sync} {syncing ? 'Sincronizando…' : 'Sincronizar ahora'}</button>
           </div>
         </div>
@@ -63,13 +63,19 @@ export function Sync({ onSync, syncing, status }: { onSync: () => void; syncing:
         <div className="card">
           <h3>Credenciales de cTrader Open API</h3>
           <div className="stack">
-            <label className="f">Client ID<input className="in" value={c.clientId} onChange={(e) => set('clientId', e.target.value)} autoComplete="off" /></label>
-            <label className="f">Client Secret<input className="in" type="password" value={c.clientSecret} onChange={(e) => set('clientSecret', e.target.value)} autoComplete="off" /></label>
-            <label className="f">Access token<input className="in" type="password" value={c.accessToken} onChange={(e) => set('accessToken', e.target.value)} autoComplete="off" /></label>
-            <label className="f">Refresh token (para renovar solo el acceso)<input className="in" type="password" value={c.refreshToken} onChange={(e) => set('refreshToken', e.target.value)} autoComplete="off" /></label>
-            {err && <div className="note bad">{err}</div>}
+            <label className="f">Client ID<input className="in" value={c.clientId} onChange={(e) => set('clientId', e.target.value)} autoComplete="new-password" spellCheck={false} autoCapitalize="off" /></label>
+            <label className="f">Client Secret<input className="in" type="password" value={c.clientSecret} onChange={(e) => set('clientSecret', e.target.value)} autoComplete="new-password" spellCheck={false} autoCapitalize="off" /></label>
+            <label className="f">Access token<input className="in" type="password" value={c.accessToken} onChange={(e) => set('accessToken', e.target.value)} autoComplete="new-password" spellCheck={false} autoCapitalize="off" /></label>
+            <label className="f">Refresh token (para renovar solo el acceso)<input className="in" type="password" value={c.refreshToken} onChange={(e) => set('refreshToken', e.target.value)} autoComplete="new-password" spellCheck={false} autoCapitalize="off" /></label>
+            {err && <Alert><b>No se pudo conectar</b>{err}</Alert>}
             <button className="btn primary" disabled={busy || !c.clientId || !c.clientSecret || !c.accessToken} onClick={connect}>{I.link} {busy ? 'Conectando…' : 'Conectar y buscar mis cuentas'}</button>
-            <div className="faint" style={{ fontSize: 12.5, lineHeight: 1.5 }}>Las claves se guardan solo en este dispositivo y viajan únicamente a los servidores de cTrader. No se incluyen en las copias de seguridad.</div>
+            {c.accessToken && (
+              <button className="btn danger" onClick={async () => {
+                if (!confirm('¿Borrar las claves de cTrader de este dispositivo? Tus operaciones se quedan.')) return
+                await forgetCredentials(); setC(await loadCreds()); setFound(undefined); toast('Claves borradas. Revócalas también en openapi.ctrader.com')
+              }}>Desconectar y borrar claves</button>
+            )}
+            <div className="faint" style={{ fontSize: 12.5, lineHeight: 1.5 }}>Permiso de solo lectura obligatorio: la app rechaza tokens que puedan operar y nunca envía órdenes. Las claves se guardan solo en este dispositivo y viajan únicamente a los servidores de cTrader. No se incluyen en las copias de seguridad.</div>
           </div>
         </div>
 

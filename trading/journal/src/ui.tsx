@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Area, AreaChart, Bar, BarChart, Cell, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { fmtMoney, pnlClass } from './util'
 
@@ -34,6 +34,24 @@ export const Logo = ({ size = 30 }: { size?: number }) => (
     <path d="M21 39l7-8 5 4 10-12" fill="none" stroke="#ffcf5c" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
+
+/** Señal de aviso: triángulo con exclamación. */
+export const AlertGlyph = ({ size = 18, color = '#1c1600' }: { size?: number; color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+    <path d="M12 9v4.5" stroke={color} strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="12" cy="17.2" r="1.35" fill={color} />
+  </svg>
+)
+/** Aviso importante: icono amarillo con el triángulo y el texto al lado. */
+export function Alert({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+  return (
+    <div className="alert" role="alert" style={style}>
+      <span className="alert-ico"><AlertGlyph /></span>
+      <div>{children}</div>
+    </div>
+  )
+}
 
 export const getPalette = () => document.documentElement.dataset.palette ?? 'miel'
 export const BRAND = { miel: { name: 'Hive Journal' }, ms: { name: 'MS Journal' } } as const

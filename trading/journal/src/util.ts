@@ -47,7 +47,13 @@ export async function compressImage(file: Blob, max = 2000): Promise<Blob> {
 }
 
 const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.onerror = rej; r.readAsDataURL(b) })
-const dataUrlToBlob = async (u: string) => (await fetch(u)).blob()
+const dataUrlToBlob = async (u: string) => {
+  const [head, b64] = u.split(',', 2)
+  const bin = atob(b64)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return new Blob([bytes], { type: head.slice(5, head.indexOf(';')) })
+}
 
 export async function exportBackup() {
   const shots = await db.shots.toArray()
@@ -74,9 +80,13 @@ export async function importBackup(file: File) {
     await db.trades.bulkPut(data.trades ?? [])
     await db.expenses.bulkPut(data.expenses ?? [])
     await db.payouts.bulkPut(data.payouts ?? [])
-    await db.kv.bulkPut(data.kv ?? [])
+    await db.kv.bulkPut((data.kv ?? []).filter((k: { key?: unknown }) => typeof k?.key === 'string' && k.key !== 'ctrader'))
   })
-  for (const s of data.shots ?? []) await db.shots.put({ ...s, blob: await dataUrlToBlob(s.blob) })
+  for (const s of data.shots ?? []) {
+    // Solo imágenes incrustadas (data:image/…); nada que obligue a descargar de una URL externa
+    if (typeof s?.blob !== 'string' || !/^data:image\/(png|jpe?g|webp|gif);base64,/.test(s.blob)) continue
+    await db.shots.put({ ...s, blob: await dataUrlToBlob(s.blob) })
+  }
   return { trades: (data.trades ?? []).length, shots: (data.shots ?? []).length }
 }
 

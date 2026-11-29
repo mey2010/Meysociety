@@ -157,7 +157,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
 .ins { display: flex; gap: 12px; padding: 11px 0; border-bottom: .5px solid var(--line); }
 .ins:last-child { border-bottom: 0; }
 .ins .dot { width: 29px; height: 29px; border-radius: 7px; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff; }
-.ins.bad .dot { background: var(--neg); }
+.ins.bad .dot { background: #ffd60a; }
 .ins.good .dot { background: var(--pos); }
 .ins.info .dot { background: var(--grad); color: var(--on-accent); }
 .ins b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
@@ -245,3 +245,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
   .app { display: block; } .main { padding: 0; }
   :root { --bg: #fff; --card: #f5f5f7; --text: #000; --muted: #555; --line: #ddd; }
 }
+
+/* Avisos importantes: triángulo con exclamación sobre amarillo */
+.alert { display: flex; gap: 12px; align-items: flex-start; background: #ffd60a1f; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.alert b { display: block; color: var(--text); font-weight: 600; font-size: 15px; margin-bottom: 1px; }
+.alert-ico { width: 29px; height: 29px; border-radius: 7px; background: #ffd60a; display: grid; place-items: center; flex: none; }
+:root[data-theme='light'] .alert { background: #ffd60a33; }
+@keyframes spin { to { transform: rotate(360deg) } }

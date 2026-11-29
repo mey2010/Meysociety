@@ -19,12 +19,12 @@ const VIEWS = {
   money: { l: 'Dinero', t: 'Dinero', i: I.wallet },
   accounts: { l: 'Cuentas', t: 'Cuentas de fondeo', i: I.shield },
   sync: { l: 'cTrader', t: 'cTrader', i: I.link },
-  settings: { l: 'Ajustes', t: 'Ajustes', i: I.gear },
+  ajustes: { l: 'Ajustes', t: 'Ajustes', i: I.gear },
 } as const
 // Cuadros de color de los iconos, al estilo de Ajustes de iOS
 const ICON_BG: Record<string, Record<string, string>> = {
-  miel: { dash: '#f5a623', trades: '#0a84ff', month: '#ff375f', money: '#30d158', accounts: '#5e5ce6', sync: '#64d2ff', settings: '#8e8e93' },
-  ms: { dash: '#ae20f8', trades: '#4b5bff', month: '#d23cc8', money: '#2fb4e8', accounts: '#7a3cff', sync: '#5fccf9', settings: '#6b6b80' },
+  miel: { dash: '#f5a623', trades: '#0a84ff', month: '#ff375f', money: '#30d158', accounts: '#5e5ce6', sync: '#64d2ff', ajustes: '#8e8e93' },
+  ms: { dash: '#ae20f8', trades: '#4b5bff', month: '#d23cc8', money: '#2fb4e8', accounts: '#7a3cff', sync: '#5fccf9', ajustes: '#6b6b80' },
 }
 type View = keyof typeof VIEWS
 
@@ -135,20 +135,20 @@ export default function App() {
         {view === 'money' && <Money accounts={selAccounts} trades={trades} cur={cur} />}
         {view === 'accounts' && <Accounts trades={allTrades} />}
         {view === 'sync' && <Sync onSync={() => sync()} syncing={syncing} status={status} />}
-        {view === 'settings' && <Settings theme={theme} setTheme={setThemeState} palette={palette} setPalette={setPalette} />}
+        {view === 'ajustes' && <Settings theme={theme} setTheme={setThemeState} palette={palette} setPalette={setPalette} />}
       </main>
 
       <nav className="tabbar">
         {(['dash', 'trades', 'month', 'money'] as View[]).map((v) => (
           <button key={v} className={view === v ? 'on' : ''} onClick={() => go(v)}>{VIEWS[v].i}{VIEWS[v].l}</button>
         ))}
-        <button className={['accounts', 'sync', 'settings'].includes(view) ? 'on' : ''} onClick={() => setMore(true)}>{I.more}Más</button>
+        <button className={['accounts', 'sync', 'ajustes'].includes(view) ? 'on' : ''} onClick={() => setMore(true)}>{I.more}Más</button>
       </nav>
 
       {more && (
         <Modal onClose={() => setMore(false)}>
           <div className="stack" style={{ gap: 4 }}>
-            {(['accounts', 'sync', 'settings'] as View[]).map((v) => (
+            {(['accounts', 'sync', 'ajustes'] as View[]).map((v) => (
               <button key={v} className={`nav ${view === v ? 'on' : ''}`} onClick={() => go(v)}><span className="ico" style={{ background: ICON_BG[palette]?.[v] }}>{VIEWS[v].i}</span>{VIEWS[v].t}</button>
             ))}
           </div>
@@ -156,7 +156,6 @@ export default function App() {
       )}
       {editing && <TradeEditor trade={editing} onClose={() => setEditing(undefined)} />}
       <Toaster />
-      <style>{'@keyframes spin { to { transform: rotate(360deg) } }'}</style>
     </div>
   )
 }

@@ -20,6 +20,26 @@ export const PT = {
   REFRESH_TOKEN_REQ: 2173, REFRESH_TOKEN_RES: 2174,
 } as const
 
+/**
+ * Lista blanca de mensajes que la app puede ENVIAR. Solo lectura + autenticación:
+ * aunque hubiera un fallo en el código o un script inyectado, este cliente no puede
+ * abrir, modificar ni cerrar órdenes o posiciones.
+ */
+export const ALLOWED_OUT: ReadonlySet<number> = new Set([
+  PT.HEARTBEAT, PT.APP_AUTH_REQ, PT.ACCOUNT_AUTH_REQ, PT.SYMBOLS_LIST_REQ, PT.SYMBOL_BY_ID_REQ,
+  PT.TRADER_REQ, PT.DEAL_LIST_REQ, PT.ACCOUNTS_BY_TOKEN_REQ, PT.REFRESH_TOKEN_REQ,
+])
+/** Únicos servidores a los que se conecta (TLS). No configurables desde la interfaz. */
+export const HOSTS = { live: 'wss://live.ctraderapi.com:5036', demo: 'wss://demo.ctraderapi.com:5036' } as const
+
+export class TradeScopeError extends Error {
+  constructor() {
+    super('Este token tiene permiso para OPERAR. Por seguridad la app solo acepta tokens de solo lectura: genera uno nuevo en Playground con el permiso «Account info» y revoca el anterior.')
+  }
+}
+/** SCOPE_TRADE = 1 (enum ProtoOAClientPermissionScope); por JSON puede llegar como número o como nombre. */
+export const isTradeScope = (s: unknown) => s === 1 || s === 'SCOPE_TRADE'
+
 export interface Credentials {
   clientId: string
   clientSecret: string
@@ -87,7 +107,7 @@ export class CTraderClient {
   readonly host: string
 
   constructor(live: boolean) {
-    this.host = live ? 'wss://live.ctraderapi.com:5036' : 'wss://demo.ctraderapi.com:5036'
+    this.host = live ? HOSTS.live : HOSTS.demo
   }
 
   connect(): Promise<void> {
@@ -123,6 +143,7 @@ export class CTraderClient {
   }
 
   private raw(m: Msg) {
+    if (!ALLOWED_OUT.has(m.payloadType)) throw new Error(`Mensaje ${m.payloadType} bloqueado: la app es de solo lectura`)
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m))
   }
 
@@ -135,7 +156,7 @@ export class CTraderClient {
         reject: (e) => { clearTimeout(t); reject(e) },
         expect,
       })
-      this.raw({ clientMsgId, payloadType, payload })
+      try { this.raw({ clientMsgId, payloadType, payload }) } catch (e) { this.pending.delete(clientMsgId); clearTimeout(t); reject(e) }
     })
   }
 
@@ -145,8 +166,10 @@ export class CTraderClient {
   authApp(c: Credentials) {
     return this.request(PT.APP_AUTH_REQ, { clientId: c.clientId.trim(), clientSecret: c.clientSecret.trim() }, PT.APP_AUTH_RES)
   }
+  /** Cuentas del token. Rechaza tokens con permiso de operar (TradeScopeError). */
   async accounts(accessToken: string): Promise<CtAccount[]> {
     const r = await this.request(PT.ACCOUNTS_BY_TOKEN_REQ, { accessToken }, PT.ACCOUNTS_BY_TOKEN_RES)
+    if (isTradeScope(r.payload?.permissionScope)) throw new TradeScopeError()
     return ((r.payload?.ctidTraderAccount as CtAccount[]) ?? []).map((a) => ({ ...a, ctidTraderAccountId: Number(a.ctidTraderAccountId) }))
   }
   authAccount(id: number, accessToken: string) {
@@ -336,7 +359,15 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
     await c.connect()
     try {
       await c.authApp(creds)
+      // En cada sincronización: el token sigue siendo de solo lectura y sigue dando acceso a la cuenta
+      let allowed: CtAccount[]
+      try { allowed = await c.accounts(creds.accessToken) } catch (e) {
+        if (!isAuthError(e) || !creds.refreshToken) throw e
+        await refreshOnce(c, creds); allowed = await c.accounts(creds.accessToken)
+      }
+      const allowedIds = new Set(allowed.map((a) => a.ctidTraderAccountId))
       for (const acc of group) {
+        if (!allowedIds.has(acc.ctidTraderAccountId!)) throw new Error(`El token ya no da acceso a ${acc.name}. Vuelve a conectar en «cTrader».`)
         onStatus(`Autorizando ${acc.name}…`)
         await authWithRefresh(c, acc.ctidTraderAccountId!, creds)
         const names = await c.symbolNames(acc.ctidTraderAccountId!)
@@ -357,21 +388,45 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
   return results
 }
 
+/**
+ * Renovación del token de una sola vez: cTrader invalida el refresh token al usarlo,
+ * así que dos renovaciones simultáneas dejarían la conexión sin acceso.
+ */
+let refreshing: Promise<void> | undefined
+async function refreshOnce(c: CTraderClient, creds: Credentials) {
+  if (!refreshing) {
+    refreshing = (async () => {
+      const latest = await loadCreds()
+      const t = await c.refresh(latest.refreshToken || creds.refreshToken)
+      Object.assign(creds, { accessToken: t.accessToken, refreshToken: t.refreshToken })
+      await saveCreds({ ...latest, accessToken: t.accessToken, refreshToken: t.refreshToken })
+    })().finally(() => { refreshing = undefined })
+  } else {
+    await refreshing
+    Object.assign(creds, await loadCreds())
+    return
+  }
+  await refreshing
+}
+const isAuthError = (e: unknown) => e instanceof CTraderError && /TOKEN|AUTH|UNAUTHORIZED/i.test(e.code)
+
 async function authWithRefresh(c: CTraderClient, id: number, creds: Credentials) {
   try {
     await c.authAccount(id, creds.accessToken)
   } catch (e) {
-    if (e instanceof CTraderError && /TOKEN|AUTH/i.test(e.code) && creds.refreshToken) {
-      const t = await c.refresh(creds.refreshToken)
-      creds.accessToken = t.accessToken
-      creds.refreshToken = t.refreshToken
-      await saveCreds(creds)
+    if (isAuthError(e) && creds.refreshToken) {
+      await refreshOnce(c, creds)
       await c.authAccount(id, creds.accessToken)
     } else throw e
   }
 }
 
 /** Lista las cuentas a las que da acceso el token (en demo y en live). */
+/** Borra las claves de este dispositivo. Revócalas también en openapi.ctrader.com. */
+export async function forgetCredentials() {
+  await saveCreds({ ...EMPTY_CREDS, autoSync: false })
+}
+
 export async function discoverAccounts(creds: Credentials): Promise<CtAccount[]> {
   const c = new CTraderClient(false)
   await c.connect()
@@ -380,11 +435,8 @@ export async function discoverAccounts(creds: Credentials): Promise<CtAccount[]>
     try {
       return await c.accounts(creds.accessToken)
     } catch (e) {
-      if (e instanceof CTraderError && creds.refreshToken) {
-        const t = await c.refresh(creds.refreshToken)
-        creds.accessToken = t.accessToken
-        creds.refreshToken = t.refreshToken
-        await saveCreds(creds)
+      if (isAuthError(e) && creds.refreshToken) {
+        await refreshOnce(c, creds)
         return await c.accounts(creds.accessToken)
       }
       throw e
