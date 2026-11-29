@@ -24,6 +24,7 @@ export function Settings({ theme, setTheme, palette, setPalette }: { theme: stri
     if (!confirm('Esto borra TODAS tus operaciones, capturas y cuentas de este dispositivo. ¿Hiciste una copia de seguridad?')) return
     if (prompt('Escribe BORRAR para confirmar') !== 'BORRAR') return
     await db.delete()
+    location.hash = ''
     location.reload()
   }
 
