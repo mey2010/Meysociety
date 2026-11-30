@@ -3576,3 +3576,27 @@ html:not([data-theme="dark"]) .boat--villa .boat__info hr, html:not([data-theme=
 html:not([data-theme="dark"]) .boat--villa .boat__close { color: #fff; background: var(--midnight); }
 html:not([data-theme="dark"]) .boat--villa .boat__count { color: #fff; background: rgb(13 10 56 / .55); }
 .boat--villa .boat__info p, .boat--villa .boat__info small { text-align: left !important; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
+
+/* ---------------- villa photos as a Stack (React Bits) ---------------- */
+.vstack { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  background: rgb(244 245 251 / .78); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); opacity: 0; transition: opacity .3s ease; color: var(--ink); }
+.vstack.is-in { opacity: 1; }
+html[data-theme="dark"] .vstack { background: rgb(11 9 48 / .82); color: #fff; }
+.vstack__in { position: relative; width: min(560px, 100%); display: grid; justify-items: center; gap: 10px; }
+.vstack__x { position: absolute; top: -4px; right: 0; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: var(--midnight); box-shadow: 0 10px 24px -12px rgb(13 10 56 / .8); }
+.vstack__x svg { width: 18px; height: 18px; }
+.vstack__eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--royal); }
+.vstack__title { margin: 0 0 14px; font: 600 clamp(30px, 6vw, 44px)/1 var(--sans); letter-spacing: -.03em; text-align: center; }
+.vstack .vstack__pile.stack { width: min(72vw, 380px, calc((100svh - 320px) * .8)); aspect-ratio: 4 / 5; margin-right: 6vw; }
+.vstack__count { margin: 18px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--lavender); font-variant-numeric: tabular-nums; }
+.vstack__hint { margin: 0; font-size: 13px; color: #4a4f7d; text-align: center; }
+html[data-theme="dark"] .vstack__hint { color: var(--on-dark-soft); }
+.vstack__ask { margin-top: 6px; }
+.stack { position: relative; width: 100%; height: 100%; outline: none; touch-action: pan-y; }
+.stack:focus-visible .stack-card[data-top] .stack-card-face { outline: 2px solid var(--violet); outline-offset: 4px; }
+.stack-card { position: absolute; inset: 0; will-change: transform; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transform-origin: 90% 90%; cursor: default; }
+.stack-card[data-top] { cursor: grab; } .stack[data-dragging] .stack-card[data-top] { cursor: grabbing; }
+.stack-card-face { position: absolute; inset: 0; overflow: hidden; will-change: transform; box-shadow: 0 24px 44px -16px rgb(13 10 56 / .55), 0 4px 10px -4px rgb(13 10 56 / .25); background: #fff; }
+.stack-card-content { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.stack-card-content img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.stack-card-shade { position: absolute; inset: 0; background: #0d0a38; pointer-events: none; opacity: 0; transition: opacity .35s ease; }

@@ -1,7 +1,7 @@
 /* Mey Society · Ibiza — illustrated island map, StaggeredMenu + BranchedMenu, services, client area. */
 import { ICONS } from "./icons.js";
 import { createCircularCarousel } from "./circular-carousel.js";
-import { createDepthRibbon, createInfiniteSpiral, attachPixelCard } from "./depth-ribbon.js";
+import { createDepthRibbon, createInfiniteSpiral, attachPixelCard, createStack } from "./depth-ribbon.js";
 import { FLEET, FLEET_TYPES, TYPE_NOTE } from "./fleet-data.js";
 import { initVillaTour, readingStops, prewarmVillaTour } from "./villa-tour.js";
 import { initFormenteraTour } from "./fx-tour.js";
@@ -1820,8 +1820,31 @@ function boatFull(on) {
   const fs = sheet.querySelector(".boat__fs"); if (!fs) return; fs.hidden = !on; sheet.classList.toggle("is-full", on); sheet.classList.toggle("is-photos", on && !!sheet.dataset.fsOnly);
   if (on) { const im = fs.querySelector("img"); im.src = fullSrc(boatNow, shot); fs.querySelector(".boat__fsx").focus({ preventScroll: true }); }
 }
+/* a villa without a video tour opens its photos as a Stack (React Bits): drag or tap the top photo to see the next */
+let villaStack = null;
+function openVillaStack(b) {
+  closeVillaStack();
+  const shots = shotsOf(b).map(k => ({ src: fullSrc(b, k), alt: b.name }));
+  const box = document.createElement("div"); box.className = "vstack"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", b.name);
+  box.innerHTML = `<div class="vstack__in">
+    <button class="vstack__x" type="button" aria-label="${t("Cerrar")}">${ICONS.close}</button>
+    <p class="vstack__eyebrow">${t("Villas privadas · Ibiza")}</p><h3 class="vstack__title">${b.name}</h3>
+    <div class="vstack__pile"></div>
+    <p class="vstack__count" aria-live="polite">1 / ${shots.length}</p>
+    ${shots.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}
+    <button class="btn btn--primary btn--lg vstack__ask" type="button">${t("Pedir disponibilidad")}</button></div>`;
+  document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("is-in"));
+  const st = createStack(box.querySelector(".vstack__pile"), { images: shots, visible: 4, spread: .55, depth: .5, radius: 22, threshold: 80,
+    onChange: i => { box.querySelector(".vstack__count").textContent = `${i + 1} / ${shots.length}`; } });
+  box.addEventListener("click", e => { if (e.target.closest(".vstack__x") || e.target === box) closeVillaStack(); else if (e.target.closest(".vstack__ask")) { closeVillaStack(); askFleet(b); } });
+  const key = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); closeVillaStack(); } }; addEventListener("keydown", key, true);   // closes only the photos, not the gallery under them
+  villaStack = { box, st, key }; setTimeout(() => box.querySelector(".vstack__pile")?.focus({ preventScroll: true }), 300);
+}
+function closeVillaStack() { if (!villaStack) return; const { box, st, key } = villaStack; villaStack = null; removeEventListener("keydown", key, true);
+  box.classList.remove("is-in"); setTimeout(() => { st.destroy(); box.remove(); }, 300); }
 function openBoat(b) {
   if (b?.type === VILLA && window.__villaTours?.[b.id]) { closeFleet(); setTimeout(() => window.__villaTours[b.id](), 120); return; }   // a villa with a tour opens its own page; the others open their sheet with the photos
+  if (b?.type === VILLA) return openVillaStack(b);   // the others open their photos as a stack
   if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer"); sheet.classList.toggle("boat--villa", b.type === VILLA);
   const row = (label, v) => v ? `<div><dt>${t(label)}</dt><dd>${v}</dd></div>` : "";
   sheet.innerHTML = `<div class="boat__card">
