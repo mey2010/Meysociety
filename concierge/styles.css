@@ -3558,3 +3558,21 @@ html.svc-page:not([data-theme="dark"]) .chef__x { color: #fff; background: var(-
   .chef__gallery:has(figure:nth-child(6)) figure { grid-column: span 1; aspect-ratio: 4 / 5; }
   .chef__gallery:has(figure:nth-child(6)) figure:nth-child(1), .chef__gallery:has(figure:nth-child(6)) figure:nth-child(6) { grid-column: span 2; aspect-ratio: 3 / 2; }
 }
+
+/* ---------------- villa sheet: editorial, light, the photo first ---------------- */
+html:not([data-theme="dark"]) .boat.boat--villa { background: rgb(244 245 251 / .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html:not([data-theme="dark"]) .boat--villa .boat__card { color: var(--ink); background: linear-gradient(170deg, #ffffff 0%, #f6f7fc 60%, #f3eefa 100%);
+  box-shadow: 0 40px 90px -40px rgb(13 10 56 / .55), inset 0 0 0 1px rgb(81 92 159 / .14); }
+.boat--villa .boat__main { aspect-ratio: 3 / 2; border-radius: 18px; cursor: zoom-in; box-shadow: 0 26px 50px -30px rgb(13 10 56 / .7); }
+.boat--villa .boat__amb { display: none; }
+.boat--villa .boat__pic { object-fit: cover !important; width: 100%; height: 100%; transition: transform 1.2s var(--ease); }
+.boat--villa .boat__main:hover .boat__pic { transform: scale(1.03); }
+.boat--villa .boat__thumbs button { border-radius: 12px; overflow: hidden; box-shadow: 0 8px 18px -12px rgb(13 10 56 / .6); }
+.boat--villa .boat__thumbs button[aria-current="true"], .boat--villa .boat__thumbs button.is-on { box-shadow: 0 0 0 2px var(--violet), 0 8px 18px -12px rgb(13 10 56 / .6); }
+html:not([data-theme="dark"]) .boat--villa .boat__info h3 { color: var(--ink); font-size: clamp(30px, 3vw, 42px); letter-spacing: -.03em; }
+html:not([data-theme="dark"]) .boat--villa .boat__info .eyebrow { color: var(--royal); letter-spacing: .18em; }
+html:not([data-theme="dark"]) .boat--villa .boat__note, html:not([data-theme="dark"]) .boat--villa .boat__info p, html:not([data-theme="dark"]) .boat--villa .boat__info small { color: #4a4f7d; }
+html:not([data-theme="dark"]) .boat--villa .boat__info hr, html:not([data-theme="dark"]) .boat--villa .boat__info dl { border-color: rgb(81 92 159 / .18); }
+html:not([data-theme="dark"]) .boat--villa .boat__close { color: #fff; background: var(--midnight); }
+html:not([data-theme="dark"]) .boat--villa .boat__count { color: #fff; background: rgb(13 10 56 / .55); }
+.boat--villa .boat__info p, .boat--villa .boat__info small { text-align: left !important; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
