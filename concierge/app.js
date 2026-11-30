@@ -474,14 +474,14 @@ const TURN = 1400; window.__logoLoader = logoLoader;
   /* The 3D map sits right under the first screen. Building it takes a second of the phone's full attention (a frozen
      page), so it is built here, behind the loading logo, where nobody can scroll yet: never later, mid-scroll, with
      its own loading logo showing in the middle of the page. */
-  parts.push(new Promise(ok => { window.__mapBuilt = ok; setTimeout(ok, 6500); }));
+  parts.push(new Promise(ok => { window.__mapBuilt = ok; setTimeout(ok, 3000); }));   // on a slow phone the logo does not wait longer than this: the map then finishes on its own
   setTimeout(() => startMap(), 0);
   let got = 0; parts.forEach(pr => pr.then(() => { got++; target = Math.max(target, .1 + .8 * got / parts.length); }));
   const finish = () => { if (done) return; done = true; target = 1; };
   // the first screen is what matters: fonts and the photos in view (the rest of the page keeps loading behind)
   Promise.all(parts).then(finish);
   // (the window "load" alone no longer ends it: the map has to be built too)
-  setTimeout(finish, 7000);   // the map included: a safety cap, normally reached much sooner
+  setTimeout(finish, 3800);   // a safety cap: the opening never holds the page longer than this
   // the hand-off: the finished logo leaves the loading screen and flies, with one turn, to where the page's own logo
   // rests; the white behind it melts away on the way, so the page is simply there when it lands. No second page.
   function land() {
