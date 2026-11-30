@@ -1,7 +1,7 @@
 /* Mey Society · Ibiza — illustrated island map, StaggeredMenu + BranchedMenu, services, client area. */
 import { ICONS } from "./icons.js";
 import { createCircularCarousel } from "./circular-carousel.js";
-import { createDepthRibbon, createInfiniteSpiral, attachPixelCard, createIridescence } from "./depth-ribbon.js";
+import { createDepthRibbon, createInfiniteSpiral, attachPixelCard } from "./depth-ribbon.js";
 import { FLEET, FLEET_TYPES, TYPE_NOTE } from "./fleet-data.js";
 import { initVillaTour, readingStops, prewarmVillaTour } from "./villa-tour.js";
 import { initFormenteraTour } from "./fx-tour.js";
@@ -1730,12 +1730,6 @@ function openFleet(cat = "all", brand = "") {
   fleet.hidden = false; document.body.style.overflow = "hidden"; fleet.scrollTop = 0; fleetSolo = cat; fleetSub = brand;
   // transfers: the request page sits right under the vans, in the same scroll
   const withPage = cat === "transfer"; fleet.classList.toggle("fleet--scroll", withPage); fleetMore.hidden = !withPage;
-  // boats and water toys: their own background, a light mother-of-pearl surface (Iridescence, React Bits) in the logo's colours
-  { const water = !SOLO.includes(cat) || cat === TOY; fleet.classList.toggle("fleet--water", water);
-    let w = fleet.querySelector(".fleet__water"); if (water && !w) { w = document.createElement("div"); w.className = "fleet__water"; w.setAttribute("aria-hidden", "true"); fleet.prepend(w);
-      createIridescence(w, { color: "#bcc4ff", hueShift: 0, saturation: .7, brightness: 1.6, contrast: .8, speed: .35, scale: 1.25, detail: 7, warp: .9,
-        amplitude: .08, stir: .45, sheen: .35, clickSwirl: true }); }
-    if (w) w.hidden = !water; }
   if (withPage) transferPage.mount(fleetMore, +String(brand).replace(/\D/g, "") || 0);
   // the villa gallery warms up the tour: its index and first part start downloading while the visitor looks at the card
   if (cat === VILLA) prewarmVillaTour();   // the whole film starts streaming in, and the tour picks it up where it is

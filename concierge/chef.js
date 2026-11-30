@@ -180,7 +180,8 @@ export function initChefPage({ onBook } = {}) {
   const tx = () => T[getLang()] || T.es;
   const ctas = t => `<div class="chef__ctas"><button type="button" class="btn btn--primary btn--lg" data-chef="book">${esc(t.cta)}</button><button type="button" class="btn chef__ghost" data-chef="menu">${esc(t.cta2)}</button></div>`;
   const build = () => {
-    const t = tx(), shots = PHOTOS.slice(1);
+    // on the light page (the dotted white background) the cover photo is not shown full-screen, so it joins the gallery
+    const t = tx(), light = document.documentElement.dataset.theme !== "dark", shots = light ? PHOTOS : PHOTOS.slice(1);
     root.querySelector(".chef__media img").src = pick(PHOTOS[0][0]);
     root.querySelector(".chef__content").innerHTML = `
       <header class="chef__hero">
