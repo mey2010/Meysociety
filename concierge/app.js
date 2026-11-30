@@ -1834,7 +1834,7 @@ function openVillaStack(b) {
     ${shots.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}
     <button class="btn btn--primary btn--lg vstack__ask" type="button">${t("Pedir disponibilidad")}</button></div>`;
   document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("is-in"));
-  const st = createStack(box.querySelector(".vstack__pile"), { images: shots, visible: 4, spread: .55, depth: .5, radius: 22, threshold: 80,
+  const st = createStack(box.querySelector(".vstack__pile"), { images: shots, visible: 4, spread: .55, depth: .5, radius: 22, threshold: 50,
     onChange: i => { box.querySelector(".vstack__count").textContent = `${i + 1} / ${shots.length}`; } });
   box.addEventListener("click", e => { if (e.target.closest(".vstack__x") || e.target === box) closeVillaStack(); else if (e.target.closest(".vstack__ask")) { closeVillaStack(); askFleet(b); } });
   const key = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); closeVillaStack(); } }; addEventListener("keydown", key, true);   // closes only the photos, not the gallery under them

@@ -3600,3 +3600,6 @@ html[data-theme="dark"] .vstack__hint { color: var(--on-dark-soft); }
 .stack-card-content { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .stack-card-content img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
 .stack-card-shade { position: absolute; inset: 0; background: #0d0a38; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+.stack-card.is-flying { pointer-events: none; }
+.stack-card, .stack-card-face { backface-visibility: hidden; transform-style: flat; }
+.stack { touch-action: none; }   /* the finger on the photos only moves the photos */

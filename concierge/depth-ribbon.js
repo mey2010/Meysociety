@@ -404,63 +404,72 @@ export function attachPixelCard(card, opts = {}) {
 
 
 
+
 /* Stack (React Bits), rewritten without React or motion: a pile of photos where the top card can be dragged (it
-   tilts in 3D around where you hold it and leans into fast moves) and, past a threshold or with a quick flick, flies
-   off and tucks in at the back; a tap sends it to the back too. Layout "fan": the cards behind tilt out from a corner,
-   a little smaller and darker. Returns { next, destroy }. */
+   tilts in 3D around where you hold it and leans into fast moves) and, past a short distance or with a quick flick,
+   flies off and tucks in at the back; a tap sends it to the back too. Taps can follow each other as fast as you like:
+   a card in flight no longer blocks the pile or catches the finger, and every photo is decoded before it is needed.
+   Layout "fan": the cards behind tilt out from a corner, a little smaller and darker. Returns { next, destroy }. */
 export function createStack(root, opts = {}) {
-  const o = { images: [], visible: 4, spread: .5, depth: .5, radius: 18, tilt: 24, threshold: 90, onChange: null, ...opts };
+  const o = { images: [], visible: 4, spread: .5, depth: .5, radius: 18, tilt: 22, threshold: 55, onChange: null, ...opts };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("stack"); root.tabIndex = 0; root.setAttribute("role", "group");
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const cards = o.images.map((src, i) => { const c = document.createElement("div"); c.className = "stack-card";
-    c.innerHTML = `<div class="stack-card-face" style="border-radius:${o.radius}px"><div class="stack-card-content" style="border-radius:${o.radius}px"><img src="${esc(src.src || src)}" alt="${esc(src.alt || "")}" draggable="false" decoding="async"${i > 1 ? ' loading="lazy"' : ""}></div><div class="stack-card-shade" style="border-radius:${o.radius}px"></div></div>`;
-    root.appendChild(c); return { el: c, face: c.firstElementChild, shade: c.querySelector(".stack-card-shade"), i }; });
-  let order = cards.map((_, i) => i), busy = false;
+    c.innerHTML = `<div class="stack-card-face" style="border-radius:${o.radius}px"><div class="stack-card-content" style="border-radius:${o.radius}px"><img src="${esc(src.src || src)}" alt="${esc(src.alt || "")}" draggable="false" decoding="async"${i === 0 ? ' fetchpriority="high"' : ""}></div><div class="stack-card-shade" style="border-radius:${o.radius}px"></div></div>`;
+    root.appendChild(c); const img = c.querySelector("img"); img.decode?.().catch(() => {});   // every photo ready before it reaches the top
+    return { el: c, face: c.firstElementChild, shade: c.querySelector(".stack-card-shade"), i, fly: 0 }; });
+  let order = cards.map((_, i) => i);
   const N = cards.length, vis = clamp(Math.round(o.visible), 1, Math.max(N, 1));
   const place = pos => { const p = Math.min(pos, vis - 1); return { r: p * o.spread * 8, s: 1 - p * o.depth * .12, shade: Math.min(.6, p * o.depth * .14), op: pos < vis ? 1 : 0 }; };
-  const SPRING = "transform .62s cubic-bezier(.22, 1.25, .36, 1), opacity .35s ease";
-  function layout(skip = -1, stagger = 0) {
-    order.forEach((ci, pos) => { if (ci === skip) return; const c = cards[ci], q = place(pos);
-      c.el.style.transition = reduce ? "opacity .2s" : SPRING; c.el.style.transitionDelay = `${pos * stagger}s`;
-      c.el.style.transform = `translate3d(0,0,0) rotate(${q.r}deg) scale(${q.s})`; c.el.style.opacity = q.op; c.el.style.zIndex = String(N - pos);
-      c.shade.style.opacity = q.shade; c.el.toggleAttribute("data-top", pos === 0); c.el.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
-      c.face.style.transition = "transform .45s cubic-bezier(.22,1,.36,1)"; c.face.style.transform = ""; });
-  }
+  const SPRING = "transform .5s cubic-bezier(.22, 1.2, .36, 1), opacity .3s ease";
+  const set = (c, pos) => { const q = place(pos);
+    c.el.style.transition = reduce ? "opacity .2s" : SPRING;
+    c.el.style.transform = `translate3d(0,0,0) rotate(${q.r}deg) scale(${q.s})`; c.el.style.opacity = q.op; c.el.style.zIndex = String(N - pos);
+    c.shade.style.opacity = q.shade; c.el.toggleAttribute("data-top", pos === 0); c.el.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
+    c.face.style.transition = "transform .35s cubic-bezier(.22,1,.36,1)"; c.face.style.transform = ""; };
+  // every card except those still flying out goes to its place
+  const layout = () => order.forEach((ci, pos) => { if (!cards[ci].fly) set(cards[ci], pos); });
   function sendToBack(dir = [1, -.3]) {
-    if (N < 2 || busy) return; busy = true;
+    if (N < 2) return;
     const top = order[0], c = cards[top]; let [dx, dy] = dir; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
-    const r = root.getBoundingClientRect(), travel = Math.min(r.width / Math.max(Math.abs(dx), .01), r.height / Math.max(Math.abs(dy), .01)) * 1.05 + 40;
     order = [...order.slice(1), top]; o.onChange?.(order[0]);
-    if (reduce) { layout(); busy = false; return; }
-    c.el.style.zIndex = String(N + 1); c.el.style.transition = "transform .34s cubic-bezier(.3,.7,.4,1)"; c.el.style.transitionDelay = "0s";
-    c.el.style.transform = `translate3d(${dx * travel}px, ${dy * travel}px, 0) rotate(${dx * 10}deg)`;
-    layout(top);
-    setTimeout(() => { c.el.style.zIndex = "0"; layout(); busy = false; }, 330);
+    if (reduce) { layout(); return; }
+    const r = root.getBoundingClientRect(), travel = Math.min(r.width / Math.max(Math.abs(dx), .01), r.height / Math.max(Math.abs(dy), .01)) * .9 + 30;
+    clearTimeout(c.fly); c.el.classList.add("is-flying"); c.el.style.zIndex = String(N + 2);
+    c.el.style.transition = "transform .26s cubic-bezier(.3,.7,.4,1), opacity .26s ease";
+    c.el.style.transform = `translate3d(${dx * travel}px, ${dy * travel}px, 0) rotate(${dx * 12}deg)`;
+    c.fly = setTimeout(() => { c.fly = 0; c.el.classList.remove("is-flying"); c.el.style.zIndex = "0"; const pos = order.indexOf(top); if (pos >= 0) set(c, pos); }, 250);
+    layout();
   }
-  // dragging the top card
+  // dragging the top card (cards in flight ignore the finger, so a quick second tap lands on the new top photo)
   let drag = null;
-  root.addEventListener("pointerdown", e => { if (e.button !== 0 || busy) return; const c = cards[order[0]]; if (!c.el.contains(e.target)) return;
-    const b = c.el.getBoundingClientRect(); c.face.style.transformOrigin = `${((e.clientX - b.left) / b.width * 100).toFixed(1)}% ${((e.clientY - b.top) / b.height * 100).toFixed(1)}%`;
-    drag = { id: e.pointerId, c, x: e.clientX, y: e.clientY, moved: false, samples: [[e.clientX, e.clientY, e.timeStamp]] };
-    c.face.style.transition = "transform .25s ease"; c.face.style.transform = reduce ? "" : "scale(1.035)"; if (e.pointerType === "mouse") e.preventDefault(); });
+  root.addEventListener("pointerdown", e => { if (e.button !== 0 || drag) return; const c = cards[order[0]];
+    const b = c.el.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
+    c.face.style.transformOrigin = `${((e.clientX - b.left) / b.width * 100).toFixed(1)}% ${((e.clientY - b.top) / b.height * 100).toFixed(1)}%`;
+    drag = { id: e.pointerId, c, x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false, samples: [[e.clientX, e.clientY, e.timeStamp]], vx: 0, vy: 0 };
+    if (!reduce) { c.face.style.transition = "transform .18s ease"; c.face.style.transform = "scale(1.03)"; } if (e.pointerType === "mouse") e.preventDefault(); });
+  let raf = 0, pending = null;
+  const paint = () => { raf = 0; const d = drag, e = pending; if (!d || !e) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    const side = clamp(d.vx / 1300, -1, 1) * .7 + clamp(dx / 260, -1, 1) * .3, up = clamp(-d.vy / 1300, -1, 1) * .7 + clamp(-dy / 260, -1, 1) * .3;
+    d.c.el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    if (!reduce) d.c.face.style.transform = `perspective(800px) rotateX(${(up * o.tilt).toFixed(2)}deg) rotateY(${(side * o.tilt).toFixed(2)}deg) rotate(${(clamp(dx / 260, -1, 1) * 6).toFixed(2)}deg) scale(1.03)`; };
   addEventListener("pointermove", e => { const d = drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (!d.moved) { if (Math.hypot(dx, dy) < 6) return; d.moved = true; root.dataset.dragging = ""; try { d.c.el.setPointerCapture(e.pointerId); } catch {} }
-    d.samples.push([e.clientX, e.clientY, e.timeStamp]); if (d.samples.length > 12) d.samples.shift();
-    const rec = d.samples.filter(s => e.timeStamp - s[2] <= 100), f = rec[0], l = rec[rec.length - 1], dt = Math.max((l[2] - f[2]) / 1000, .008), vx = (l[0] - f[0]) / dt, vy = (l[1] - f[1]) / dt;
-    const side = clamp(vx / 1300, -1, 1) * .7 + clamp(dx / 260, -1, 1) * .3, up = clamp(-vy / 1300, -1, 1) * .7 + clamp(-dy / 260, -1, 1) * .3;
-    d.c.el.style.transition = "none"; d.c.el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-    if (!reduce) { d.c.face.style.transition = "transform .12s ease-out"; d.c.face.style.transform = `perspective(800px) rotateX(${(up * o.tilt).toFixed(2)}deg) rotateY(${(side * o.tilt).toFixed(2)}deg) rotate(${(clamp(dx / 260, -1, 1) * 6).toFixed(2)}deg) scale(1.035)`; }
-    d.vx = vx; d.vy = vy; }, { passive: true });
-  const up = e => { const d = drag; if (!d || e.pointerId !== d.id) return; drag = null; delete root.dataset.dragging;
-    if (!d.moved) { if (e.type === "pointerup") sendToBack(); else layout(); return; }
-    const dx = e.clientX - d.x, dy = e.clientY - d.y, dist = Math.hypot(dx, dy), pace = Math.hypot(d.vx || 0, d.vy || 0);
-    const flick = pace > 650 && dist > 16 && (d.vx * dx + d.vy * dy) > 0;
-    if (e.type === "pointerup" && N > 1 && (dist > o.threshold || flick)) sendToBack(pace > 300 ? [d.vx, d.vy] : [dx, dy]); else layout(); };
+    if (!d.moved) { if (Math.hypot(dx, dy) < 8) return; d.moved = true; root.dataset.dragging = ""; d.c.el.style.transition = "none"; d.c.face.style.transition = "transform .1s ease-out"; try { d.c.el.setPointerCapture(e.pointerId); } catch {} }
+    d.samples.push([e.clientX, e.clientY, e.timeStamp]); if (d.samples.length > 10) d.samples.shift();
+    const rec = d.samples.filter(q => e.timeStamp - q[2] <= 90), f = rec[0], l = rec[rec.length - 1], dt = Math.max((l[2] - f[2]) / 1000, .008);
+    d.vx = (l[0] - f[0]) / dt; d.vy = (l[1] - f[1]) / dt; pending = e; if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+  const up = e => { const d = drag; if (!d || e.pointerId !== d.id) return; drag = null; cancelAnimationFrame(raf); raf = 0; delete root.dataset.dragging;
+    if (e.type !== "pointerup") { layout(); return; }
+    const dx = e.clientX - d.x, dy = e.clientY - d.y, dist = Math.hypot(dx, dy), pace = Math.hypot(d.vx, d.vy);
+    const tap = !d.moved || (dist < 22 && e.timeStamp - d.t < 280);   // a tap, even with a slightly moving finger
+    const avg = dist / Math.max((e.timeStamp - d.t) / 1000, .016);   // the speed of the whole gesture, not only its last moves
+    const flick = dist > 20 && ((pace > 450 && (d.vx * dx + d.vy * dy) > 0) || avg > 380);
+    if (tap) sendToBack(); else if (N > 1 && (dist > o.threshold || flick)) sendToBack(pace > 300 ? [d.vx, d.vy] : [dx, dy]); else layout(); };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   root.addEventListener("keydown", e => { if (["ArrowRight", "ArrowDown", "Enter", " "].includes(e.key)) { e.preventDefault(); sendToBack(); } });
   // first appearance: the cards fan out one after another
   cards.forEach(c => { c.el.style.transition = "none"; c.el.style.transform = "translate3d(0,24px,0) scale(.92)"; c.el.style.opacity = 0; });
-  requestAnimationFrame(() => requestAnimationFrame(() => layout(-1, reduce ? 0 : .06)));
-  return { next: () => sendToBack(), destroy() { removeEventListener("pointerup", up); removeEventListener("pointercancel", up); root.replaceChildren(); } };
+  requestAnimationFrame(() => requestAnimationFrame(() => order.forEach((ci, pos) => { const c = cards[ci]; set(c, pos); if (!reduce) c.el.style.transitionDelay = `${pos * .05}s`; setTimeout(() => { c.el.style.transitionDelay = ""; }, 700); })));
+  return { next: () => sendToBack(), destroy() { cards.forEach(c => clearTimeout(c.fly)); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); root.replaceChildren(); } };
 }
