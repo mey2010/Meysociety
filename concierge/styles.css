@@ -3603,3 +3603,16 @@ html[data-theme="dark"] .vstack__hint { color: var(--on-dark-soft); }
 .stack-card.is-flying { pointer-events: none; }
 .stack-card, .stack-card-face { backface-visibility: hidden; transform-style: flat; }
 .stack { touch-action: none; }   /* the finger on the photos only moves the photos */
+
+/* ---------------- main buttons: the same deep blue as the service cards (royal blue to indigo), site-wide ---------------- */
+:root { --btn-blue: linear-gradient(140deg, var(--royal), var(--indigo) 70%);
+  --btn-blue-up: linear-gradient(140deg, #2a31d6, #2f2a78 70%);
+  --btn-blue-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(120 199 228 / .35), 0 10px 26px -10px rgb(30 36 187 / .7);
+  --btn-blue-shadow-up: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 0 0 1px rgb(120 199 228 / .6), 0 14px 30px -10px rgb(30 36 187 / .8); }
+.btn.btn--primary, .btn.btn--ink, .btn.btn--liquid { color: #fff; text-shadow: none; background: var(--btn-blue); box-shadow: var(--btn-blue-shadow); }
+.btn.btn--primary:hover, .btn.btn--ink:hover, .btn.btn--liquid:hover { background: var(--btn-blue-up); box-shadow: var(--btn-blue-shadow-up); }
+.btn.btn--primary:active, .btn.btn--ink:active, .btn.btn--liquid:active { box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 0 0 1px rgb(120 199 228 / .35), 0 4px 12px -6px rgb(30 36 187 / .7); }
+.btn.btn--primary::before { background: radial-gradient(90px 40px at var(--mx, 50%) var(--my, 0%), rgb(120 199 228 / .35), transparent 70%); }
+/* the service cards keep their pair: the second button outlined */
+.svc-ribbon .svc-ribbon__btns .btn--primary { color: var(--royal) !important; background: transparent !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--royal) 55%, transparent) !important; }
+html[data-theme="dark"] .svc-ribbon .svc-ribbon__btns .btn--primary { color: #fff !important; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5) !important; }
