@@ -869,7 +869,7 @@ const SVC_TREE = [
     { value: "motos-seadoo", label: "Sea-Doo", icon: "jetski" }, { value: "motos-yamaha", label: "Yamaha", icon: "jetski" } ] },
   { label: "Villas", svc: "villas", children: [
     { value: "villas-ver", label: "Ver villas", icon: "villa" },
-    { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Molí", icon: "villa2" } ] },
+    { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Molí", icon: "villa2" }, { value: "villa-20", label: "Villa 20", icon: "villa2" } ] },
   { label: "Coches y motos", svc: "coches", children: [
     { value: "coches-all", label: "Ver toda la flota", icon: "car" },
     { value: "coches-150", label: "Hasta 150 €/día", icon: "car" }, { value: "coches-300", label: "150 – 300 €/día", icon: "car2" },
@@ -903,6 +903,7 @@ const SVC_OPTS = {
     if (value.startsWith("transfer-")) { SM.set(false); setTimeout(() => openFleet("transfer", value), 300); return; }   // the transfer vans, with the group size already chosen
     if (value === "coches-all") { SM.set(false); setTimeout(() => openFleet("coche"), 260); return; }   // the cars' gallery
     if (value === "villas-ver") { SM.set(false); setTimeout(() => openFleet(VILLA), 260); return; }   // the villas' gallery
+    if (value === "villa-moli" || value === "villa-20") { SM.set(false); setTimeout(() => { openFleet(VILLA); const i = fleetList.findIndex(b => b.id === value); if (i > 0) setTimeout(() => ribbon?.goTo(i), 120); }, 260); return; }   // the villas' gallery, on that villa
     if (value === "villa-aura") { SM.set(false); setTimeout(() => document.querySelector("[data-villa-tour]")?.click(), 300); return; }   // straight into the tour   // straight into the tour
     if (value === "todos") { SM.set(false); scrollToEl(document.getElementById("servicios")); return; }   // the services section itself
     const sec = SVC_TREE.find(s => s.value === value || s.children?.some(k => k.value === value));
@@ -1820,7 +1821,7 @@ function boatFull(on) {
   if (on) { const im = fs.querySelector("img"); im.src = fullSrc(boatNow, shot); fs.querySelector(".boat__fsx").focus({ preventScroll: true }); }
 }
 function openBoat(b) {
-  if (b?.type === VILLA) { closeFleet(); setTimeout(() => window.__villaTours?.[b.id]?.(), 120); return; }   // a villa opens its own page
+  if (b?.type === VILLA && window.__villaTours?.[b.id]) { closeFleet(); setTimeout(() => window.__villaTours[b.id](), 120); return; }   // a villa with a tour opens its own page; the others open their sheet with the photos
   if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer");
   const row = (label, v) => v ? `<div><dt>${t(label)}</dt><dd>${v}</dd></div>` : "";
   sheet.innerHTML = `<div class="boat__card">
@@ -1836,14 +1837,14 @@ function openBoat(b) {
     <div class="boat__info">
       <p class="eyebrow eyebrow--light">${t(CAT_LABEL[b.type])}</p>
       <h3 id="boatName">${b.name}</h3>
-      <p class="boat__note">${t(TYPE_NOTE[b.type] || "")}</p>
+      <p class="boat__note">${t(b.note || TYPE_NOTE[b.type] || "")}</p>
       <dl class="boat__specs">
         ${row("Eslora", b.len)}${row("Personas de día", b.pax ? String(b.pax) : "")}${row("Para dormir a bordo", b.night ? `${b.night} ${t("personas")}` : "")}
         ${row("Camarotes", b.cabins && t(b.cabins))}${row("Tripulación", b.crew && t(b.crew))}${row("Ubicación", b.port && t(b.port))}${row("Motor", b.extra)}
       </dl>
       ${b.incl ? `<p class="boat__h">${t("Incluye")}</p><ul class="boat__chips">${b.incl.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}
       ${b.toys ? `<p class="boat__h">${t("Extras disponibles")}</p><ul class="boat__chips boat__chips--soft">${b.toys.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}
-      ${!b.len && !b.pax ? `<p class="boat__note">${t("Te confirmamos eslora, capacidad y condiciones al pedir disponibilidad.")}</p>` : ""}
+      ${!b.len && !b.pax ? `<p class="boat__note">${t(b.type === VILLA ? "Te confirmamos capacidad, fechas y condiciones al pedir disponibilidad." : "Te confirmamos eslora, capacidad y condiciones al pedir disponibilidad.")}</p>` : ""}
       <button class="btn btn--primary" type="button" data-ask>${t("Pedir disponibilidad")}</button>
       <p class="boat__fine">${t("Precio según fecha, duración y extras: te lo enviamos al pedir disponibilidad.")}</p>
     </div></div>
