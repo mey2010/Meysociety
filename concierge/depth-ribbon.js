@@ -266,11 +266,15 @@ export function createInfiniteSpiral(root, opts = {}) {
      it stays put on that card, so the visitor always lands on it (until they touch the spiral themselves) */
   let touched = false, autoMoved = false;
   const toHome = () => { if (!N) return; coast = null; const h = mod(o.home, N), cur = Math.round(target); let d = h - mod(cur, N); if (d > N / 2) d -= N; if (d < -N / 2) d += N;
-    target = prog = cur + d; idleAt = 0; autoAt = performance.now() + (o.autoplay || 0) * 1000; wake(); };
+    homeBase = cur + d; anchored(); prog = target; idleAt = 0; autoAt = performance.now() + (o.autoplay || 0) * 1000; wake(); };
+  /* while arriving, the turn is tied to where the section sits on screen: every scroll step turns the helix, and with
+     the section's top at the top of the screen the home card is the one in front */
+  let homeBase = 0;
+  const anchored = () => { const top = root.getBoundingClientRect().top; target = homeBase - top * (o.speed / .55) / Math.max(o.verticalSpacing * 2, 1); };
   new IntersectionObserver(([en]) => { const was = visible; visible = en.isIntersecting; if (visible && !was) { touched = autoMoved = false; toHome(); } if (visible) wake(); }, { threshold: .02 }).observe(root);
   // the page scroll turns the helix while it is on screen
   let lastY = scrollY;
-  addEventListener("scroll", () => { const y = scrollY, d = y - lastY; lastY = y; if (visible && !touched && !autoMoved && !drag) { autoAt = performance.now() + (o.autoplay || 0) * 1000; return; } /* still arriving: hold the home card */ if (!o.scroll || !visible || !d || drag?.moved || coast) return;
+  addEventListener("scroll", () => { const y = scrollY, d = y - lastY; lastY = y; if (visible && !touched && !autoMoved && !drag) { coast = null; anchored(); idleAt = performance.now() + 160; autoAt = performance.now() + (o.autoplay || 0) * 1000; wake(); return; } /* still arriving: the turn follows the scroll, landing on the home card */ if (!o.scroll || !visible || !d || drag?.moved || coast) return;
     target += clamp(d * (o.speed / .55) / Math.max(o.verticalSpacing * 2, 1), -1.5, 1.5); idleAt = performance.now() + 160; autoAt = performance.now() + 3000; wake(); }, { passive: true });
   /* Dragging: a sideways swipe on a phone (an angle up to ~55° from horizontal still counts as sideways, so a
      slightly slanted swipe never scrolls the page by mistake; a clearly vertical one scrolls the page as usual),
