@@ -431,8 +431,8 @@ function logoLoader(px = 130) {
     // nothing moves until every part has arrived (inside claude.ai some come from the asset store a beat later)
     if (!readyAt) { if (imgs.every(i => i.complete && i.naturalWidth) || now - t0 > 2500) readyAt = now; else { requestAnimationFrame(frame); return; } }
     const host = box.parentElement, want = host ? parseFloat(host.style.getPropertyValue("--p")) || 0 : 0;
-    { const goal = Math.min(want, (now - readyAt) / 1200), dt = Math.min(50, now - (frame.last || now)); frame.last = now;   // a steady pace: never jumps ahead when the page arrives in bursts
-      shown = Math.min(goal, shown + Math.max(0, goal - shown) * .1 + dt / 1800, shown + dt / 650); } if (want >= 1 && shown > .995) shown = 1;
+    { const goal = Math.min(want, (now - readyAt) / 800), dt = Math.min(50, now - (frame.last || now)); frame.last = now;   // a steady pace: never jumps ahead when the page arrives in bursts
+      shown = Math.min(goal, shown + Math.max(0, goal - shown) * .14 + dt / 1000, shown + dt / 420); } if (want >= 1 && shown > .995) shown = 1;
     const q = shown, cq = smoother(q), life = (now - t0) / 1000, calm = 1 - cq;
     // camera: a slow crane from a high three-quarter view down to face-on, with a breath of hand-held drift that dies away
     const ry = -64 * calm + box.__spin, rx = 18 * calm, roll = -6 * calm;   // one smooth camera move, no shake
@@ -474,37 +474,37 @@ const TURN = 1400; window.__logoLoader = logoLoader;
   /* The 3D map sits right under the first screen. Building it takes a second of the phone's full attention (a frozen
      page), so it is built here, behind the loading logo, where nobody can scroll yet: never later, mid-scroll, with
      its own loading logo showing in the middle of the page. */
-  parts.push(new Promise(ok => { window.__mapBuilt = ok; setTimeout(ok, 3000); }));   // on a slow phone the logo does not wait longer than this: the map then finishes on its own
-  setTimeout(() => startMap(), 0);
+  /* the opening only waits for the first screen (fonts and the photos in view): the 3D map, the heaviest part of the
+     page, starts right after, while the first screen is being read, so it never holds the page back */
+  window.__afterSplash.then(() => setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => startMap(), { timeout: 600 }), 150));
   let got = 0; parts.forEach(pr => pr.then(() => { got++; target = Math.max(target, .1 + .8 * got / parts.length); }));
   const finish = () => { if (done) return; done = true; target = 1; };
   // the first screen is what matters: fonts and the photos in view (the rest of the page keeps loading behind)
   Promise.all(parts).then(finish);
-  // (the window "load" alone no longer ends it: the map has to be built too)
-  setTimeout(finish, 3800);   // a safety cap: the opening never holds the page longer than this
+  setTimeout(finish, 2600);   // a safety cap: the opening never holds the page longer than this, even on a slow line
   // the hand-off: the finished logo leaves the loading screen and flies, with one turn, to where the page's own logo
   // rests; the white behind it melts away on the way, so the page is simply there when it lands. No second page.
   function land() {
     const fl = document.querySelector("a.flylogo"), end = () => { splash.remove(); document.documentElement.classList.remove("is-splash"); window.__splashOver(); };
     const to = fl?.getBoundingClientRect(), from = logo?.getBoundingClientRect();
-    if (!fl || !logo || !to?.width || REDUCED) { splash.classList.add("is-out"); fl?.classList.add("is-handed"); setTimeout(end, 650); return; }
+    if (!fl || !logo || !to?.width || REDUCED) { splash.classList.add("is-out"); fl?.classList.add("is-handed"); setTimeout(end, 450); return; }
     const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2), k = to.width / from.width;
-    const DUR = 900, t1 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const DUR = 650, t1 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     splash.classList.add("is-landing");
     (function step(now) {
       const t = Math.min(1, (now - t1) / DUR), e = io(t), lift = Math.sin(Math.PI * t) * Math.min(90, Math.abs(dy) * .35 + 30);
       logo.style.transform = `translate(${(dx * e).toFixed(2)}px, ${(dy * e - lift).toFixed(2)}px) scale(${(1 + (k - 1) * e).toFixed(4)})`;
       logo.__spin = 360 * e;
       if (t > .86 && !fl.classList.contains("is-handed")) { fl.classList.add("is-handed"); logo.classList.add("is-handing"); }   // the page's logo takes over in the last few frames
-      if (t < 1) requestAnimationFrame(step); else setTimeout(end, 260);
+      if (t < 1) requestAnimationFrame(step); else setTimeout(end, 90);
     })(t1);
   }
   (function tick(now) {
     // the build keeps moving while the page loads (pushed on by what has really arrived, never standing still) and
     // the last part only seats when the page is ready; never faster than a short, readable sequence (~1.6 s)
-    { const t = now - t0, creep = .92 * (1 - Math.exp(-t / 900)); shown = done ? Math.min(1, shown + Math.max((1 - shown) * .18, .025)) : Math.max(shown + .0008, Math.min(.95, Math.max(creep, target * .95))); shown = Math.min(done ? 1 : .97, shown, t / 1100); }
+    { const t = now - t0, creep = .92 * (1 - Math.exp(-t / 900)); shown = done ? Math.min(1, shown + Math.max((1 - shown) * .18, .025)) : Math.max(shown + .0008, Math.min(.95, Math.max(creep, target * .95))); shown = Math.min(done ? 1 : .97, shown, t / 750); }
     splash.style.setProperty("--p", shown.toFixed(3));
-    if (done && shown >= 1 && (!logo || logo.classList.contains("is-built") || now - t0 > 7000)) { splash.style.setProperty("--p", 1); setTimeout(land, 180); return; }
+    if (done && shown >= 1 && (!logo || logo.classList.contains("is-built") || now - t0 > 4000)) { splash.style.setProperty("--p", 1); setTimeout(land, 60); return; }
     requestAnimationFrame(tick);
   })(t0);
 }
