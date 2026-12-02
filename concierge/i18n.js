@@ -544,6 +544,7 @@ const D = {
   "Tu cumpleaños, en grande": ["Your birthday, done big", "Il tuo compleanno, in grande", "Votre anniversaire, en grand", "Dein Geburtstag, ganz groß"],
   "Barco privado con la tarta a bordo": ["Private boat with the cake on board", "Barca privata con la torta a bordo", "Bateau privé avec le gâteau à bord", "Privatboot mit der Torte an Bord"],
   "Cena con chef privado y DJ en la villa": ["Private chef dinner and DJ at the villa", "Cena con chef privato e DJ in villa", "Dîner avec chef privé et DJ à la villa", "Dinner mit Privatkoch und DJ in der Villa"],
+  "Fiesta privada con DJ en la villa": ["Private party with a DJ at the villa", "Festa privata con DJ in villa", "Fête privée avec DJ à la villa", "Private Party mit DJ in der Villa"],
   "Nos encargamos de la sorpresa: tarta, decoración y fotógrafo.": ["We take care of the surprise: cake, decoration and photographer.", "Ci occupiamo della sorpresa: torta, decorazioni e fotografo.", "Nous nous chargeons de la surprise : gâteau, décoration et photographe.", "Wir kümmern uns um die Überraschung: Torte, Deko und Fotograf."],
   "Despedida de soltera": ["Hen party", "Addio al nubilato", "EVJF", "Junggesellinnenabschied"],
   "Villa para todo el grupo": ["Villa for the whole group", "Villa per tutto il gruppo", "Villa pour tout le groupe", "Villa für die ganze Gruppe"],
