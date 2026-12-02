@@ -113,7 +113,7 @@ PAGES = {
     "alt": "Van Mercedes di Mey Society per transfer privati a Ibiza",
     "secs": [
         {"h": "Cosa include", "p": "Un autista con il tuo nome alla porta, sia che atterri all'1:00 sia che esca dal club alle 6:00.",
-         "li": ["Accoglienza con il tuo nome in aeroporto o al porto", "Monitoraggio del volo: se ritarda, ti aspettiamo", "Veicoli di alta gamma con aria condizionata", "Spazio per i bagagli di tutto il gruppo", "Disponibile 24 ore su 24, anche per le serate in club"]},
+         "li": ["Accoglienza con il tuo nome in aeroporto o al porto", "Monitoraggio del volo: se ritarda, ti aspettiamo", "Veicoli con aria condizionata", "Spazio per i bagagli di tutto il gruppo", "Disponibile 24 ore su 24, anche per le serate in club"]},
         {"h": "C'è sempre un van per te", "p": "Lavoriamo con una rete di autisti privati dell'isola collegati in tempo reale: quando ci scrivi, sappiamo subito quale veicolo è libero all'ora che ti serve. Per i gruppi numerosi coordiniamo più veicoli."},
         {"h": "Cena al nord, festa al sud", "p": "Nessuno vuole guidare quella sera. Lo stesso autista vi porta, vi aspetta e vi riporta indietro."},
     ],

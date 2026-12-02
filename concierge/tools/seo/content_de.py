@@ -113,7 +113,7 @@ PAGES = {
     "alt": "Mercedes-Van von Mey Society für Privattransfers auf Ibiza",
     "secs": [
         {"h": "Was enthalten ist", "p": "Ein Fahrer mit deinem Namen an der Tür, ob du um 1 Uhr landest oder um 6 Uhr aus dem Club kommst.",
-         "li": ["Abholung mit Namensschild am Flughafen oder Hafen", "Flugverfolgung: Bei Verspätung warten wir", "Hochwertige Fahrzeuge mit Klimaanlage", "Platz für das Gepäck der ganzen Gruppe", "24 Stunden verfügbar, auch in Clubnächten"]},
+         "li": ["Abholung mit Namensschild am Flughafen oder Hafen", "Flugverfolgung: Bei Verspätung warten wir", "Fahrzeuge mit Klimaanlage", "Platz für das Gepäck der ganzen Gruppe", "24 Stunden verfügbar, auch in Clubnächten"]},
         {"h": "Es gibt immer einen Van für dich", "p": "Wir arbeiten mit einem Netzwerk privater Fahrer auf der Insel, die in Echtzeit verbunden sind: Wenn du uns schreibst, wissen wir sofort, welches Fahrzeug zu deiner Uhrzeit frei ist. Für große Gruppen koordinieren wir mehrere Fahrzeuge."},
         {"h": "Abendessen im Norden, Party im Süden", "p": "Niemand will an diesem Abend fahren. Ein Fahrer bringt euch hin, wartet und fährt euch zurück."},
     ],

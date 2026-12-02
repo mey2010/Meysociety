@@ -115,7 +115,7 @@ PAGES = {
     "alt": "Furgoneta Mercedes de Mey Society para transfers privados en Ibiza",
     "secs": [
         {"h": "Lo que incluye", "p": "Un conductor con tu nombre en la puerta, tanto si aterrizas a la 1:00 como si sales del club a las 6:00.",
-         "li": ["Recogida con tu nombre en el aeropuerto o el puerto", "Seguimiento de tu vuelo: si se retrasa, te esperamos", "Vehículos de alta gama con aire acondicionado", "Espacio para el equipaje de todo el grupo", "Disponible las 24 horas, también para noches de club"]},
+         "li": ["Recogida con tu nombre en el aeropuerto o el puerto", "Seguimiento de tu vuelo: si se retrasa, te esperamos", "Vehículos con aire acondicionado", "Espacio para el equipaje de todo el grupo", "Disponible las 24 horas, también para noches de club"]},
         {"h": "Siempre hay una van para ti", "p": "Trabajamos con una red de conductores privados de la isla conectados en tiempo real: cuando nos escribes, sabemos al momento qué vehículo está libre a la hora que lo necesitas. Para grupos grandes coordinamos varios vehículos."},
         {"h": "Cena en el norte, fiesta en el sur", "p": "Nadie quiere ser el conductor esa noche. Un mismo chófer os lleva, espera y os trae de vuelta."},
     ],

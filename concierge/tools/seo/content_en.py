@@ -113,7 +113,7 @@ PAGES = {
     "alt": "Mey Society Mercedes van for private transfers in Ibiza",
     "secs": [
         {"h": "What's included", "p": "A driver with your name at the door, whether you land at 1 a.m. or leave the club at 6 a.m.",
-         "li": ["Meet & greet with your name at the airport or port", "Flight tracking: if it's delayed, we wait", "Premium air-conditioned vehicles", "Room for the whole group's luggage", "Available 24 hours, club nights included"]},
+         "li": ["Meet & greet with your name at the airport or port", "Flight tracking: if it's delayed, we wait", "Air-conditioned vehicles", "Room for the whole group's luggage", "Available 24 hours, club nights included"]},
         {"h": "There's always a van for you", "p": "We work with a network of private drivers on the island, connected in real time: when you message us, we know right away which vehicle is free when you need it. For large groups we coordinate several vehicles."},
         {"h": "Dinner in the north, party in the south", "p": "Nobody wants to drive that night. One driver takes you, waits and brings you back."},
     ],
