@@ -3864,3 +3864,14 @@ html:not([data-theme="dark"]) .tr .trs__strike { background-image: linear-gradie
 .chef .chef__bar { margin-top: clamp(56px, 8vw, 96px) !important; margin-bottom: clamp(20px, 4vw, 40px); }
 .chef__barimgs figure { aspect-ratio: 4 / 5; }
 .chef__barimgs figure:nth-child(2) { aspect-ratio: 4 / 5; transform: translateY(-12%); }
+/* bartender block: justified paragraph (the ticked lines stay as they are), one centred button */
+.chef__bartx .chef__p { text-align: justify !important; text-align-last: center; hyphens: auto; -webkit-hyphens: auto; }
+@media (min-width: 761px) { .chef__bartx .chef__p { text-align-last: left; } }
+.chef__bartx .chef__ctas { justify-content: center !important; justify-self: stretch; width: 100%; }
+.chef__bartx .chef__bartag { justify-self: center; }
+/* the complete night: chef + bartender, the last offer before the final booking buttons */
+.chef__combo { display: grid; justify-items: center; gap: 8px; margin: 0 auto 26px; max-width: 560px; padding: 22px 20px; border-radius: 24px; text-align: center;
+  background: linear-gradient(135deg, rgb(110 62 214 / .1), rgb(226 120 196 / .12)); box-shadow: inset 0 0 0 1.5px rgb(171 80 219 / .35); }
+.chef__combok { margin: 0; font: 700 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #ab50db; }
+.chef__combop { margin: 0 0 6px; font-size: 15.5px; line-height: 1.5; color: #3c4170; text-align: center !important; text-align-last: center; }
+html[data-theme="dark"] .chef__combop { color: rgb(255 255 255 / .85); }
