@@ -559,7 +559,7 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     const fx = globalThis.makeDrape(cv.getContext("2d"), () => document.createElement("canvas"));
     fx.set(state()); post = m => fx.message(m);
     let lastDraw = 0;
-    (function loop(now) { if (!document.hidden && fx.state.visible !== false) { if (now - lastDraw > (fx.scrolling(now) ? 40 : 32)) { lastDraw = now; fx.draw(now); }   /* keeps moving while the page scrolls (a little lighter meanwhile) */ } requestAnimationFrame(loop); })(performance.now());
+    (function loop(now) { if (!document.hidden && fx.state.visible !== false) { if (fx.scrolling(now)) fx.rest(); else if (now - lastDraw > 32) { lastDraw = now; fx.draw(now); }   /* drawn here (iPhone, Safari): it holds still while the page scrolls, so the scroll never waits for it */ } requestAnimationFrame(loop); })(performance.now());
   };
   // the worker must say hello before the canvas is handed over, so a blocked or broken worker never costs the background
   /* Apple's engine (every browser on iPhone and iPad, the Claude app, Safari on the Mac) is kept on the in-page
@@ -2729,23 +2729,21 @@ initPlanner(document.getElementById("planner"), {
 });
 
 /* ---------------- the page appears as it is scrolled ----------------
-   Each block (titles, cards, questions, form rows) rises a little and comes into focus the first time it reaches
-   the screen, the ones arriving together one after another. Once it has arrived the effect is removed entirely,
-   so every hover and 3D effect of the block works exactly as before. Nothing hides for people who prefer less motion. */
-if (!REDUCED && !/[?&]norv\b/.test(location.search)) {
-  const SEL = ["main > section:not(#top):not(#mapa) .sec__head > *", "#como .display", ".how__steps > *", "#paquetes .occ", "#paquetes .sig", "#ejemplos .ex", "#ejemplos .ex__cta",
-    "#reviews .reviews__ring", ".mf__rewards > *", ".mf__grid > *", ".faq__list > details", ".contact__intro > *", ".contact__form > *", ".foot > *"].join(",");
-  let pending = [], tick = false;
+   Each block (titles, cards, questions, form rows) rises a little the first time it reaches the screen, the ones
+   arriving together one after another; then the effect is removed so hovers and 3D effects work as before.
+   Watched by the browser itself (no measuring on scroll); a card in a sideways row counts with its row. */
+if (!REDUCED && !/[?&]norv\b/.test(location.search) && "IntersectionObserver" in window) {
+  const SEL = ["main > section:not(#top):not(#mapa) .sec__head > *", "#como .display", ".how__steps > *", "#paquetes .sig", "#ejemplos .ex", "#ejemplos .ex__cta",
+    "#reviews .reviews__ring", ".mf__rewards > *", ".mf__grid > *", ".faq__list > details", ".contact__intro > *", ".contact__form > :not(.hp)", ".foot > *"].join(",");   // (cards in a sideways row are not animated: off to the side, they would wait for a swipe)
   const done = el => { el.classList.remove("rv", "rv-in"); el.style.removeProperty("--rv-d"); };
-  // checked by height only (a card in a sideways row counts as soon as its row reaches the screen)
-  const check = () => { tick = false; if (!pending.length) return; const H = innerHeight * .94; let k = 0;
-    pending = pending.filter(el => { const r = el.getBoundingClientRect(); if (r.top < H && r.bottom > 0) { const d = Math.min(k++, 6) * 80; el.style.setProperty("--rv-d", `${d}ms`); el.classList.add("rv-in"); setTimeout(() => done(el), 1300 + d); return false; } return true; }); };
-  const arm = () => { document.querySelectorAll(SEL).forEach(el => {
-      if (el.__rv) return; el.__rv = 1; const r = el.getBoundingClientRect();
-      if (!r.width || !r.height || (r.bottom > 0 && r.top < innerHeight * .92)) return;   // hidden, or already on screen: left as is
-      el.classList.add("rv"); pending.push(el); }); };
-  addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(check); } }, { passive: true });
-  window.__afterSplash.then(() => requestAnimationFrame(() => { arm(); check(); }));
+  const io = new IntersectionObserver(es => { let k = 0;
+    es.forEach(e => { if (!e.isIntersecting) return; const el = e.target; io.unobserve(el); const d = Math.min(k++, 6) * 80;
+      el.style.setProperty("--rv-d", `${d}ms`); el.classList.add("rv-in"); setTimeout(() => done(el), 1000 + d); }); },
+    { rootMargin: "0px 400% -6% 400%" });
+  window.__afterSplash.then(() => requestAnimationFrame(() => document.querySelectorAll(SEL).forEach(el => {
+    if (el.__rv) return; el.__rv = 1; const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || (r.bottom > 0 && r.top < innerHeight * .92)) return;   // hidden, or already on screen: left as is
+    el.classList.add("rv"); io.observe(el); })));
 }
 
 /* carousels further down (clubs, reviews, the Formentera reel): as soon as the visitor is on the way to one, all of
@@ -2760,14 +2758,7 @@ if (!REDUCED && !/[?&]norv\b/.test(location.search)) {
   new MutationObserver(rs => rs.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1 && n.matches?.(".fx, .chef")) warm(n); }))).observe(document.body, { childList: true });
 }
 
-/* ---------------- the home's sections overlap as the page is scrolled ----------------
-   Each section scrolls as usual until its end reaches the bottom of the screen; there it stays put and the next one
-   slides up over it like a card laid on top. Pure CSS (sticky): nothing is computed or repainted while scrolling. */
-if (!REDUCED && !/[?&]noov\b/.test(location.search)) {
-  const secs = [...document.querySelectorAll("main > section.sec")];
-  secs.forEach(s => s.classList.add("ov"));
-  // where each one stops: its own height decides it, so it is only worked out again when a height really changes
-  const pin = () => { const H = innerHeight; secs.forEach(s => { const v = `${Math.min(0, H - s.offsetHeight)}px`; if (s._top !== v) { s._top = v; s.style.top = v; } }); };
-  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(pin, 150); };
-  pin(); addEventListener("resize", later); new ResizeObserver(later).observe(document.querySelector("main"));
-}
+/* ---------------- the home's sections overlap ----------------
+   Each section is a card whose rounded top is laid over the end of the one before. Pure layout: nothing is pinned,
+   measured or redrawn while scrolling (pinned full-height sections ran iPhones out of layer memory on a fast flick). */
+document.querySelectorAll("main > section.sec").forEach(s => s.classList.add("ov"));

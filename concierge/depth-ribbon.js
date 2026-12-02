@@ -280,7 +280,10 @@ export function createInfiniteSpiral(root, opts = {}) {
   /* while arriving, the turn is tied to where the section sits on screen: every scroll step turns the helix, and with
      the section's top at the top of the screen the home card is the one in front */
   let homeBase = 0;
-  const anchored = () => { const top = root.getBoundingClientRect().top; target = homeBase - top * (o.speed / .55) / Math.max(o.verticalSpacing * 2, 1); };
+  // where the spiral sits in the page, measured on load and resize only (never read during a scroll)
+  let docTop = 0; const placeTop = () => { let y = 0; for (let e = root; e; e = e.offsetParent) y += e.offsetTop; docTop = y; };
+  placeTop(); addEventListener("resize", placeTop); addEventListener("load", placeTop); new ResizeObserver(placeTop).observe(document.body);
+  const anchored = () => { const top = docTop - scrollY; target = homeBase - top * (o.speed / .55) / Math.max(o.verticalSpacing * 2, 1); };
   new IntersectionObserver(([en]) => { const was = visible; visible = en.isIntersecting; if (visible && !was) { touched = autoMoved = false; toHome(); } if (visible) wake(); }, { threshold: .02 }).observe(root);
   // the page scroll turns the helix while it is on screen
   let lastY = scrollY;
