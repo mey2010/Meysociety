@@ -7,41 +7,41 @@ import { pick } from "./fleet-blob.js";
 
 /* stills taken from the excursion film, upscaled ×2: the full file for the photo viewer, the -m file on the page */
 const PH = n => pick(`data/formentera/fx-${n}-m.webp`), PHF = n => pick(`data/formentera/fx-${n}.webp`);
-const REEL = ["clip1", "slide", "clip2", "swim", "illetes", "sunset"];
+const REEL = ["clip1", "slide", "clip2", "swim", "group"];
 /* the reel's two films (upscaled ×4 with AI, 1080×1920): they play only while their card is the one in view */
 const CLIP = { clip1: "data/formentera/fx-clip1.mp4", clip2: "data/formentera/fx-clip2.mp4" };
 const isClip = n => n in CLIP;
 const FILM = pick("data/formentera/fx-film.mp4");
-const SEC_IMG = ["breakfast", "party", "slide", "illetes", null, null];       // photo heading each chapter
-const PLAN_IMG = ["aerial", "paddle", "illetes", "shore", "swim", "sunset", "dj"];
+const SEC_IMG = ["catering", "cava", "deck", "illetesB", null, null];       // photo heading each chapter
+const PLAN_IMG = ["aerial", "espalmador", "illetesB", "shore", "faro", "dj", "party"];   // every photo of the page appears once (Ses Illetes also marks its stop)
 const X = {
   es: { stats: [["12", "h", "de experiencia todo incluido"], ["6", "h", "libres en Formentera"], ["2", "", "paradas de baño en aguas cristalinas"], ["DJ", "", "en directo y open bar todo el día"]],
     reelH: "Así se vive el día", reelP: "Imágenes de la excursión. Desliza y elige tu momento favorito.",
-    cap: { clip1: "Rumbo a Formentera: embarque y aguas cristalinas", clip2: "Tobogán y paddle surf en el fondeo", slide: "Tobogán acuático directo al mar", snorkel: "Snorkel en aguas cristalinas", paddle: "Paddle surf sobre el turquesa", swim: "Baños en aguas transparentes", illetes: "Arena blanca y agua turquesa", shore: "Agua clara hasta la orilla", party: "Ambiente a bordo con DJ en directo", sunset: "Sunset party de vuelta a Ibiza", breakfast: "Desayuno buffet a bordo", aerial: "Fondeo en aguas turquesas", dj: "DJ en directo" },
+    cap: { catering: "Catering a bordo", cava: "Cava y prosecco en cubierta", deck: "Ambiente en cubierta", faro: "Faro de Formentera", illetesB: "Ses Illetes desde el aire", espalmador: "Baño en el fondeo", beach: "Agua cristalina en la orilla", group: "Fiesta a bordo", clip1: "Rumbo a Formentera: embarque y aguas cristalinas", clip2: "Tobogán y paddle surf en el fondeo", slide: "Tobogán acuático directo al mar", snorkel: "Snorkel en aguas cristalinas", paddle: "Paddle surf sobre el turquesa", swim: "Baños en aguas transparentes", illetes: "Arena blanca y agua turquesa", shore: "Agua clara hasta la orilla", party: "Ambiente a bordo con DJ en directo", sunset: "Sunset party de vuelta a Ibiza", breakfast: "Desayuno buffet a bordo", aerial: "Fondeo en aguas turquesas", dj: "DJ en directo" },
     waterH: "Al agua", waterP: "Tobogán, paddle surf y equipo de snorkel incluidos: en cada parada el mar es tuyo.",
     sunH: "Sunset Party", sunP: "De vuelta a Ibiza, el sol cae sobre el mar mientras el DJ sube el ritmo. Cava, prosecco y la mejor luz del día.",
     bar: "12 h · todo incluido", book: "Reservar", open: "Ampliar foto" },
   en: { stats: [["12", "h", "all-inclusive experience"], ["6", "h", "free time in Formentera"], ["2", "", "swim stops in crystal-clear water"], ["DJ", "", "live, plus an open bar all day"]],
     reelH: "How the day feels", reelP: "Images from the excursion. Swipe and pick your favourite moment.",
-    cap: { clip1: "Setting off for Formentera: boarding and crystal-clear water", clip2: "Water slide and paddle boarding at anchor", slide: "A water slide straight into the sea", snorkel: "Snorkelling in crystal-clear water", paddle: "Paddle boarding on the turquoise", swim: "Swims in see-through water", illetes: "White sand and turquoise water", shore: "Clear water right to the shore", party: "Live DJ vibes on board", sunset: "Sunset party on the way back", breakfast: "Breakfast buffet on board", aerial: "Anchored in turquoise water", dj: "Live DJ" },
+    cap: { catering: "Catering on board", cava: "Cava and prosecco on deck", deck: "Life on deck", faro: "Formentera lighthouse", illetesB: "Ses Illetes from the air", espalmador: "Swim stop at anchor", beach: "Crystal-clear water at the shore", group: "Party on board", clip1: "Setting off for Formentera: boarding and crystal-clear water", clip2: "Water slide and paddle boarding at anchor", slide: "A water slide straight into the sea", snorkel: "Snorkelling in crystal-clear water", paddle: "Paddle boarding on the turquoise", swim: "Swims in see-through water", illetes: "White sand and turquoise water", shore: "Clear water right to the shore", party: "Live DJ vibes on board", sunset: "Sunset party on the way back", breakfast: "Breakfast buffet on board", aerial: "Anchored in turquoise water", dj: "Live DJ" },
     waterH: "Into the water", waterP: "Water slide, paddle boards and snorkelling gear included: at every stop the sea is yours.",
     sunH: "Sunset Party", sunP: "On the way back to Ibiza the sun sinks into the sea while the DJ lifts the tempo. Cava, prosecco and the best light of the day.",
     bar: "12 h · all inclusive", book: "Book", open: "Enlarge photo" },
   it: { stats: [["12", "h", "di esperienza all-inclusive"], ["6", "h", "di tempo libero a Formentera"], ["2", "", "soste per il bagno in acque cristalline"], ["DJ", "", "dal vivo e open bar tutto il giorno"]],
     reelH: "Come si vive la giornata", reelP: "Immagini dell'escursione. Scorri e scegli il tuo momento preferito.",
-    cap: { clip1: "Rotta su Formentera: imbarco e acque cristalline", clip2: "Scivolo e paddle board alla fonda", slide: "Scivolo acquatico dritto in mare", snorkel: "Snorkeling in acque cristalline", paddle: "Paddle board sul turchese", swim: "Bagni in acque trasparenti", illetes: "Sabbia bianca e acqua turchese", shore: "Acqua limpida fino a riva", party: "Atmosfera a bordo con DJ dal vivo", sunset: "Sunset party sulla via del ritorno", breakfast: "Colazione a buffet a bordo", aerial: "All'ancora in acque turchesi", dj: "DJ dal vivo" },
+    cap: { catering: "Catering a bordo", cava: "Cava e prosecco in coperta", deck: "Vita in coperta", faro: "Faro di Formentera", illetesB: "Ses Illetes dall'alto", espalmador: "Bagno alla fonda", beach: "Acqua cristallina sulla riva", group: "Festa a bordo", clip1: "Rotta su Formentera: imbarco e acque cristalline", clip2: "Scivolo e paddle board alla fonda", slide: "Scivolo acquatico dritto in mare", snorkel: "Snorkeling in acque cristalline", paddle: "Paddle board sul turchese", swim: "Bagni in acque trasparenti", illetes: "Sabbia bianca e acqua turchese", shore: "Acqua limpida fino a riva", party: "Atmosfera a bordo con DJ dal vivo", sunset: "Sunset party sulla via del ritorno", breakfast: "Colazione a buffet a bordo", aerial: "All'ancora in acque turchesi", dj: "DJ dal vivo" },
     waterH: "In acqua", waterP: "Scivolo, paddle board e attrezzatura da snorkeling inclusi: a ogni sosta il mare è tuo.",
     sunH: "Sunset Party", sunP: "Sulla via del ritorno a Ibiza il sole cala sul mare mentre il DJ alza il ritmo. Cava, prosecco e la luce più bella del giorno.",
     bar: "12 h · tutto incluso", book: "Prenota", open: "Ingrandisci foto" },
   fr: { stats: [["12", "h", "d'expérience tout compris"], ["6", "h", "de temps libre à Formentera"], ["2", "", "arrêts baignade en eaux cristallines"], ["DJ", "", "en live et open bar toute la journée"]],
     reelH: "La journée en images", reelP: "Images de l'excursion. Faites défiler et choisissez votre moment préféré.",
-    cap: { clip1: "Cap sur Formentera : embarquement et eaux cristallines", clip2: "Toboggan et paddle au mouillage", slide: "Toboggan aquatique direct dans la mer", snorkel: "Snorkeling en eaux cristallines", paddle: "Paddle sur le turquoise", swim: "Baignades en eaux transparentes", illetes: "Sable blanc et eau turquoise", shore: "Une eau claire jusqu'au rivage", party: "Ambiance à bord avec DJ en live", sunset: "Sunset party sur le retour", breakfast: "Petit-déjeuner buffet à bord", aerial: "Au mouillage en eaux turquoise", dj: "DJ en live" },
+    cap: { catering: "Traiteur à bord", cava: "Cava et prosecco sur le pont", deck: "L'ambiance sur le pont", faro: "Phare de Formentera", illetesB: "Ses Illetes vue du ciel", espalmador: "Baignade au mouillage", beach: "Eau cristalline au bord", group: "La fête à bord", clip1: "Cap sur Formentera : embarquement et eaux cristallines", clip2: "Toboggan et paddle au mouillage", slide: "Toboggan aquatique direct dans la mer", snorkel: "Snorkeling en eaux cristallines", paddle: "Paddle sur le turquoise", swim: "Baignades en eaux transparentes", illetes: "Sable blanc et eau turquoise", shore: "Une eau claire jusqu'au rivage", party: "Ambiance à bord avec DJ en live", sunset: "Sunset party sur le retour", breakfast: "Petit-déjeuner buffet à bord", aerial: "Au mouillage en eaux turquoise", dj: "DJ en live" },
     waterH: "À l'eau", waterP: "Toboggan, paddle et équipement de snorkeling inclus : à chaque arrêt, la mer est à vous.",
     sunH: "Sunset Party", sunP: "Sur le retour vers Ibiza, le soleil plonge dans la mer pendant que le DJ monte le rythme. Cava, prosecco et la plus belle lumière de la journée.",
     bar: "12 h · tout compris", book: "Réserver", open: "Agrandir la photo" },
   de: { stats: [["12", "h", "All-inclusive-Erlebnis"], ["6", "h", "Freizeit auf Formentera"], ["2", "", "Badestopps in kristallklarem Wasser"], ["DJ", "", "live und Open Bar den ganzen Tag"]],
     reelH: "So fühlt sich der Tag an", reelP: "Bilder vom Ausflug. Wisch dich durch und finde deinen Lieblingsmoment.",
-    cap: { clip1: "Kurs auf Formentera: Einschiffen und kristallklares Wasser", clip2: "Wasserrutsche und Paddleboarden vor Anker", slide: "Wasserrutsche direkt ins Meer", snorkel: "Schnorcheln in kristallklarem Wasser", paddle: "Paddleboarden auf Türkis", swim: "Baden in glasklarem Wasser", illetes: "Weißer Sand und türkises Wasser", shore: "Klares Wasser bis zum Ufer", party: "Stimmung an Bord mit Live-DJ", sunset: "Sunset-Party auf der Rückfahrt", breakfast: "Frühstücksbuffet an Bord", aerial: "Vor Anker in türkisem Wasser", dj: "Live-DJ" },
+    cap: { catering: "Catering an Bord", cava: "Cava und Prosecco an Deck", deck: "Stimmung an Deck", faro: "Leuchtturm von Formentera", illetesB: "Ses Illetes von oben", espalmador: "Badestopp vor Anker", beach: "Kristallklares Wasser am Ufer", group: "Party an Bord", clip1: "Kurs auf Formentera: Einschiffen und kristallklares Wasser", clip2: "Wasserrutsche und Paddleboarden vor Anker", slide: "Wasserrutsche direkt ins Meer", snorkel: "Schnorcheln in kristallklarem Wasser", paddle: "Paddleboarden auf Türkis", swim: "Baden in glasklarem Wasser", illetes: "Weißer Sand und türkises Wasser", shore: "Klares Wasser bis zum Ufer", party: "Stimmung an Bord mit Live-DJ", sunset: "Sunset-Party auf der Rückfahrt", breakfast: "Frühstücksbuffet an Bord", aerial: "Vor Anker in türkisem Wasser", dj: "Live-DJ" },
     waterH: "Ab ins Wasser", waterP: "Wasserrutsche, Paddleboards und Schnorchelausrüstung inklusive: an jedem Stopp gehört das Meer dir.",
     sunH: "Sunset-Party", sunP: "Auf der Rückfahrt nach Ibiza versinkt die Sonne im Meer, während der DJ das Tempo anzieht. Cava, Prosecco und das schönste Licht des Tages.",
     bar: "12 h · alles inklusive", book: "Buchen", open: "Foto vergrößern" },
@@ -180,7 +180,8 @@ export function initFormenteraTour({ onBook } = {}) {
   const zoom = (n, cap, inner, cls = "") => `<button type="button" class="fx__zoom ${cls}" data-fx-full="${n}" aria-label="${esc(cap)}">${inner}</button>`;
   const build = () => {
     const tx = T[getLang()] || T.es, x = X[getLang()] || X.es;
-    const banner = (n, h) => n ? `<figure class="fx__ph">${zoom(n, x.cap[n], img(n, x.cap[n], "fx__par", "(min-width: 900px) 600px, 100vw"))}<figcaption>${esc(x.cap[n])}</figcaption></figure>` : "";
+    const POS = { illetesB: "50% 8%", catering: "50% 40%", deck: "50% 40%", cava: "50% 55%" };   // where each banner crop sits
+    const banner = (n, h) => n ? `<figure class="fx__ph"${POS[n] ? ` style="--pos:${POS[n]}"` : ""}>${zoom(n, x.cap[n], img(n, x.cap[n], "fx__par", "(min-width: 900px) 600px, 100vw"))}<figcaption>${esc(x.cap[n])}</figcaption></figure>` : "";
     const sec = (s, i) => `<section class="fx__sec${SEC_IMG[i] ? " fx__sec--ph" : ""}${s.plan ? " fx__sec--plan" : ""}">
         ${banner(SEC_IMG[i])}
         <div class="fx__body">
@@ -188,7 +189,7 @@ export function initFormenteraTour({ onBook } = {}) {
         ${s.groups ? s.groups.map(g => `<p class="fx__sub">${esc(g.t)}</p>${list(g.li)}`).join("") : ""}
         ${s.p ? `<p>${esc(s.p)}</p>` : ""}${s.li ? list(s.li) : ""}
         ${s.p2 ? `<p class="fx__sub">${esc(s.p2)}</p>` : ""}${s.li2 ? list(s.li2) : ""}
-        ${i === 2 ? `<div class="fx__mosaic">${["snorkel", "paddle", "swim"].map(n => zoom(n, x.cap[n], img(n, x.cap[n], "", "(min-width: 900px) 300px, 50vw") + `<span>${esc(x.cap[n])}</span>`)).join("")}</div>` : ""}
+        ${i === 2 ? `<div class="fx__mosaic">${["snorkel", "paddle", "beach"].map(n => zoom(n, x.cap[n], img(n, x.cap[n], "", "(min-width: 900px) 300px, 50vw") + `<span>${esc(x.cap[n])}</span>`)).join("")}</div>` : ""}
         ${s.rows ? `<dl class="fx__rows">${s.rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}
         ${s.note ? `<p class="fx__note">${esc(s.note)}</p>` : ""}
         ${s.plan ? `<ol class="fx__plan">${s.plan.map(([a, b], k) => `<li><i class="fx__dot">${img(PLAN_IMG[k], x.cap[PLAN_IMG[k]], "", "44px")}</i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>` : ""}

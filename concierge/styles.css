@@ -3711,3 +3711,6 @@ html.svc-page:not([data-theme="dark"]) .fx__media { opacity: 1; }
   html.svc-page:not([data-theme="dark"]) .fx__dots i { background: rgb(255 255 255 / .4); }
 }
 .fx__kicker { text-align: left !important; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
+.fx__ph img { object-position: var(--pos, 50% 50%); }
+.fx__sec li, .fx__plan span { text-align: left !important; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
+html.svc-page:not([data-theme="dark"]) .fx__plan b { color: var(--royal) !important; }
