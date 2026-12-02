@@ -194,11 +194,11 @@ export function initTransferPage({ onSend, compact = false } = {}) {
           <label><span>${esc(t.pax)}</span><input name="pax" type="number" min="1" max="40" value="${preset || 2}" inputmode="numeric"></label>
           <label><span>${esc(t.bags)}</span><input name="bags" type="number" min="0" max="40" value="2" inputmode="numeric"></label>
           <label class="tr__w2"><span>${esc(t.flight)}</span><input name="flight" autocomplete="off"></label>
-          <label class="tr__check tr__w2"><input name="ret" type="checkbox"><span>${esc(t.ret)}</span></label>
+          <label class="tr__check tr__w2"><input name="ret" type="checkbox"><i aria-hidden="true"></i><span>${esc(t.ret)}</span></label>
           <label class="tr__ret" hidden><span>${esc(t.rdate)}</span><input name="rdate" type="date" min="${today}"></label>
           <label class="tr__ret" hidden><span>${esc(t.rtime)}</span><input name="rtime" type="time"></label>
           <div class="tr__trips tr__w2"></div>
-          <div class="tr__addwrap tr__w2"><button type="button" class="tr__add"><i aria-hidden="true">+</i>${esc(x.addTrip)}</button><small>${esc(x.tripsHint)}</small></div>
+          <div class="tr__addwrap tr__w2"><button type="button" class="tr__add"><i aria-hidden="true"></i>${esc(x.addTrip)}</button><small>${esc(x.tripsHint)}</small></div>
           <label><span>${esc(t.kids)}</span><input name="kids" type="number" min="0" max="6" value="0" inputmode="numeric"></label>
           <label><span>${esc(t.name)}</span><input name="name" autocomplete="name"></label>
           <label class="tr__w2"><span>${esc(t.notes)}</span><textarea name="notes" rows="2"></textarea></label>
