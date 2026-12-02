@@ -3854,3 +3854,13 @@ html.svc-page:not([data-theme="dark"]) .chef__bartx h3 { color: #12102e; }
 html.svc-page:not([data-theme="dark"]) .chef__bartx li { color: #3c4170; }
 html.svc-page:not([data-theme="dark"]) .chef__bar .chef__ghost { color: #12102e; background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1.5px rgb(171 80 219 / .55); }
 html.svc-page:not([data-theme="dark"]) .chef__bar .chef__ghost:hover { box-shadow: inset 0 0 0 1.5px #ab50db; }
+
+/* transfer situations ("¿Te suena alguna de estas situaciones?"): every line in black, crisp on the light cards */
+html:not([data-theme="dark"]) .tr .trs__h, html:not([data-theme="dark"]) .tr .trs__row p, html:not([data-theme="dark"]) .tr .trs__row--bad p,
+html:not([data-theme="dark"]) .tr .trs__row--good p, html:not([data-theme="dark"]) .tr .is-in .trs__strike, html:not([data-theme="dark"]) .tr .trs__strike { color: #0b0a12 !important; -webkit-text-fill-color: #0b0a12; opacity: 1 !important; }
+html:not([data-theme="dark"]) .tr .trs__tag, html:not([data-theme="dark"]) .tr .trs__row--good .trs__tag { color: #0b0a12 !important; opacity: 1 !important; }
+html:not([data-theme="dark"]) .tr .trs__strike { background-image: linear-gradient(rgb(225 29 72 / .75), rgb(225 29 72 / .75)); }
+/* the bartender block stands apart from the dish photos: its own breathing room above and below */
+.chef .chef__bar { margin-top: clamp(56px, 8vw, 96px) !important; margin-bottom: clamp(20px, 4vw, 40px); }
+.chef__barimgs figure { aspect-ratio: 4 / 5; }
+.chef__barimgs figure:nth-child(2) { aspect-ratio: 4 / 5; transform: translateY(-12%); }
