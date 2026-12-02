@@ -18,7 +18,7 @@ const T = {
     cta: "Reservar el chef", cta2: "Pedir una propuesta de menú", close: "Cerrar", scroll: "Desliza",
     promise: [
       ["dish", "Lo que pidas", "Paellas, carnes a la brasa, pescado, cocina española, brasileña, japonesa… o lo que os apetezca en ese momento."],
-      ["pin", "En tu villa o tu barco", "Se desplaza con todo lo necesario y cocina en tu cocina o en la del barco."],
+      ["pin", "En tu villa o\ntu barco", "Se desplaza con todo lo necesario y cocina en tu cocina o en la del barco."],
       ["basket", "Compra, cocina y sirve", "Producto fresco comprado ese mismo día. Vosotros solo os sentáis a la mesa."],
       ["spark", "Lo deja todo limpio", "Recoge la mesa, los restos y la cocina. Cuando se va, no queda rastro: solo el recuerdo de la cena."],
     ],
@@ -48,7 +48,7 @@ const T = {
     cta: "Book the chef", cta2: "Ask for a menu proposal", close: "Close", scroll: "Scroll",
     promise: [
       ["dish", "Whatever you ask for", "Paella, grilled meats, fish, Spanish, Brazilian, Japanese… or whatever you feel like on the night."],
-      ["pin", "At your villa or on your boat", "He brings everything needed and cooks in your kitchen or the boat's galley."],
+      ["pin", "At your villa or\non your boat", "He brings everything needed and cooks in your kitchen or the boat's galley."],
       ["basket", "Shops, cooks and serves", "Fresh produce bought that same day. You simply sit down at the table."],
       ["spark", "Leaves everything clean", "He clears the table, the leftovers and the kitchen. When he leaves there is no trace, only the memory of the dinner."],
     ],
@@ -78,7 +78,7 @@ const T = {
     cta: "Prenota lo chef", cta2: "Chiedi una proposta di menu", close: "Chiudi", scroll: "Scorri",
     promise: [
       ["dish", "Ciò che chiedi", "Paella, carni alla brace, pesce, cucina spagnola, brasiliana, giapponese… o ciò che vi va in quel momento."],
-      ["pin", "In villa o in barca", "Si sposta con tutto il necessario e cucina nella tua cucina o in quella della barca."],
+      ["pin", "In villa o\nin barca", "Si sposta con tutto il necessario e cucina nella tua cucina o in quella della barca."],
       ["basket", "Fa la spesa, cucina e serve", "Prodotto fresco comprato quel giorno stesso. Voi vi sedete solo a tavola."],
       ["spark", "Lascia tutto pulito", "Sparecchia, porta via gli avanzi e pulisce la cucina. Quando se ne va non resta traccia, solo il ricordo della cena."],
     ],
@@ -108,7 +108,7 @@ const T = {
     cta: "Réserver le chef", cta2: "Demander une proposition de menu", close: "Fermer", scroll: "Faites défiler",
     promise: [
       ["dish", "Ce que vous voulez", "Paella, viandes grillées, poisson, cuisine espagnole, brésilienne, japonaise… ou ce qui vous fait envie sur le moment."],
-      ["pin", "À la villa ou sur votre bateau", "Il se déplace avec tout le nécessaire et cuisine dans votre cuisine ou à bord."],
+      ["pin", "À la villa ou\nsur votre bateau", "Il se déplace avec tout le nécessaire et cuisine dans votre cuisine ou à bord."],
       ["basket", "Il achète, cuisine et sert", "Des produits frais achetés le jour même. Vous n'avez qu'à passer à table."],
       ["spark", "Il laisse tout propre", "Il débarrasse la table, les restes et la cuisine. Quand il part, il ne reste aucune trace, seulement le souvenir du dîner."],
     ],
@@ -138,7 +138,7 @@ const T = {
     cta: "Koch buchen", cta2: "Menüvorschlag anfragen", close: "Schließen", scroll: "Scrollen",
     promise: [
       ["dish", "Was du dir wünschst", "Paella, Fleisch vom Grill, Fisch, spanische, brasilianische, japanische Küche… oder worauf ihr gerade Lust habt."],
-      ["pin", "In deiner Villa oder an Bord", "Er bringt alles Nötige mit und kocht in deiner Küche oder in der Bordküche."],
+      ["pin", "In deiner Villa oder\nan Bord", "Er bringt alles Nötige mit und kocht in deiner Küche oder in der Bordküche."],
       ["basket", "Einkauf, Kochen, Service", "Frische Zutaten, am selben Tag gekauft. Ihr setzt euch nur an den Tisch."],
       ["spark", "Hinterlässt alles sauber", "Er räumt Tisch, Reste und Küche auf. Wenn er geht, bleibt keine Spur, nur die Erinnerung an das Essen."],
     ],
@@ -192,7 +192,7 @@ export function initChefPage({ onBook } = {}) {
         <p class="chef__hint" aria-hidden="true">${esc(t.scroll)}</p>
       </header>
       <section class="chef__sec chef__promise">
-        <ul>${t.promise.map(([ic, h, p]) => `<li><i>${svg(ic)}</i><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join("")}</ul>
+        <ul>${t.promise.map(([ic, h, p]) => `<li><i>${svg(ic)}</i><b>${esc(h).replace(/\n/g, "<br>")}</b><span>${esc(p)}</span></li>`).join("")}</ul>
       </section>
       <section class="chef__sec chef__open">
         <p class="chef__openTag">${svg("spark")}</p>
