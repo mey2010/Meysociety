@@ -129,7 +129,7 @@ export const FLEET = [
   // ---- motos de agua (shown on their own from the jet ski card; the boats fleet leaves them out) ----
   { id: "sea-doo-rxt-x-300", type: "moto-agua", name: "Sea-Doo RXT-X 300", crew: "Guiada o con titulación", photos: 0, img: "data/services/moto-de-agua.webp" },
   { id: "sea-doo-gtx-230", type: "moto-agua", name: "Sea-Doo GTX 230", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "230 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 1 },
-  { id: "sea-doo-gtx-limited-300", type: "moto-agua", name: "Sea-Doo GTX Limited 300", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "300 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 3 },
+  { id: "sea-doo-gtx-limited-300", type: "moto-agua", name: "Sea-Doo GTX Limited 300", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "300 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 3, drop: [2, 3] },
   { id: "sea-doo-rxp-x-rs", type: "moto-agua", name: "Sea-Doo RXP-X RS 325", pax: 2, crew: "Guiada o con titulación", extra: "325 CV", photos: 2 },
   { id: "sea-doo-rxt-x-rs-325", type: "moto-agua", name: "Sea-Doo RXT-X RS 325", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "325 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 1 },
   { id: "sea-doo-rxp-x-rs-apex-300", type: "moto-agua", name: "Sea-Doo RXP-X RS Apex 300", pax: 3, crew: "Guiada o con titulación", extra: "300 CV", incl: ["Audio Bluetooth"], photos: 1 },
