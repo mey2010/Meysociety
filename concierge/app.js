@@ -18,7 +18,7 @@ import { logoFlight } from "./logo-flight.js";
 const load3D = () => import("./map3d.js");
 import { initConsent, track } from "./consent.js";
 import "./drape-core.js"; // shared drawing code for the dot background (fallback path)
-import { LANGS, t, msg, venueInfo, translateTree, setLang, getLang, watchI18n, applyMeta } from "./i18n.js";
+import { LANGS, t, msg, venueInfo, translateTree, setLang, getLang, watchI18n, applyMeta, LIVE_PATHS } from "./i18n.js";
 import { TEMPLATES, fromTemplate, newCode, loadAll, saveAll, findForClient, timeline } from "./itineraries.js";
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -2769,3 +2769,19 @@ if (!REDUCED && !/[?&]norv\b/.test(location.search) && "IntersectionObserver" in
    Each section is a card whose rounded top is laid over the end of the one before. Pure layout: nothing is pinned,
    measured or redrawn while scrolling (pinned full-height sections ran iPhones out of layer memory on a fast flick). */
 document.querySelectorAll("main > section.sec").forEach(s => s.classList.add("ov"));
+
+/* ---------------- links from the service pages (/alquiler-yates-ibiza/ …) ----------------
+   /?abrir=yates opens that service's own page or fleet once the splash is gone; /?svc=yates#contacto picks it in the form. */
+if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages exist on the live site only
+{ const q = new URLSearchParams(location.search), open = q.get("abrir"), svc = q.get("svc");
+  const OPEN = { villas: '[data-fleet="villa"]', yates: '[data-fleet="open"]', formentera: "[data-fx-tour]", motos: '[data-fleet="moto-agua"]', juguetes: '[data-fleet="juguete"]',
+    coches: '[data-fleet="coche"]', transfer: "[data-transfer-page]", chef: "[data-chef-page]", clubs: "[data-goto-clubs]" };
+  if (open || svc) (window.__afterSplash || Promise.resolve()).then(() => setTimeout(() => {
+    try { const u = new URL(location.href); u.searchParams.delete("abrir"); u.searchParams.delete("svc"); history.replaceState(history.state, "", u); } catch {}
+    if (open && OPEN[open]) return document.querySelector(OPEN[open])?.click();
+    if (!svc) return;
+    if (svc === "transfers") return document.querySelector("[data-transfer-page]")?.click();
+    const a = document.querySelector(`.stack__card a[href="#contacto"][data-svc="${CSS.escape(svc)}"]`);
+    if (a) a.click(); else document.getElementById("contacto")?.scrollIntoView();
+  }, 250));
+}

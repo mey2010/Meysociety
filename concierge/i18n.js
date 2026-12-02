@@ -1022,10 +1022,24 @@ const MSG = {
 };
 
 let lang = "es";
-try { lang = localStorage.getItem("mey-lang") || (navigator.language || "es").slice(0, 2); } catch { lang = (navigator.language || "es").slice(0, 2); }
-// a ?lang= link (what search engines index for each language) always wins
+// search engines and other robots always get the language of the URL itself, never one guessed from their browser
+const BOT = /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent);
+try { lang = localStorage.getItem("mey-lang") || (BOT ? "es" : (navigator.language || "es").slice(0, 2)); } catch { lang = BOT ? "es" : (navigator.language || "es").slice(0, 2); }
+// a ?lang= link always wins
 const urlLang = new URLSearchParams(location.search).get("lang"); if (urlLang && LANGS[urlLang]) lang = urlLang;
 if (!LANGS[lang]) lang = "es";
+// live site: each language has its own folder (/, /en/, /it/, /fr/, /de/) with the page already translated in the HTML.
+// The folder decides the language; a visitor whose language is another one is sent to their folder (robots are not).
+const PATH = (() => {
+  const m = /^\/(?:(en|it|fr|de)\/)?(?:index\.html)?$/.exec(location.pathname); if (!m) return null;
+  // only on the real domain (the canonical link's host), a language folder, or a local test server; never inside claude.ai
+  let canon = ""; try { canon = new URL(document.querySelector('link[rel="canonical"]').href).host; } catch {}
+  return m[1] || location.host === canon || /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.host) ? m : null;
+})();
+export const LIVE_PATHS = !!PATH;
+const langPath = l => (l === "es" ? "/" : `/${l}/`);
+const goLang = l => { try { localStorage.setItem("mey-lang", l); } catch {} const u = new URL(location.href); u.searchParams.delete("lang"); location.replace(langPath(l) + u.search + u.hash); };
+if (PATH) { const here = PATH[1] || "es"; if (lang !== here && !BOT && (urlLang || !PATH[1])) goLang(lang); else lang = here; }
 export const getLang = () => lang;
 const idx = () => ORDER.indexOf(lang);
 // whole-string lookup first; composite labels ("Ahora: … · …", "4 personas") are translated piece by piece
@@ -1115,7 +1129,9 @@ export function applyMeta(l = lang) {
   if (canon && alt) canon.href = alt.href; // each language version is its own canonical page
 }
 export function setLang(l) {
-  if (!LANGS[l]) return; lang = l; try { localStorage.setItem("mey-lang", l); } catch {}
+  if (!LANGS[l]) return; try { localStorage.setItem("mey-lang", l); } catch {}
+  if (PATH && l !== lang) { lang = l; goLang(l); return; } // live site: open that language's own page
+  lang = l;
   document.documentElement.lang = l; translateTree(document.body); applyMeta(l);
   try { const u = new URL(location.href); if (l === "es") u.searchParams.delete("lang"); else u.searchParams.set("lang", l); history.replaceState(history.state, "", u); } catch {}
   document.dispatchEvent(new CustomEvent("langchange", { detail: l }));
