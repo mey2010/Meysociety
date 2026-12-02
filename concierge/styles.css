@@ -3676,3 +3676,6 @@ html[data-theme="dark"] .svc-ribbon .svc-ribbon__btns .btn--primary { color: #ff
 .boat:not(.boat--villa) .boat__close { color: #fff; background: #0d0a38; box-shadow: 0 10px 24px -12px rgb(13 10 56 / .7); }
 .boat--stack .vstack__count { color: #515c9f; }
 .boat:not(.boat--villa) .boat__thumbs button { box-shadow: inset 0 0 0 1px rgb(81 92 159 / .2); }
+
+/* the cards no longer turn over: no turn icon in their top-right corner */
+.ribbon__turn { display: none !important; }
