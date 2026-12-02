@@ -3616,3 +3616,27 @@ html[data-theme="dark"] .vstack__hint { color: var(--on-dark-soft); }
 /* the service cards keep their pair: the second button outlined */
 .svc-ribbon .svc-ribbon__btns .btn--primary { color: var(--royal) !important; background: transparent !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--royal) 55%, transparent) !important; }
 html[data-theme="dark"] .svc-ribbon .svc-ribbon__btns .btn--primary { color: #fff !important; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5) !important; }
+
+/* ---- boat sheet: everything centred, even and clean (no stray lines, no clipped thumbnails) ---- */
+.boat:not(.boat--villa) .boat__close { top: 22px; right: 22px; width: 40px; height: 40px; background: rgb(6 5 30 / .5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.boat:not(.boat--villa) .boat__close::before, .boat:not(.boat--villa) .boat__close::after { display: none; }
+.boat:not(.boat--villa) .boat__thumbs { justify-content: safe center; gap: 8px; padding: 4px; }
+.boat:not(.boat--villa) .boat__thumbs button { flex: 0 0 min(120px, calc((100% - 24px) / 4)); }
+.boat:not(.boat--villa) .boat__info { justify-items: center; text-align: center; gap: 12px; padding: 10px 6px 6px; }
+.boat:not(.boat--villa) .boat__info > * { max-width: 100%; }
+.boat:not(.boat--villa) .boat__info h3 { padding: 0; text-wrap: balance; }
+.boat:not(.boat--villa) .boat__note { max-width: 44ch; text-wrap: pretty; text-align: center; }
+.boat:not(.boat--villa) .boat__specs { width: 100%; box-sizing: border-box; gap: 14px 12px; padding: 18px 0; border: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .16), transparent) top / 100% 1px no-repeat, linear-gradient(90deg, transparent, rgb(255 255 255 / .16), transparent) bottom / 100% 1px no-repeat; }
+.boat:not(.boat--villa) .boat__specs > div { display: grid; justify-items: center; align-content: start; }
+.boat:not(.boat--villa) .boat__specs > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.boat:not(.boat--villa) .boat__specs dd { text-wrap: balance; line-height: 1.35; }
+.boat:not(.boat--villa) .boat__h { margin-top: 6px; }
+.boat:not(.boat--villa) .boat__chips { justify-content: center; gap: 8px; }
+.boat:not(.boat--villa) .boat__info .btn { justify-self: stretch; width: 100%; max-width: 420px; margin-top: 10px; }
+.boat:not(.boat--villa) .boat__fine { max-width: 40ch; text-align: center; text-wrap: balance; }
+@media (min-width: 761px) { .boat:not(.boat--villa) .boat__info { align-content: center; } }
+.boat__card:focus { outline: none; }
+.boat:not(.boat--villa) .boat__info p { text-align: center !important; text-align-last: center !important; hyphens: none; -webkit-hyphens: none; }
+.boat:not(.boat--villa) .boat__close { animation: none; }
+@media (min-width: 761px) { .boat:not(.boat--villa) .boat__gallery { align-content: center; } .boat:not(.boat--villa) .boat__thumbs button { flex-basis: 104px; aspect-ratio: 3 / 2; } }

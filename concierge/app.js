@@ -1878,7 +1878,7 @@ function openBoat(b) {
       <span class="boat__count"></span>
       <button class="lightbox__close boat__fsx" type="button" data-full-close aria-label="${t("Cerrar")}">${ICONS.close}</button></div>`;
   sheet.hidden = false; showShot(0);
-  requestAnimationFrame(() => sheet.querySelector(".boat__close").focus());
+  requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
 }
 function closeBoat() { if (sheet.hidden) return; sheet.hidden = true; delete sheet.dataset.fsOnly; sheet.classList.remove("is-photos"); sheet.classList.remove("is-full"); boatNow = null; }
 sheet.addEventListener("click", e => {
