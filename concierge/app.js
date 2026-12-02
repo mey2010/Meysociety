@@ -2785,3 +2785,18 @@ if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages 
     if (a) a.click(); else document.getElementById("contacto")?.scrollIntoView();
   }, 250));
 }
+
+// Swipe right to close: in any open service page or sheet, a finger moving left → right does what the × / Escape does.
+// Carousels, maps, galleries and fields that already use horizontal drags keep theirs; from the left edge it always works.
+{ let s = null;
+  const own = el => { for (let n = el; n && n !== document.body; n = n.parentElement) {
+    if (n.matches?.("input[type=range], textarea, select, canvas, .lightbox, .fx__lb, .boat__fs")) return true;
+    const cs = getComputedStyle(n); if (!/^(auto|manipulation)$/.test(cs.touchAction)) return true;
+    if (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 4) return true; } return false; };
+  addEventListener("touchstart", e => { const t = e.touches[0];
+    s = e.touches.length === 1 && (t.clientX < 36 || !own(e.target)) ? { x: t.clientX, y: t.clientY, t: performance.now() } : null; }, { passive: true, capture: true });
+  addEventListener("touchmove", e => { if (s && e.touches.length > 1) s = null; }, { passive: true, capture: true });
+  addEventListener("touchend", e => { const d = s; s = null; if (!d) return; const t = e.changedTouches[0], dx = t.clientX - d.x, dy = t.clientY - d.y;
+    if (dx > 70 && Math.abs(dy) < dx * .5 && performance.now() - d.t < 800 && !getSelection()?.toString())
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); }, { passive: true, capture: true });
+}
