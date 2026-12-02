@@ -3640,3 +3640,39 @@ html[data-theme="dark"] .svc-ribbon .svc-ribbon__btns .btn--primary { color: #ff
 .boat:not(.boat--villa) .boat__info p { text-align: center !important; text-align-last: center !important; hyphens: none; -webkit-hyphens: none; }
 .boat:not(.boat--villa) .boat__close { animation: none; }
 @media (min-width: 761px) { .boat:not(.boat--villa) .boat__gallery { align-content: center; } .boat:not(.boat--villa) .boat__thumbs button { flex-basis: 104px; aspect-ratio: 3 / 2; } }
+
+/* boat sheet: the photos as a stack, the same as the villas' */
+.boat--stack .boat__gallery { display: grid; justify-items: center; align-content: center; gap: 8px; padding: 18px 0 4px; }
+.boat--stack .boat__pile.stack { width: min(76%, 520px); aspect-ratio: 4 / 3; padding: 0; margin: 10px 6% 6px 0; }
+.boat--stack .boat__pile.stack::after { content: none; }
+.boat--stack .vstack__count { margin: 14px 0 0; }
+.boat--stack .vstack__hint { color: var(--on-dark-soft); }
+@media (max-width: 760px) { .boat--stack .boat__pile.stack { width: 74%; margin-top: 34px; } }
+.boat--stack .vstack__count { position: relative; z-index: 5; color: #b9c0f0; }
+@media (max-width: 760px) { .boat--stack .boat__pile.stack { margin-bottom: 26px; } }
+
+/* boat sheet in pearl: soft iridescent white with the logo's tones (lilac, magenta-violet, sky blue), dark ink text */
+.boat--stack .boat__gallery { display: flex; flex-direction: column; align-items: center; }
+.boat:not(.boat--villa) .boat__card { color: #12102e; isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(171 80 219 / .20), transparent 55%),
+    radial-gradient(110% 90% at 100% 15%, rgb(120 199 228 / .28), transparent 55%),
+    radial-gradient(120% 90% at 85% 100%, rgb(232 150 214 / .24), transparent 60%),
+    radial-gradient(90% 70% at 10% 100%, rgb(30 36 187 / .12), transparent 60%),
+    linear-gradient(160deg, #fdfcff 0%, #f3f0fb 45%, #eef3fb 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(171 80 219 / .18), 0 40px 90px -30px rgb(13 10 56 / .55); }
+.boat:not(.boat--villa) .boat__card::before { content: ""; position: absolute; inset: -40%; z-index: -1; pointer-events: none; opacity: .55; mix-blend-mode: soft-light;
+  background: conic-gradient(from 210deg at 60% 40%, #ffffff, #f2d7f3, #d6e9fb, #e6dcfb, #fbe3ef, #ffffff); filter: blur(30px); animation: boat-pearl 14s linear infinite; }
+@keyframes boat-pearl { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .boat:not(.boat--villa) .boat__card::before { animation: none; } }
+.boat:not(.boat--villa) .boat__info .eyebrow { color: #ab50db; }
+.boat:not(.boat--villa) .boat__info h3 { color: #12102e; }
+.boat:not(.boat--villa) .boat__note, .boat:not(.boat--villa) .boat__fine, .boat--stack .vstack__hint { color: #4a4f7d; }
+.boat:not(.boat--villa) .boat__specs dt, .boat:not(.boat--villa) .boat__h { color: #1e24bb; }
+.boat:not(.boat--villa) .boat__specs dd { color: #12102e; }
+.boat:not(.boat--villa) .boat__specs { background: linear-gradient(90deg, transparent, rgb(81 92 159 / .28), transparent) top / 100% 1px no-repeat, linear-gradient(90deg, transparent, rgb(81 92 159 / .28), transparent) bottom / 100% 1px no-repeat; }
+.boat:not(.boat--villa) .boat__chips li { color: #12102e; background: rgb(255 255 255 / .7); box-shadow: inset 0 0 0 1px rgb(81 92 159 / .22), 0 4px 10px -8px rgb(13 10 56 / .5); }
+.boat:not(.boat--villa) .boat__chips--soft li { background: rgb(171 80 219 / .12); box-shadow: inset 0 0 0 1px rgb(171 80 219 / .35); }
+.boat:not(.boat--villa) .boat__close { color: #fff; background: #0d0a38; box-shadow: 0 10px 24px -12px rgb(13 10 56 / .7); }
+.boat--stack .vstack__count { color: #515c9f; }
+.boat:not(.boat--villa) .boat__thumbs button { box-shadow: inset 0 0 0 1px rgb(81 92 159 / .2); }

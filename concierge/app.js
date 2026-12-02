@@ -1802,6 +1802,7 @@ function showShot(k) {
   const at = ((k % list.length) + list.length) % list.length; shot = list[at];
   const main = sheet.querySelector(".boat__main"), src = fullSrc(b, shot), next = new Image();
   next.decoding = "async"; next.src = src; next.alt = `${b.name}, ${t("foto")} ${at + 1}`; next.className = "boat__pic";
+  if (!main) return;
   main.classList.add("is-loading");
   (next.decode ? next.decode() : Promise.resolve()).catch(() => {}).then(() => {
     if (boatNow !== b || shot !== list[at]) return;
@@ -1878,9 +1879,19 @@ function openBoat(b) {
       <span class="boat__count"></span>
       <button class="lightbox__close boat__fsx" type="button" data-full-close aria-label="${t("Cerrar")}">${ICONS.close}</button></div>`;
   sheet.hidden = false; showShot(0);
+  /* boats: their photos as a stack, the same as the villas' (swipe or tap the top photo for the next one) */
+  boatStack?.destroy(); boatStack = null; sheet.classList.remove("boat--stack");
+  const isBoat = !SOLO.includes(b.type), list = shotsOf(b);
+  if (isBoat && list.length) {
+    const gal = sheet.querySelector(".boat__gallery"); sheet.classList.add("boat--stack");
+    gal.innerHTML = `<div class="boat__pile"></div><p class="vstack__count" aria-live="polite">1 / ${list.length}</p>${list.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}`;
+    boatStack = createStack(gal.querySelector(".boat__pile"), { images: list.map((k, i) => ({ src: fullSrc(b, k), alt: `${b.name}, ${t("foto")} ${i + 1}` })), visible: 4, spread: .55, depth: .5, radius: 20, threshold: 50,
+      onChange: i => { gal.querySelector(".vstack__count").textContent = `${i + 1} / ${list.length}`; } });
+  }
   requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
 }
-function closeBoat() { if (sheet.hidden) return; sheet.hidden = true; delete sheet.dataset.fsOnly; sheet.classList.remove("is-photos"); sheet.classList.remove("is-full"); boatNow = null; }
+let boatStack = null;
+function closeBoat() { if (sheet.hidden) return; sheet.hidden = true; boatStack?.destroy(); boatStack = null; delete sheet.dataset.fsOnly; sheet.classList.remove("is-photos"); sheet.classList.remove("is-full"); boatNow = null; }
 sheet.addEventListener("click", e => {
   if (e.target.closest("[data-full-close]") || e.target.classList.contains("boat__fs")) return boatFull(false);
   if (e.target.closest("[data-full]") || (e.target.classList.contains("boat__pic") && !matchMedia("(pointer: coarse)").matches)) return boatFull(true);
