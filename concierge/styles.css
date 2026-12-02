@@ -3799,3 +3799,12 @@ html:not([data-theme="dark"]) #transfer .trs__row--good .trs__tag { color: var(-
 html:not([data-theme="dark"]) .tr .tr__netend { background: linear-gradient(100deg, #1e24bb, #ab50db 60%, #d0559e) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 html:not([data-theme="dark"]) #transfer .dp-field, html.svc-page:not([data-theme="dark"]) .tr .dp-field { color: #1e24bb; background: linear-gradient(140deg, rgb(171 80 219 / .14), rgb(120 199 228 / .16)); }
 html:not([data-theme="dark"]) #transfer .dp-field.is-empty, html.svc-page:not([data-theme="dark"]) .tr .dp-field.is-empty { color: #515c9f; }
+
+/* overlapping sections: each one is a card laid over the previous one (rounded top, soft shadow on the edge); the one
+   being covered steps back and dims */
+main > section.sec.ov { position: sticky; z-index: 1; border-radius: 30px 30px 0 0; box-shadow: 0 -24px 60px -28px rgb(13 10 56 / .45);
+  transform-origin: 50% calc(100% - 50vh); transform: scale(calc(1 - var(--cover, 0) * .045)); }
+main > section.sec.ov::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 50;
+  background: rgb(13 10 56 / .5); opacity: calc(var(--cover, 0) * .7); }
+main > section.sec.ov#servicios { border-radius: 0; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { main > section.sec.ov { position: relative; transform: none; } main > section.sec.ov::after { display: none; } }

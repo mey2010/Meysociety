@@ -2759,3 +2759,21 @@ if (!REDUCED && !/[?&]norv\b/.test(location.search)) {
   // pages that open over the home (Formentera, chef, fleet): everything in them is fetched when they open
   new MutationObserver(rs => rs.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1 && n.matches?.(".fx, .chef")) warm(n); }))).observe(document.body, { childList: true });
 }
+
+/* ---------------- the home's sections overlap as the page is scrolled ----------------
+   Each section scrolls as usual until its end reaches the bottom of the screen; there it stays put and the next one
+   slides up over it like a card laid on top, while the one underneath steps back a little and dims. */
+if (!REDUCED && !/[?&]noov\b/.test(location.search)) {
+  const secs = [...document.querySelectorAll("main > section.sec")];
+  const pin = () => secs.forEach(s => { s.style.top = `${Math.min(0, innerHeight - s.offsetHeight)}px`; });
+  secs.forEach(s => s.classList.add("ov"));
+  pin(); addEventListener("resize", pin); new ResizeObserver(pin).observe(document.querySelector("main"));
+  let tick = false;
+  const paint = () => { tick = false; const H = innerHeight;
+    for (let i = 0; i < secs.length; i++) {
+      const s = secs[i], n = secs[i + 1]; let p = 0;
+      if (n) { const nt = n.getBoundingClientRect().top; p = Math.min(1, Math.max(0, (H - nt) / H)); }
+      const v = p.toFixed(3); if (s._ov !== v) { s._ov = v; s.style.setProperty("--cover", v); }
+    } };
+  addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(paint); } }, { passive: true }); paint();
+}
