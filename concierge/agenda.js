@@ -310,7 +310,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
       <p class="ag__fresh" hidden><span></span><button type="button" data-act="fresh"></button></p>
       <div class="ag__calhead"><button type="button" class="ag__nav" data-nav="-1"><i aria-hidden="true">‹</i></button><div><h3 class="ag__h ag__calt"></h3><p class="ag__calsub"></p></div><button type="button" class="ag__nav" data-nav="1"><i aria-hidden="true">›</i></button></div>
       <p class="ag__month" aria-live="polite"></p>
-      <div class="ag__grid" role="grid"></div>
+      <div class="ag__grid ag__scroll" role="grid"></div>
       <div class="ag__calfoot"><span class="ag__leg"><i class="is-ev"></i><span class="ag__legev"></span></span><span class="ag__leg"><i class="is-sel"></i><span class="ag__legsel"></span></span></div>
       <div class="ag__calcta"><button type="button" class="ag__notify" data-act="notify" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 3.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><button type="button" class="ag__ics" data-act="ics"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5v4M16 3.5v4M4 10h16M12 13v4M10 15h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span></span></button></div>
     </div>
@@ -350,47 +350,43 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   const SEASON0 = "2027-05", SEASON1 = "2027-10", nowM = today.slice(0, 7);
   const firstM = nowM > SEASON0 ? nowM : SEASON0;
   let month = (st.from && st.from.slice(0, 7) >= nowM ? st.from.slice(0, 7) : firstM);
-/* months move with the scroll: wheel or a finger up/down over the days goes to the next or previous month, which slides in
-     vertically. At the first or last month the page simply scrolls on. */
-  const monthScroll = (el, go) => {
-    let acc = 0, lock = 0, t0 = null;
-    const slide = d => el.animate?.([{ transform: `translateY(${d * 26}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
-    const step = d => { if (!go(d)) return false; slide(d); return true; };
-    el.addEventListener("wheel", e => {
-      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      const now = performance.now(); if (now < lock) { e.preventDefault(); return; }
-      acc += e.deltaY * (e.deltaMode === 1 ? 30 : 1);
-      if (Math.abs(acc) < 45) { e.preventDefault(); return; }
-      const d = acc > 0 ? 1 : -1; acc = 0;
-      if (step(d)) { e.preventDefault(); lock = now + 420; }
-    }, { passive: false });
-    el.addEventListener("touchstart", e => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, done: false }; }, { passive: true });
-    el.addEventListener("touchmove", e => { if (!t0 || t0.done) return; const p = e.touches[0], dx = p.clientX - t0.x, dy = p.clientY - t0.y;
-      if (Math.abs(dy) > 34 && Math.abs(dy) > Math.abs(dx) * 1.2) { t0.done = true; if (step(dy < 0 ? 1 : -1)) { el.__swiped = performance.now(); } } }, { passive: true });
-    el.addEventListener("touchend", () => { t0 = null; }, { passive: true });
-    // a swipe that changed the month is not also a tap on a day
-    el.addEventListener("click", e => { if (el.__swiped && performance.now() - el.__swiped < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
-  };
   const shiftM = (m, k) => { const d = new Date(m + "-15T12:00"); d.setMonth(d.getMonth() + k); return iso(d).slice(0, 7); };
   const lastM = SEASON1 > nowM ? SEASON1 : shiftM(nowM, 6);
-  monthScroll($(".ag__grid"), d => { const nm = shiftM(month, d); if (nm < nowM || nm > lastM) return false; month = nm; paintCal(); return true; });
+  /* the season's months sit one under the other and scroll continuously; the title follows the month in view and ‹ ›
+     glide to the previous or next one */
+  const calList = $(".ag__grid");
+  const goMonth = (m, smooth) => { const sec = calList.querySelector(`[data-ym="${m}"]`); if (sec) calList.scrollTo({ top: sec.offsetTop, behavior: smooth ? "smooth" : "auto" }); };
+  function syncMonth() {
+    const secs = calList.querySelectorAll(".ag__mo"); if (!secs.length || !calList.clientHeight) return;   // not on screen yet
+    let cur = secs[0]; for (const sc of secs) { if (sc.offsetTop <= calList.scrollTop + 40) cur = sc; else break; }
+    month = cur.dataset.ym; $(".ag__month").textContent = cur.querySelector(".ag__mt").textContent;
+    const [pv, nx] = root.querySelectorAll(".ag__nav"); pv.disabled = cur === secs[0]; nx.disabled = cur === secs[secs.length - 1];
+  }
+  calList.addEventListener("scroll", syncMonth, { passive: true });
+  let calReady = false;
   const matching = () => EVENTS.filter(e => (!st.clubs.size || st.clubs.has(e.club)) && (!st.from || (e.date >= st.from && e.date <= (st.to || st.from))));
   const evKey = e => e.date + "|" + e.club;
   function paintCal() {
-    const t = tx3(), first = new Date(month + "-01T12:00"), lead = (first.getDay() + 6) % 7, n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const t = tx3();
     $(".ag__calt").textContent = t.cal; $(".ag__calsub").textContent = t.calSub; $(".ag__legev").textContent = t.legEv; $(".ag__legsel").textContent = t.legSel;
-    $(".ag__month").textContent = first.toLocaleDateString(getLang(), { month: "long", year: "numeric" });
     const [pv, nx] = root.querySelectorAll(".ag__nav"); pv.setAttribute("aria-label", t.prev); nx.setAttribute("aria-label", t.next);
-    pv.disabled = month <= nowM; nx.disabled = month >= lastM;
     const wk = Array.from({ length: 7 }, (_, i) => new Date(2027, 1, 1 + i, 12).toLocaleDateString(getLang(), { weekday: "narrow" }));
     const to = st.to || st.from;
-    let h = wk.map(w => `<span class="ag__wd" aria-hidden="true">${esc(w)}</span>`).join("") + "<span></span>".repeat(lead);
-    for (let i = 1; i <= n; i++) {
-      const d = month + "-" + String(i).padStart(2, "0"), evs = EVENTS.filter(e => e.date === d && (!st.clubs.size || st.clubs.has(e.club)));
+    let h = "";
+    for (let mo = nowM; mo <= lastM; mo = shiftM(mo, 1)) {
+      const first = new Date(mo + "-01T12:00"), lead = (first.getDay() + 6) % 7, n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      h += `<section class="ag__mo" data-ym="${mo}"><p class="ag__mt">${esc(first.toLocaleDateString(getLang(), { month: "long", year: "numeric" }))}</p><div class="ag__days">`
+        + wk.map(w => `<span class="ag__wd" aria-hidden="true">${esc(w)}</span>`).join("") + "<span></span>".repeat(lead);
+      for (let i = 1; i <= n; i++) {
+      const d = mo + "-" + String(i).padStart(2, "0"), evs = EVENTS.filter(e => e.date === d && (!st.clubs.size || st.clubs.has(e.club)));
       const sel = st.from && d >= st.from && d <= to, edge = d === st.from || d === to;
       h += `<button type="button" class="ag__d${sel ? " is-sel" : ""}${edge ? " is-edge" : ""}${evs.length ? " is-ev" : ""}${d === today ? " is-today" : ""}" data-d="${d}" ${d < today ? "disabled" : ""} aria-pressed="${!!sel}" aria-label="${esc(fmt(d, { weekday: "long", day: "numeric", month: "long" }))}${evs.length ? " · " + esc(evs.map(e => e.club).join(", ")) : ""}"><b>${i}</b>${evs.length ? `<i aria-hidden="true">${evs.length > 1 ? evs.length : ""}</i>` : ""}</button>`;
+      }
+      h += "</div></section>";
     }
-    $(".ag__grid").innerHTML = h;
+    const top = calList.scrollTop; calList.innerHTML = h;
+    if (calReady) calList.scrollTop = top; else { calReady = true; const want = month, ro = new ResizeObserver(() => { if (calList.clientHeight) { ro.disconnect(); goMonth(want, false); syncMonth(); } }); ro.observe(calList); }
+    syncMonth();
     const nb = $(".ag__notify"); nb.setAttribute("aria-pressed", st.alert); nb.querySelector("span").textContent = st.alert ? t.notifyOn : t.notify; nb.title = st.alert ? t.notifyOff : "";
     if (!$(".ag__ics").dataset.msg) $(".ag__ics span").textContent = t.ics; $(".ag__ics").classList.toggle("is-idle", !st.from);
     const fresh = st.alert ? matching().filter(e => !st.seen.has(evKey(e))) : [], fb = $(".ag__fresh");
@@ -423,7 +419,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true;
   }
   root.addEventListener("click", e => {
-    const nv = e.target.closest("[data-nav]"); if (nv) { month = shiftM(month, +nv.dataset.nav); paintCal(); return; }
+    const nv = e.target.closest("[data-nav]"); if (nv) { goMonth(shiftM(month, +nv.dataset.nav), true); return; }
     const c = e.target.closest(".ag__d"); if (!c || c.disabled) return;
     const d = c.dataset.d;
     if (!st.from || (st.to && st.to !== st.from) || d < st.from) { st.from = d; st.to = d; } else st.to = d;

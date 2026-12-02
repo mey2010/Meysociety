@@ -1032,7 +1032,7 @@ function fastScroll(to) {
   const sheet = document.createElement("div"); sheet.className = "dp"; sheet.hidden = true;
   sheet.innerHTML = `<div class="dp__card" role="dialog" aria-modal="true"><header class="dp__head"><div class="dp__bar"><button type="button" class="dp__nav" data-m="-1" aria-label="‹">‹</button><b class="dp__month" aria-live="polite"></b><button type="button" class="dp__nav" data-m="1" aria-label="›">›</button></div>
     <div class="dp__sum"><span class="dp__a"><small></small><b></b></span><i aria-hidden="true">→</i><span class="dp__b"><small></small><b></b></span><em class="dp__n"></em></div></header>
-    <p class="dp__hint" aria-live="polite"></p><div class="dp__week"></div><div class="dp__grid"></div><footer class="dp__foot"><button type="button" class="dp__clear"></button><button type="button" class="dp__close"></button></footer></div>`;
+    <p class="dp__hint" aria-live="polite"></p><div class="dp__week"></div><div class="dp__list"></div><footer class="dp__foot"><button type="button" class="dp__clear"></button><button type="button" class="dp__close"></button></footer></div>`;
   document.body.appendChild(sheet);
   const groupOf = inp => inp.closest(".grid2, .ag__search, .pl__grid2, form") || document.body;
   const pair = inp => { const g = groupOf(inp), f = [...document.querySelectorAll("input[type=date][data-dp]")].filter(x => groupOf(x) === g && x.isConnected); return f.length >= 2 ? [f[0], f[1]] : [inp, null]; };
@@ -1040,22 +1040,26 @@ function fastScroll(to) {
   let r = null, view = new Date(), lastFocus = null;
   const short = s => s ? cap(parse(s).toLocaleDateString(getLang(), { weekday: "short", day: "numeric", month: "short" })) : "—";
   function paint() {
-    const lang = getLang(), y = view.getFullYear(), m = view.getMonth(), range = !!r.to;
-    sheet.querySelector(".dp__month").textContent = cap(new Date(y, m, 1).toLocaleDateString(lang, { month: "long", year: "numeric" }));
+    const lang = getLang(), range = !!r.to;
+
     const mon = new Date(2024, 0, 1);   // a Monday
     sheet.querySelector(".dp__week").innerHTML = [...Array(7)].map((_, i) => `<span>${new Date(mon.getTime() + i * 864e5).toLocaleDateString(lang, { weekday: "narrow" })}</span>`).join("");
-    const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
-    const today = iso(new Date()), min = r.from.min || today;
+    const today = iso(new Date()), min = r.from.min || today, m0 = parse(min.slice(0, 8) + "01");
     let html = "";
-    for (let i = 0; i < first; i++) html += "<span></span>";
-    for (let d = 1; d <= days; d++) {
+    // every month one under the other: the finger scrolls through them continuously, no jumps
+    for (let k0 = 0; k0 < DP_MONTHS; k0++) {
+      const y = m0.getFullYear(), m = m0.getMonth() + k0, f = new Date(y, m, 1), first = (f.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      html += `<section class="dp__mo" data-ym="${iso(f).slice(0, 7)}"><h4 class="dp__mt">${cap(f.toLocaleDateString(lang, { month: "long", year: "numeric" }))}</h4><div class="dp__grid">`;
+      for (let i = 0; i < first; i++) html += "<span></span>";
+      for (let d = 1; d <= days; d++) {
       const k = iso(new Date(y, m, d)), off = k < min;
       const cls = [k === today && "is-today", r.a && k === r.a && (range ? "is-start" : "is-on"), range && r.b && k === r.b && "is-end", range && r.a && r.b && k > r.a && k < r.b && "is-range",
         range && r.a && r.b && k === r.a && "has-range"].filter(Boolean).join(" ");
       html += `<button type="button" data-d="${k}" class="${cls}" ${off ? "disabled" : ""}>${d}</button>`;
+      }
+      html += "</div></section>";
     }
-    sheet.querySelector(".dp__grid").innerHTML = html;
-    sheet.querySelector('[data-m="-1"]').disabled = new Date(y, m, 1) <= parse(min.slice(0, 8) + "01");
+    const list = sheet.querySelector(".dp__list"), top = list.scrollTop; list.innerHTML = html; list.scrollTop = top; syncMonth();
     // the stay at a glance: arrival → departure, nights
     const sum = sheet.querySelector(".dp__sum"); sum.hidden = !range;
     if (range) {
@@ -1071,7 +1075,7 @@ function fastScroll(to) {
     const [from, to] = pair(inp); lastFocus = document.activeElement;
     r = { from, to, a: from.value, b: to ? to.value : "", step: to && inp === to && from.value ? "end" : "start" };
     view = parse(r.step === "end" ? (r.b || r.a) : r.a) || parse(from.min) || new Date(); view.setDate(1);
-    paint(); sheet.hidden = false; document.documentElement.classList.add("dp-open");
+    sheet.querySelector(".dp__list").scrollTop = 0; paint(); sheet.hidden = false; document.documentElement.classList.add("dp-open"); goMonth(view, false); syncMonth();
     requestAnimationFrame(() => sheet.classList.add("is-in"));
   }
   function close() { sheet.classList.remove("is-in"); document.documentElement.classList.remove("dp-open"); setTimeout(() => { sheet.hidden = true; }, 200); lastFocus?.focus?.({ preventScroll: true }); }
@@ -1080,7 +1084,7 @@ function fastScroll(to) {
   const commit = () => { set(r.to, r.b); set(r.from, r.a); if (r.to && r.b) r.to.min = r.a; };
   sheet.addEventListener("click", e => {
     if (e.target === sheet) return close();
-    const nav = e.target.closest("[data-m]"); if (nav) { view.setMonth(view.getMonth() + +nav.dataset.m); paint(); return; }
+    const nav = e.target.closest("[data-m]"); if (nav) { const v = new Date(view); v.setMonth(v.getMonth() + +nav.dataset.m); goMonth(v, true); return; }
     if (e.target.closest(".dp__close")) return close();
     if (e.target.closest(".dp__clear")) { r.a = ""; r.b = ""; r.step = "start"; commit(); paint(); return; }
     const sw = e.target.closest(".dp__a, .dp__b"); if (sw && r.to) { r.step = sw.classList.contains("dp__b") && r.a ? "end" : "start"; paint(); return; }
@@ -1090,29 +1094,19 @@ function fastScroll(to) {
     if (r.step === "start" || !r.a || k <= r.a) { r.a = k; if (r.b && r.b <= k) r.b = ""; r.step = "end"; paint(); return; }
     r.b = k; commit(); paint(); setTimeout(close, 420);                   // the stay is complete: show it a moment, then close
   });
-/* months move with the scroll: wheel or a finger up/down over the days goes to the next or previous month, which slides in
-     vertically. At the first or last month the page simply scrolls on. */
-  const monthScroll = (el, go) => {
-    let acc = 0, lock = 0, t0 = null;
-    const slide = d => el.animate?.([{ transform: `translateY(${d * 26}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
-    const step = d => { if (!go(d)) return false; slide(d); return true; };
-    el.addEventListener("wheel", e => {
-      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      const now = performance.now(); if (now < lock) { e.preventDefault(); return; }
-      acc += e.deltaY * (e.deltaMode === 1 ? 30 : 1);
-      if (Math.abs(acc) < 45) { e.preventDefault(); return; }
-      const d = acc > 0 ? 1 : -1; acc = 0;
-      if (step(d)) { e.preventDefault(); lock = now + 420; }
-    }, { passive: false });
-    el.addEventListener("touchstart", e => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, done: false }; }, { passive: true });
-    el.addEventListener("touchmove", e => { if (!t0 || t0.done) return; const p = e.touches[0], dx = p.clientX - t0.x, dy = p.clientY - t0.y;
-      if (Math.abs(dy) > 34 && Math.abs(dy) > Math.abs(dx) * 1.2) { t0.done = true; if (step(dy < 0 ? 1 : -1)) { el.__swiped = performance.now(); } } }, { passive: true });
-    el.addEventListener("touchend", () => { t0 = null; }, { passive: true });
-    // a swipe that changed the month is not also a tap on a day
-    el.addEventListener("click", e => { if (el.__swiped && performance.now() - el.__swiped < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
-  };
-  monthScroll(sheet.querySelector(".dp__grid"), d => { const b = sheet.querySelector(`[data-m="${d}"]`); if (b?.disabled) return false; view.setMonth(view.getMonth() + d); paint(); return true; });
-  addEventListener("keydown", e => { if (!sheet.hidden && e.key === "Escape") close(); });
+/* the months sit one under the other in a scrolling list; the title follows the month in view and ‹ › glide to the
+     previous or next one */
+  const DP_MONTHS = 24, dpList = sheet.querySelector(".dp__list");
+  const secOf = d => dpList.querySelector(`[data-ym="${iso(d).slice(0, 7)}"]`);
+  function goMonth(d, smooth) { const s = secOf(d) || dpList.querySelector(".dp__mo"); if (s) dpList.scrollTo({ top: s.offsetTop, behavior: smooth ? "smooth" : "auto" }); }
+  function syncMonth() {
+    const secs = dpList.querySelectorAll(".dp__mo"); if (!secs.length || !dpList.clientHeight) return;   // not on screen yet
+    let cur = secs[0]; for (const s of secs) { if (s.offsetTop <= dpList.scrollTop + 40) cur = s; else break; }
+    view = parse(cur.dataset.ym + "-01"); sheet.querySelector(".dp__month").textContent = cur.querySelector(".dp__mt").textContent;
+    sheet.querySelector('[data-m="-1"]').disabled = cur === secs[0]; sheet.querySelector('[data-m="1"]').disabled = cur === secs[secs.length - 1];
+  }
+  dpList.addEventListener("scroll", syncMonth, { passive: true });
+  addEventListener("keydown", e => { if (!sheet.hidden && e.key === "Escape") { e.stopImmediatePropagation(); close(); } }, true);   // only the calendar closes, not the page under it
   function enhance(inp) {
     if (inp.dataset.dp) return; inp.dataset.dp = "1";
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "dp-field"; inp.after(btn); inp.classList.add("dp-native"); inp.tabIndex = -1;
