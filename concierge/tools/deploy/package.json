@@ -1,0 +1,12 @@
+{
+  "name": "mey-deploy",
+  "version": "1.0.0",
+  "description": "Copia comprimida de la web para publicar en el dominio",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10"
+  },
+  "private": true
+}
