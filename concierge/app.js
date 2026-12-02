@@ -2309,6 +2309,17 @@ const MEY = (() => {
   };
   return { L, lx: () => L[getLang()] || L.en };
 })();
+/* the island's areas and every way people write them (Spanish, Catalan, English): "San Antonio" finds Sant Antoni */
+const ZONES = [
+  { name: "Sant Antoni", rx: /\bsant?\s*anton(i|io)\b|portmany/, words: "sant antoni san antonio portmany" },
+  { name: "Santa Eulària", rx: /santa eul(alia|aria)/, words: "santa eularia santa eulalia" },
+  { name: "Eivissa", rx: /eivissa|ibiza (ciudad|town|city|centro|centre|center|port|puerto)|puerto de ibiza|botafoch|marina ibiza|talamanca|dalt vila/, words: "eivissa ibiza ciudad ibiza town puerto de ibiza" },
+  { name: "Sant Josep", rx: /\bsant?\s*jos(e|ep)\b/, words: "sant josep san jose" },
+  { name: "Sant Joan", rx: /\bsant?\s*joan\b|san juan|portinatx/, words: "sant joan san juan" },
+  { name: "Sant Miquel", rx: /\bsant?\s*miquel\b|san miguel/, words: "sant miquel san miguel" },
+];
+const zoneFold = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const zoneWords = s => { const f = zoneFold(s); return ZONES.filter(z => z.rx.test(f)).map(z => z.words).join(" "); };
 function meyAgent(qRaw) {
   const f = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const q = f(qRaw), x = MEY.lx(), es = getLang() === "es" ? MEY.L.es : x;
@@ -2338,6 +2349,22 @@ function meyAgent(qRaw) {
     if (nolic) pool = pool.filter(b => b.type === "sin-licencia");
     if (has(/catamar/)) pool = pool.filter(b => b.type === "catamaran");
     if (has(/superyate|superyacht/)) pool = pool.filter(b => b.type === "superyate");
+    const zone = ZONES.find(z => z.rx.test(q));
+    if (zone) {   // a boat in a given area of the island: the ones moored there, or (if none is) where they leave from
+      const here = pool.filter(b => zone.rx.test(f(b.port)));
+      const fitN = arr => n ? arr.filter(b => b.pax >= n).sort((a, b) => a.pax - b.pax) : arr;
+      const Z = { es: { hit: (z, k, b) => `Con base en ${z} tengo ${k} ${k === 1 ? "barco" : "barcos"}${n ? ` para ${n} personas` : ""}. Te recomiendo el ${b}. ¿Qué día te viene bien?`, miss: (z, p) => `Ahora mismo no tengo barcos con base en ${z}; los de la web salen de ${p}. Escríbeme y te busco opciones en ${z}.`, small: (z, m, p) => `En ${z} mis barcos son para un máximo de ${m} personas. Para ${n} te propongo estos, que salen de ${p}.` },
+        en: { hit: (z, k, b) => `Moored in ${z} I have ${k} ${k === 1 ? "boat" : "boats"}${n ? ` for ${n} people` : ""}. I'd go for the ${b}. Which day suits you?`, miss: (z, p) => `Right now I have no boats moored in ${z}; the ones on the site leave from ${p}. Message me and I'll find you options in ${z}.`, small: (z, m, p) => `In ${z} my boats take up to ${m} people. For ${n}, these leave from ${p}.` },
+        it: { hit: (z, k, b) => `Con base a ${z} ho ${k} ${k === 1 ? "barca" : "barche"}${n ? ` per ${n} persone` : ""}. Ti consiglio la ${b}. Che giorno ti va bene?`, miss: (z, p) => `Al momento non ho barche con base a ${z}; quelle del sito partono da ${p}. Scrivimi e ti trovo opzioni a ${z}.`, small: (z, m, p) => `A ${z} le mie barche portano fino a ${m} persone. Per ${n} ti propongo queste, che partono da ${p}.` },
+        fr: { hit: (z, k, b) => `Basés à ${z}, j'ai ${k} ${k === 1 ? "bateau" : "bateaux"}${n ? ` pour ${n} personnes` : ""}. Je te conseille le ${b}. Quel jour te convient ?`, miss: (z, p) => `Pour l'instant je n'ai pas de bateau basé à ${z} ; ceux du site partent de ${p}. Écris-moi et je te trouve des options à ${z}.`, small: (z, m, p) => `À ${z} mes bateaux prennent jusqu'à ${m} personnes. Pour ${n}, je te propose ceux-ci, qui partent de ${p}.` },
+        de: { hit: (z, k, b) => `In ${z} liegen ${k} ${k === 1 ? "Boot" : "Boote"}${n ? ` für ${n} Personen` : ""}. Ich empfehle dir die ${b}. Welcher Tag passt dir?`, miss: (z, p) => `Im Moment habe ich keine Boote mit Liegeplatz in ${z}; die Boote auf der Seite starten in ${p}. Schreib mir und ich suche dir Optionen in ${z}.`, small: (z, m, p) => `In ${z} fassen meine Boote bis zu ${m} Personen. Für ${n} schlage ich dir diese vor, sie starten in ${p}.` } }[getLang()] || null;
+      const zt = Z || { hit: (z, k, b) => `${z}: ${k} · ${b}`, miss: (z, p) => `${z}: ${p}`, small: (z, m, p) => `${z}: ${m} · ${p}` };
+      const list = fitN(here.length ? here : pool), portsOf = arr => [...new Set(arr.map(b => b.port).filter(Boolean))].slice(0, 3).join(", ");
+      if (here.length && list.length) { out.text = zt.hit(zone.name, list.length, list[0].name); out.cards = list.slice(0, 6).map(boatCard); }
+      else if (here.length) { const other = fitN(pool.filter(b => !here.includes(b))); out.text = zt.small(zone.name, Math.max(...here.map(b => b.pax || 0)), portsOf(other)); out.cards = other.slice(0, 6).map(boatCard); }
+      else { out.text = zt.miss(zone.name, portsOf(pool)); out.cards = list.slice(0, 6).map(boatCard); }
+      out.ctas = ["ask", "fleet:open"]; out.services = ["yates"]; return out;
+    }
     const fit = n ? pool.filter(b => b.pax >= n).sort((a, b) => a.pax - b.pax || parseFloat(String(a.len).replace(",", ".")) - parseFloat(String(b.len).replace(",", "."))) : pool.filter(b => b.pax).sort(() => 0).slice(0, 12);
     if (n && !fit.length) { const top = pool.filter(b => b.pax).sort((a, b) => b.pax - a.pax).slice(0, 3); out.text = es.big(n); out.cards = top.map(boatCard); }
     else if (nolic) { out.text = es.nolic(pool.length); out.cards = pool.slice(0, 4).map(boatCard); }
@@ -2413,8 +2440,8 @@ Fleet:\n${fleet}\nClubs and their usual music: ${clubs}.`;
     document.querySelectorAll("main > section[id]").forEach(sec => { const h = sec.querySelector("h2, .display"); if (h) add(t("Sección"), txt(h), txt(sec.querySelector(".eyebrow")), () => scrollToEl(sec)); });
     const snaps = [...document.querySelectorAll(".stack__snap:not(.stack__snap--edge)")];
     document.querySelectorAll(".stack__card").forEach((c, i) => add(t("Servicio"), txt(c.querySelector("h3")), txt(c.querySelector(".stack__body")), () => scrollToEl(snaps[i] || c)));
-    FLEET.forEach(b => add(t(CAT_LABEL[b.type]), b.name, [b.len, b.cabins && t(b.cabins), b.extra, b.extra && /CV/.test(b.extra) ? "potencia power hp caballos" : "", b.pax ? `${b.pax} personas pax people` : "", b.port, (b.incl || []).map(t).join(" "), b.crew && t(b.crew), t(TYPE_NOTE[b.type] || ""), t("Flota")].join(" "), () => openBoat(b)));
-    VENUES.forEach(v => add(t(KIND[v.type] || "Mapa"), v.name, v.area, () => {
+    FLEET.forEach(b => add(t(CAT_LABEL[b.type]), b.name, [b.len, b.cabins && t(b.cabins), b.extra, b.extra && /CV/.test(b.extra) ? "potencia power hp caballos" : "", b.pax ? `${b.pax} personas pax people` : "", b.port, zoneWords(b.port), (b.incl || []).map(t).join(" "), b.crew && t(b.crew), t(TYPE_NOTE[b.type] || ""), t("Flota")].join(" "), () => openBoat(b)));
+    VENUES.forEach(v => add(t(KIND[v.type] || "Mapa"), v.name, `${v.area || ""} ${zoneWords(`${v.area || ""} ${v.name}`)}`, () => {
       scrollToEl(document.getElementById("mapa")); startMap(); map3d.flyToVenue(v); setTimeout(() => openPop(v), 1100);
     }));
     document.querySelectorAll(".faq__list details").forEach(d => add(t("Pregunta"), txt(d.querySelector("summary")), txt(d.querySelector("p")), () => { d.open = true; scrollToEl(d); }));
@@ -2479,9 +2506,10 @@ ${local ? `Options the website already found for this request (mention the best 
     const lev = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return max + 1; let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
       for (let i = 1; i <= a.length; i++) { const cur = [i]; let low = i; for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); low = Math.min(low, cur[j]); } if (low > max) return max + 1; prev = cur; } return prev[b.length]; };
     const near = (w, hay) => w.length > 3 && hay.split(" ").some(h => h.length > 3 && lev(w, h, w.length >= 8 ? 2 : 1) <= (w.length >= 8 ? 2 : 1));
-    const key = terms.filter(w => !STOP.has(w));
+    const zq = ZONES.find(z => z.rx.test(q)), zw = zq ? zq.words.split(" ").slice(0, 2).join(" ") : "";   // an area named in the search: only what is in that area
+    const key = (zq ? q.replace(zq.rx, " ").split(/\s+/).filter(Boolean) : terms).filter(w => !STOP.has(w));
     const hit = (r, w) => r.hay.includes(w) || (SYN[w] || "").split(" ").some(sw => sw && r.hay.includes(sw)) || near(w, r.hay);
-    shown = index.filter(r => key.length && key.every(w => hit(r, w)))
+    shown = index.filter(r => zq ? r.hay.includes(zw) && key.every(w => hit(r, w)) : key.length && key.every(w => hit(r, w)))
       .map(r => ({ r, s: (r.t.startsWith(q) ? 4 : 0) + (r.t.includes(q) ? 2 : 0) + (terms.every(w => r.t.includes(w)) ? 1 : 0) }))
       .sort((a, b) => b.s - a.s || a.r.title.length - b.r.title.length).slice(0, 14).map(x => x.r);
     sel = 0;
