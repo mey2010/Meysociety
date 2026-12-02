@@ -8,11 +8,11 @@ import { pick } from "./fleet-blob.js";
 
 // dish photos, in order: the first is the cover. [path, caption key]
 const PHOTOS = [["data/services/chef-carne.webp", "meat"], ["data/services/chef-paella.webp", "paella"], ["data/services/chef-espana.webp", "spain"],
-  ["data/services/chef-brasil.webp", "brazil"], ["data/services/chef-pescado.webp", "fish"], ["data/services/chef-degustacion.webp", "tasting"]];
+  ["data/services/chef-brasil.webp", "brazil"], ["data/services/chef-pescado.webp", "fish"], ["data/services/chef-carrillada.webp", "cheek"], ["data/services/chef-degustacion.webp", "tasting"]];
 
 const T = {
   es: {
-    kicker: "Chef privado · Ibiza y Formentera",
+    kicker: "Chef privado · Ibiza",
     title: ["Alta cocina,", "donde tú estés."],
     lead: "Un chef privado que cocina lo que te apetezca, en tu villa o a bordo de tu barco. Llega con el producto del día, cocina, sirve y se va dejando la cocina impecable.",
     cta: "Reservar el chef", cta2: "Pedir una propuesta de menú", close: "Cerrar", scroll: "Desliza",
@@ -25,10 +25,10 @@ const T = {
     openH: "Sin carta fija. Pide lo que quieras.",
     openP: "Nuestro chef no trabaja con un menú cerrado: atiende cualquier pedido o petición de comida. ¿Un plato de tu país, la receta de tu familia, algo que probaste en un viaje o un cambio de última hora? Se adapta a ti, no al revés.",
     openPts: ["Cualquier cocina, cualquier plato", "Cambios sobre la marcha, incluso esa misma noche", "Alergias, dietas y gustos de cada invitado"],
-    caps: { paella: "Paella de marisco, para compartir en la mesa.", meat: "Solomillo con jugo de vino tinto, puré y zanahorias asadas.", spain: "Jamón ibérico, gambas al ajillo, pan con tomate y manchego.", brazil: "Picanha a la brasa y moqueca de pescado, con arroz, farofa y vinagreta.", fish: "Lubina con mantequilla de azafrán, espárragos y tomates confitados.", tasting: "Menú degustación: tartar de atún, burrata y carpaccio de vieira." },
+    caps: { cheek: "Carrillada de ternera al vino tinto con puré de boniato y verduras glaseadas.", paella: "Paella de marisco, para compartir en la mesa.", meat: "Solomillo con jugo de vino tinto, puré y zanahorias asadas.", spain: "Jamón ibérico, gambas al ajillo, pan con tomate y manchego.", brazil: "Picanha a la brasa y moqueca de pescado, con arroz, farofa y vinagreta.", fish: "Lubina con mantequilla de azafrán, espárragos y tomates confitados.", tasting: "Menú degustación: tartar de atún, burrata y carpaccio de vieira." },
     menuH: "Un menú escrito contigo",
     menuP: "No hay carta cerrada. Nos cuentas qué os gusta, quién come qué y si hay alergias; el chef propone y lo ajustamos hasta que sea exactamente lo que queréis. Y si esa noche os apetece otra cosa, se adapta.",
-    cuis: ["Paellas y arroces", "Carnes a la brasa", "Pescado y marisco", "Cocina española y tapas", "Cocina brasileña", "Mediterránea e ibicenca", "Japonesa y nikkei", "Vegetariana y vegana", "Brunch y desayunos", "Menú infantil", "Sin gluten y alergias"],
+    cuis: ["Paellas y arroces", "Carnes a la brasa", "Pescado y marisco", "Cocina española y tapas", "Cocina italiana", "Cocina brasileña", "Cocina japonesa y nikkei", "Cocina mediterránea e ibicenca", "Vegetariana y vegana", "Brunch y desayunos", "Menú infantil", "Sin gluten y alergias"],
     whereH: "A domicilio, en tierra o en el mar",
     where: [["villa", "Tu villa", "Una cena junto a la piscina, un desayuno largo o un menú degustación para celebrar."], ["boat", "Tu barco", "Almuerzo a bordo, fondeados en una cala, servido como en el mejor restaurante."], ["party", "Tu celebración", "Cumpleaños, aniversarios o un evento privado, al ritmo que pida la noche."]],
     whoH: "Quién llega a tu casa",
@@ -42,7 +42,7 @@ const T = {
     msg: "Hola Mey Society, quiero reservar el chef privado", msg2: "Hola Mey Society, me gustaría una propuesta de menú del chef privado",
   },
   en: {
-    kicker: "Private chef · Ibiza and Formentera",
+    kicker: "Private chef · Ibiza",
     title: ["Fine dining,", "wherever you are."],
     lead: "A private chef who cooks whatever you fancy, at your villa or on board your boat. He arrives with the day's produce, cooks, serves and leaves the kitchen spotless.",
     cta: "Book the chef", cta2: "Ask for a menu proposal", close: "Close", scroll: "Scroll",
@@ -55,10 +55,10 @@ const T = {
     openH: "No set menu. Ask for anything.",
     openP: "Our chef does not work from a fixed menu: he takes any food order or request. A dish from your country, a family recipe, something you tasted on a trip or a last-minute change? He adapts to you, not the other way round.",
     openPts: ["Any cuisine, any dish", "Changes on the go, even that same night", "Every guest's allergies, diets and tastes"],
-    caps: { paella: "Seafood paella, to share at the table.", meat: "Beef tenderloin with red-wine jus, purée and roasted carrots.", spain: "Ibérico ham, garlic prawns, pan con tomate and Manchego.", brazil: "Grilled picanha and fish moqueca, with rice, farofa and vinaigrette.", fish: "Sea bass with saffron butter, asparagus and confit tomatoes.", tasting: "Tasting menu: tuna tartare, burrata and scallop carpaccio." },
+    caps: { cheek: "Braised beef cheek in red wine with sweet potato purée and glazed vegetables.", paella: "Seafood paella, to share at the table.", meat: "Beef tenderloin with red-wine jus, purée and roasted carrots.", spain: "Ibérico ham, garlic prawns, pan con tomate and Manchego.", brazil: "Grilled picanha and fish moqueca, with rice, farofa and vinaigrette.", fish: "Sea bass with saffron butter, asparagus and confit tomatoes.", tasting: "Tasting menu: tuna tartare, burrata and scallop carpaccio." },
     menuH: "A menu written with you",
     menuP: "There is no set menu. Tell us what you like, who eats what and any allergies; the chef suggests and we adjust until it is exactly what you want. And if that night you fancy something else, he adapts.",
-    cuis: ["Paella and rice dishes", "Grilled meats", "Fish and seafood", "Spanish cuisine and tapas", "Brazilian cuisine", "Mediterranean and Ibizan", "Japanese and Nikkei", "Vegetarian and vegan", "Brunch and breakfast", "Kids' menu", "Gluten-free and allergies"],
+    cuis: ["Paella and rice dishes", "Grilled meats", "Fish and seafood", "Spanish cuisine and tapas", "Italian cuisine", "Brazilian cuisine", "Japanese and Nikkei cuisine", "Mediterranean and Ibizan cuisine", "Vegetarian and vegan", "Brunch and breakfast", "Kids' menu", "Gluten-free and allergies"],
     whereH: "At home, on land or at sea",
     where: [["villa", "Your villa", "Dinner by the pool, a long breakfast or a tasting menu to celebrate."], ["boat", "Your boat", "Lunch on board, anchored in a cove, served as in the finest restaurant."], ["party", "Your celebration", "Birthdays, anniversaries or a private event, at the pace the night asks for."]],
     whoH: "Who comes to your home",
@@ -72,7 +72,7 @@ const T = {
     msg: "Hi Mey Society, I'd like to book the private chef", msg2: "Hi Mey Society, I'd like a menu proposal from the private chef",
   },
   it: {
-    kicker: "Chef privato · Ibiza e Formentera",
+    kicker: "Chef privato · Ibiza",
     title: ["Alta cucina,", "ovunque tu sia."],
     lead: "Uno chef privato che cucina ciò che desideri, in villa o a bordo della tua barca. Arriva con il prodotto del giorno, cucina, serve e se ne va lasciando la cucina impeccabile.",
     cta: "Prenota lo chef", cta2: "Chiedi una proposta di menu", close: "Chiudi", scroll: "Scorri",
@@ -85,10 +85,10 @@ const T = {
     openH: "Nessun menu fisso. Chiedi ciò che vuoi.",
     openP: "Il nostro chef non lavora con un menu chiuso: accoglie qualsiasi ordine o richiesta. Un piatto del tuo paese, una ricetta di famiglia, qualcosa assaggiato in viaggio o un cambio dell'ultimo minuto? Si adatta a te, non il contrario.",
     openPts: ["Qualsiasi cucina, qualsiasi piatto", "Modifiche al volo, anche quella sera stessa", "Allergie, diete e gusti di ogni ospite"],
-    caps: { paella: "Paella di mare, da condividere a tavola.", meat: "Filetto con fondo al vino rosso, purè e carote arrostite.", spain: "Prosciutto ibérico, gamberi all'aglio, pan con tomate e manchego.", brazil: "Picanha alla brace e moqueca di pesce, con riso, farofa e vinaigrette.", fish: "Branzino con burro allo zafferano, asparagi e pomodorini confit.", tasting: "Menu degustazione: tartare di tonno, burrata e carpaccio di capesante." },
+    caps: { cheek: "Guancia di manzo al vino rosso con purè di patata dolce e verdure glassate.", paella: "Paella di mare, da condividere a tavola.", meat: "Filetto con fondo al vino rosso, purè e carote arrostite.", spain: "Prosciutto ibérico, gamberi all'aglio, pan con tomate e manchego.", brazil: "Picanha alla brace e moqueca di pesce, con riso, farofa e vinaigrette.", fish: "Branzino con burro allo zafferano, asparagi e pomodorini confit.", tasting: "Menu degustazione: tartare di tonno, burrata e carpaccio di capesante." },
     menuH: "Un menu scritto con te",
     menuP: "Non c'è un menu fisso. Raccontaci cosa vi piace, chi mangia cosa e le allergie; lo chef propone e lo ritocchiamo finché non è esattamente ciò che volete. E se quella sera vi va altro, si adatta.",
-    cuis: ["Paella e risi", "Carni alla brace", "Pesce e frutti di mare", "Cucina spagnola e tapas", "Cucina brasiliana", "Mediterranea e ibizenca", "Giapponese e nikkei", "Vegetariana e vegana", "Brunch e colazioni", "Menu per bambini", "Senza glutine e allergie"],
+    cuis: ["Paella e risi", "Carni alla brace", "Pesce e frutti di mare", "Cucina spagnola e tapas", "Cucina italiana", "Cucina brasiliana", "Cucina giapponese e nikkei", "Cucina mediterranea e ibizenca", "Vegetariana e vegana", "Brunch e colazioni", "Menu per bambini", "Senza glutine e allergie"],
     whereH: "A domicilio, in terra o in mare",
     where: [["villa", "La tua villa", "Una cena a bordo piscina, una colazione lunga o un menu degustazione per festeggiare."], ["boat", "La tua barca", "Pranzo a bordo, all'ancora in una caletta, servito come nel miglior ristorante."], ["party", "La tua festa", "Compleanni, anniversari o un evento privato, al ritmo che chiede la serata."]],
     whoH: "Chi arriva a casa tua",
@@ -102,7 +102,7 @@ const T = {
     msg: "Ciao Mey Society, vorrei prenotare lo chef privato", msg2: "Ciao Mey Society, vorrei una proposta di menu dello chef privato",
   },
   fr: {
-    kicker: "Chef privé · Ibiza et Formentera",
+    kicker: "Chef privé · Ibiza",
     title: ["La haute cuisine,", "là où vous êtes."],
     lead: "Un chef privé qui cuisine tout ce dont vous avez envie, à la villa ou à bord de votre bateau. Il arrive avec les produits du jour, cuisine, sert et repart en laissant la cuisine impeccable.",
     cta: "Réserver le chef", cta2: "Demander une proposition de menu", close: "Fermer", scroll: "Faites défiler",
@@ -115,10 +115,10 @@ const T = {
     openH: "Pas de carte figée. Demandez ce que vous voulez.",
     openP: "Notre chef ne travaille pas avec un menu fermé : il répond à toute commande ou demande culinaire. Un plat de votre pays, une recette de famille, une saveur découverte en voyage ou un changement de dernière minute ? Il s'adapte à vous, pas l'inverse.",
     openPts: ["Toutes les cuisines, tous les plats", "Des changements à la volée, même le soir même", "Allergies, régimes et goûts de chaque invité"],
-    caps: { paella: "Paella aux fruits de mer, à partager à table.", meat: "Filet de bœuf, jus au vin rouge, purée et carottes rôties.", spain: "Jambon ibérique, crevettes à l'ail, pan con tomate et manchego.", brazil: "Picanha grillée et moqueca de poisson, avec riz, farofa et vinaigrette.", fish: "Bar au beurre de safran, asperges et tomates confites.", tasting: "Menu dégustation : tartare de thon, burrata et carpaccio de Saint-Jacques." },
+    caps: { cheek: "Joue de bœuf au vin rouge, purée de patate douce et légumes glacés.", paella: "Paella aux fruits de mer, à partager à table.", meat: "Filet de bœuf, jus au vin rouge, purée et carottes rôties.", spain: "Jambon ibérique, crevettes à l'ail, pan con tomate et manchego.", brazil: "Picanha grillée et moqueca de poisson, avec riz, farofa et vinaigrette.", fish: "Bar au beurre de safran, asperges et tomates confites.", tasting: "Menu dégustation : tartare de thon, burrata et carpaccio de Saint-Jacques." },
     menuH: "Un menu écrit avec vous",
     menuP: "Pas de carte figée. Dites-nous ce que vous aimez, qui mange quoi et les allergies ; le chef propose et nous ajustons jusqu'à ce que ce soit exactement ce que vous voulez. Et si ce soir-là vous avez envie d'autre chose, il s'adapte.",
-    cuis: ["Paella et riz", "Viandes grillées", "Poisson et fruits de mer", "Cuisine espagnole et tapas", "Cuisine brésilienne", "Méditerranéenne et ibicenca", "Japonaise et nikkei", "Végétarienne et vegan", "Brunch et petits-déjeuners", "Menu enfants", "Sans gluten et allergies"],
+    cuis: ["Paella et riz", "Viandes grillées", "Poisson et fruits de mer", "Cuisine espagnole et tapas", "Cuisine italienne", "Cuisine brésilienne", "Cuisine japonaise et nikkei", "Cuisine méditerranéenne et ibicenca", "Végétarienne et vegan", "Brunch et petits-déjeuners", "Menu enfants", "Sans gluten et allergies"],
     whereH: "À domicile, sur terre ou en mer",
     where: [["villa", "Votre villa", "Un dîner au bord de la piscine, un long petit-déjeuner ou un menu dégustation pour célébrer."], ["boat", "Votre bateau", "Un déjeuner à bord, au mouillage dans une crique, servi comme dans le meilleur restaurant."], ["party", "Votre fête", "Anniversaires, célébrations ou événement privé, au rythme de la soirée."]],
     whoH: "Qui vient chez vous",
@@ -132,7 +132,7 @@ const T = {
     msg: "Bonjour Mey Society, je souhaite réserver le chef privé", msg2: "Bonjour Mey Society, je voudrais une proposition de menu du chef privé",
   },
   de: {
-    kicker: "Privatkoch · Ibiza und Formentera",
+    kicker: "Privatkoch · Ibiza",
     title: ["Spitzenküche,", "wo immer du bist."],
     lead: "Ein Privatkoch, der kocht, worauf du Lust hast, in deiner Villa oder an Bord deines Boots. Er kommt mit den Zutaten des Tages, kocht, serviert und hinterlässt die Küche makellos.",
     cta: "Koch buchen", cta2: "Menüvorschlag anfragen", close: "Schließen", scroll: "Scrollen",
@@ -145,10 +145,10 @@ const T = {
     openH: "Keine feste Karte. Wünsch dir, was du willst.",
     openP: "Unser Koch arbeitet ohne festes Menü: Er nimmt jede Essensbestellung und jeden Wunsch an. Ein Gericht aus deiner Heimat, ein Familienrezept, etwas, das du auf Reisen probiert hast, oder eine Änderung in letzter Minute? Er passt sich dir an, nicht umgekehrt.",
     openPts: ["Jede Küche, jedes Gericht", "Änderungen spontan, sogar am selben Abend", "Allergien, Diäten und Vorlieben jedes Gastes"],
-    caps: { paella: "Meeresfrüchte-Paella zum Teilen am Tisch.", meat: "Rinderfilet mit Rotweinjus, Püree und gerösteten Karotten.", spain: "Ibérico-Schinken, Knoblauchgarnelen, Pan con tomate und Manchego.", brazil: "Gegrillte Picanha und Fisch-Moqueca, mit Reis, Farofa und Vinaigrette.", fish: "Wolfsbarsch mit Safranbutter, Spargel und confierten Tomaten.", tasting: "Degustationsmenü: Thunfischtatar, Burrata und Jakobsmuschel-Carpaccio." },
+    caps: { cheek: "Geschmorte Rinderbacke in Rotwein mit Süßkartoffelpüree und glasiertem Gemüse.", paella: "Meeresfrüchte-Paella zum Teilen am Tisch.", meat: "Rinderfilet mit Rotweinjus, Püree und gerösteten Karotten.", spain: "Ibérico-Schinken, Knoblauchgarnelen, Pan con tomate und Manchego.", brazil: "Gegrillte Picanha und Fisch-Moqueca, mit Reis, Farofa und Vinaigrette.", fish: "Wolfsbarsch mit Safranbutter, Spargel und confierten Tomaten.", tasting: "Degustationsmenü: Thunfischtatar, Burrata und Jakobsmuschel-Carpaccio." },
     menuH: "Ein Menü, mit dir geschrieben",
     menuP: "Es gibt keine feste Karte. Erzähl uns, was ihr mögt, wer was isst und ob es Allergien gibt; der Koch schlägt vor und wir passen an, bis es genau stimmt. Und wenn ihr an dem Abend Lust auf etwas anderes habt, passt er sich an.",
-    cuis: ["Paella und Reisgerichte", "Fleisch vom Grill", "Fisch und Meeresfrüchte", "Spanische Küche und Tapas", "Brasilianische Küche", "Mediterran und ibizenkisch", "Japanisch und Nikkei", "Vegetarisch und vegan", "Brunch und Frühstück", "Kindermenü", "Glutenfrei und Allergien"],
+    cuis: ["Paella und Reisgerichte", "Fleisch vom Grill", "Fisch und Meeresfrüchte", "Spanische Küche und Tapas", "Italienische Küche", "Brasilianische Küche", "Japanische und Nikkei-Küche", "Mediterrane und ibizenkische Küche", "Vegetarisch und vegan", "Brunch und Frühstück", "Kindermenü", "Glutenfrei und Allergien"],
     whereH: "Bei dir, an Land oder auf See",
     where: [["villa", "Deine Villa", "Ein Abendessen am Pool, ein langes Frühstück oder ein Degustationsmenü zum Feiern."], ["boat", "Dein Boot", "Mittagessen an Bord, vor Anker in einer Bucht, serviert wie im besten Restaurant."], ["party", "Deine Feier", "Geburtstage, Jubiläen oder ein privates Event, im Rhythmus des Abends."]],
     whoH: "Wer zu dir nach Hause kommt",
@@ -204,12 +204,12 @@ export function initChefPage({ onBook } = {}) {
         <h3>${esc(t.menuH)}</h3><p class="chef__p">${esc(t.menuP)}</p>
         <ul class="chef__chips">${t.cuis.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
       </section>
-      <section class="chef__sec">
+      <section class="chef__sec chef__whereS">
         <h3>${esc(t.whereH)}</h3>
         <ul class="chef__where">${t.where.map(([ic, h, p]) => `<li><i>${svg(ic)}</i><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join("")}</ul>
       </section>
       <section class="chef__sec chef__who"><h3>${esc(t.whoH)}</h3><p class="chef__p">${esc(t.whoP)}</p></section>
-      <section class="chef__sec">
+      <section class="chef__sec chef__howS">
         <h3>${esc(t.howH)}</h3>
         <ol class="chef__how">${t.how.map(([h, p], i) => `<li><span class="chef__n">${i + 1}</span><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join("")}</ol>
       </section>
