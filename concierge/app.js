@@ -1749,7 +1749,7 @@ function openFleet(cat = "all", brand = "") {
     .map(([k, l]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${t(l)} <small>${k === "all" ? fleetBase.length : fleetBase.filter(b => b.type === k).length}</small></button>`).join("");
   if (!ribbon) ribbon = createDepthRibbon(document.getElementById("fleetRibbon").appendChild(document.createElement("div")), {
     items: [], label: t("Nuestra flota"),
-    onChange: (b, i) => renderFleetInfo(fleetList[i], i),
+    onChange: (b, i) => { renderFleetInfo(fleetList[i], i); clearTimeout(prefetchShots.t); prefetchShots.t = setTimeout(() => prefetchShots(fleetList[i]), 350); },
     onItemClick: (b, i) => openBoat(fleetList[i]),
     back: fleetBack, canTurn: () => false, openAny: true,   // a tap on any card opens its sheet straight away (no turning over)
     // tapping the card in front turns it over: the details, and the way on (photos, availability, the villa's page)
@@ -1824,9 +1824,18 @@ function boatFull(on) {
 }
 /* a villa without a video tour opens its photos as a Stack (React Bits): drag or tap the top photo to see the next */
 let villaStack = null;
+/* photos open at once: the top one starts as the card photo the visitor has just seen (already downloaded) and is
+   swapped for the sharp one the moment it has arrived; the photos of the boat in front are fetched ahead, quietly */
+function sharpenTop(root, b, k) {
+  const im = root.querySelector(".stack-card img"); if (!im) return; const big = new Image(); big.decoding = "async"; big.src = fullSrc(b, k);
+  (big.decode ? big.decode() : new Promise(ok => big.onload = ok)).then(() => { if (im.isConnected) im.src = big.src; }).catch(() => {});
+}
+const prefetched = new Set();
+function prefetchShots(b, n = 3) { if (!b || navigator.connection?.saveData) return;
+  shotsOf(b).slice(0, n).forEach(k => { const u = fullSrc(b, k); if (prefetched.has(u)) return; prefetched.add(u); const im = new Image(); im.fetchPriority = "low"; im.decoding = "async"; im.src = u; }); }
 function openVillaStack(b) {
   closeVillaStack();
-  const shots = shotsOf(b).map(k => ({ src: fullSrc(b, k), alt: b.name }));
+  const shots = shotsOf(b).map((k, i) => ({ src: i === 0 ? cardSrc(b) : fullSrc(b, k), alt: b.name }));
   const box = document.createElement("div"); box.className = "vstack"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", b.name);
   box.innerHTML = `<div class="vstack__in">
     <button class="vstack__x" type="button" aria-label="${t("Cerrar")}">${ICONS.close}</button>
@@ -1838,6 +1847,7 @@ function openVillaStack(b) {
   document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("is-in"));
   const st = createStack(box.querySelector(".vstack__pile"), { images: shots, visible: 4, spread: .55, depth: .5, radius: 22, threshold: 50,
     onChange: i => { box.querySelector(".vstack__count").textContent = `${i + 1} / ${shots.length}`; } });
+  sharpenTop(box, b, shotsOf(b)[0]);
   box.addEventListener("click", e => { if (e.target.closest(".vstack__x") || e.target === box) closeVillaStack(); else if (e.target.closest(".vstack__ask")) { closeVillaStack(); askFleet(b); } });
   const key = e => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); closeVillaStack(); } }; addEventListener("keydown", key, true);   // closes only the photos, not the gallery under them
   villaStack = { box, st, key }; setTimeout(() => box.querySelector(".vstack__pile")?.focus({ preventScroll: true }), 300);
@@ -1886,8 +1896,9 @@ function openBoat(b) {
   if (isBoat && list.length) {
     const gal = sheet.querySelector(".boat__gallery"); sheet.classList.add("boat--stack");
     gal.innerHTML = `<div class="boat__pile"></div><p class="vstack__count" aria-live="polite">1 / ${list.length}</p>${list.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}`;
-    boatStack = createStack(gal.querySelector(".boat__pile"), { images: list.map((k, i) => ({ src: fullSrc(b, k), alt: `${b.name}, ${t("foto")} ${i + 1}` })), visible: 4, spread: .55, depth: .5, radius: 20, threshold: 50,
+    boatStack = createStack(gal.querySelector(".boat__pile"), { images: list.map((k, i) => ({ src: i === 0 ? cardSrc(b) : fullSrc(b, k), alt: `${b.name}, ${t("foto")} ${i + 1}` })), visible: 4, spread: .55, depth: .5, radius: 20, threshold: 50,
       onChange: i => { gal.querySelector(".vstack__count").textContent = `${i + 1} / ${list.length}`; } });
+    sharpenTop(gal, b, list[0]);
   }
   requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
 }
