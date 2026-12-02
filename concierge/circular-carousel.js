@@ -136,6 +136,11 @@ export function createCircularCarousel(root, opts = {}) {
   }
   live = el("div", "circular-carousel__live", { "aria-live": "polite", "aria-atomic": "true" }); root.appendChild(live);
   let active = -1;
+  /* every clip on the visible side of the ring plays (also while the ring turns), so a card never shows a frozen
+     frame; the ones turned away are paused. Checked a few times a second, not on every frame. */
+  const syncVideos = () => videos.forEach(v => { const on = visible && Math.abs(wrap(v.index * step + state.angle)) < 95;
+    if (on) { if (v.video.paused) v.video.play().catch(() => {}); } else if (!v.video.paused) v.video.pause(); });
+  setInterval(() => { if (videos.length) syncVideos(); }, 300); root.__ccVideos = videos;
   const setActive = i => {
     if (i === active) return; active = i; const it = list[i];
     if (titleEl) {
@@ -145,7 +150,7 @@ export function createCircularCarousel(root, opts = {}) {
       String(i + 1).padStart(2, "0").split("").forEach((d, k) => reels[k].style.transform = `translateY(${-Number(d) * 10}%)`);
     }
     live.textContent = `${it.title || it.alt || ""}, ${i + 1} / ${count}`;
-    videos.forEach(v => { const near = Math.abs(wrap(v.index * step + state.angle)) < 40; if (near && visible && !state.moving) v.video.play().catch(() => {}); else v.video.pause(); });   // only the video facing you plays
+    syncVideos();
     o.onChange?.(i);
   };
 

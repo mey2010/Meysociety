@@ -1706,7 +1706,7 @@ const mountReviews = () => {
 };
 // the ring is only built when the visitor gets close to the reviews (never while the services and the map load)
 let reviewsOn = false;
-new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); blobReady.then(() => { reviewsOn = true; mountReviews(); }); }, { rootMargin: "600px 0px" }).observe(ringEl);
+new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); blobReady.then(() => { reviewsOn = true; mountReviews(); }); }, { rootMargin: "1600px 0px" }).observe(ringEl);
 document.addEventListener("langchange", () => { if (reviewsOn) mountReviews(); });
 
 /* ---------------- FLEET: Depth Ribbon of the real boats, grouped by type ---------------- */
@@ -2667,7 +2667,8 @@ const transferHome = initTransferPage({ compact: true, onSend: ({ text, people }
 { const h = document.getElementById("trHome"); if (h) transferHome.mount(h); }
 document.addEventListener("click", e => { if (e.target.closest("[data-transfer-page]")) { e.preventDefault(); track("transfer_open", {}); openFleet("transfer"); requestAnimationFrame(() => requestAnimationFrame(() => transferPage.scrollToForm())); } });
 /* Paquetes a medida: every card carries PixelCard (React Bits) in the logo's blues and violet, staggered across the row */
-document.querySelectorAll("#paquetes .occ, #paquetes .sig").forEach((c, i) => attachPixelCard(c, { introDelay: (i % 4) * 140, opacity: c.classList.contains("sig") ? .3 : .45 }));
+// the made-to-measure cards: the pixel shimmer in brushed-metal greys (an aluminium plate); Signature keeps a calm, still background
+document.querySelectorAll("#paquetes .occ").forEach((c, i) => attachPixelCard(c, { introDelay: (i % 4) * 140, opacity: .55, colors: ["#5d636d", "#8e959f", "#c3c8cf", "#e9ecf0"], glowColor: "#dfe3e8" }));
 /* Alta cocina: the private chef's page, from the card ("Conocer al chef") or the menu */
 const chefPage = initChefPage({ onBook: ({ kind, text }) => {
   select("dining", true); track("chef_book", { kind });
