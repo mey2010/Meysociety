@@ -559,7 +559,7 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     const fx = globalThis.makeDrape(cv.getContext("2d"), () => document.createElement("canvas"));
     fx.set(state()); post = m => fx.message(m);
     let lastDraw = 0;
-    (function loop(now) { if (!document.hidden && fx.state.visible !== false) { if (fx.scrolling(now)) fx.rest(); else if (now - lastDraw > 32) { lastDraw = now; fx.draw(now); } } requestAnimationFrame(loop); })(performance.now());
+    (function loop(now) { if (!document.hidden && fx.state.visible !== false) { if (now - lastDraw > (fx.scrolling(now) ? 40 : 32)) { lastDraw = now; fx.draw(now); }   /* keeps moving while the page scrolls (a little lighter meanwhile) */ } requestAnimationFrame(loop); })(performance.now());
   };
   // the worker must say hello before the canvas is handed over, so a blocked or broken worker never costs the background
   /* Apple's engine (every browser on iPhone and iPad, the Claude app, Safari on the Mac) is kept on the in-page
