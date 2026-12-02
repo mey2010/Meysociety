@@ -127,7 +127,7 @@ export const FLEET = [
   { id: "catamaran-vela", type: "catamaran", name: "Catamarán a vela", photos: 4 },
   { id: "sunreef-70-yolo", type: "catamaran", name: "Sunreef 70 · Yolo", len: "22,72 m", pax: 12, night: 8, cabins: "4 camarotes", port: "Marina Botafoch", crew: "4 tripulantes", extra: "2 × 168 CV John Deere", incl: ["Neumática auxiliar", "Flybridge con zona de bar", "Sonido Hi-Fi Sonos", "Equipo de snorkel", "Paddle surf", "Wakeboard y esquí acuático", "Pesca"], toys: ["Seabob"], photos: 3, drop: [1] },
   // ---- motos de agua (shown on their own from the jet ski card; the boats fleet leaves them out) ----
-  { id: "sea-doo-rxt-x-300", type: "moto-agua", name: "Sea-Doo RXT-X 300", crew: "Guiada o con titulación", photos: 1, img: "data/services/moto-de-agua.webp" },
+  { id: "sea-doo-rxt-x-300", type: "moto-agua", name: "Sea-Doo RXT-X 300", crew: "Guiada o con titulación", photos: 0, img: "data/services/moto-de-agua.webp" },
   { id: "sea-doo-gtx-230", type: "moto-agua", name: "Sea-Doo GTX 230", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "230 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 1 },
   { id: "sea-doo-gtx-limited-300", type: "moto-agua", name: "Sea-Doo GTX Limited 300", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "300 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 3 },
   { id: "sea-doo-rxp-x-rs", type: "moto-agua", name: "Sea-Doo RXP-X RS 325", pax: 2, crew: "Guiada o con titulación", extra: "325 CV", photos: 2 },
@@ -153,7 +153,7 @@ export const FLEET = [
   { id: "villa-aura", type: "villa", name: "Villa Aura", crew: "Tour completo en vídeo", photos: 1 },
   { id: "villa-moli", type: "villa", name: "Villa Molí", photos: 1, note: "Villa privada en Ibiza. Pídenos más fotos y disponibilidad para tus fechas." },
   { id: "villa-20", type: "villa", name: "Villa 20", photos: 4, note: "Villa privada en Ibiza. Pídenos más fotos y disponibilidad para tus fechas." },
-  { id: "lamborghini-huracan", type: "coche", name: "Lamborghini Huracán", photos: 1, img: "data/services/coches.webp" },
+  { id: "lamborghini-huracan", type: "coche", name: "Lamborghini Huracán", photos: 0, img: "data/services/coches.webp" },
   { id: "mercedes-e-class", type: "transfer", name: "Mercedes-Benz E-Class", pax: 4, crew: "Chófer privado", incl: ["Up to 4", "Berlina ejecutiva", "Aire acondicionado"], photos: 1 },
   { id: "mercedes-v-250", type: "transfer", name: "Mercedes-Benz V-Class", pax: 7, crew: "Chófer privado", incl: ["Up to 7", "Asientos de piel enfrentados", "Espacio para el equipaje", "Aire acondicionado"], photos: 2 },
   { id: "mercedes-vito", type: "transfer", name: "Mercedes-Benz Vito", pax: 8, crew: "Chófer privado", incl: ["Up to 8", "Espacio para el equipaje", "Aire acondicionado"], photos: 1 },

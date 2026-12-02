@@ -30,6 +30,14 @@ export function createDepthRibbon(root, opts = {}) {
   };
   const project = p => { const k = P / (P - p.z); return { x: W / 2 + p.x * k, y: H / 2 + p.y * k, k }; };
 
+  /* a card's photo is fetched and decoded off-screen, then faded in; if it fails it is tried once more (and from the
+     page's photo store when the plain file is not there), so no card is left empty */
+  const loadCard = c => { const im = c?._img; if (!im || im._req || !im.dataset.src) return; im._req = true;
+    const go = (src, again) => { const pre = new Image(); pre.decoding = "async"; pre.src = src;
+      pre.onload = () => (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(() => { if (!im.isConnected) return; im.src = src; im.classList.add("is-in"); });
+      pre.onerror = () => { const alt = window.__blobOf?.(im.dataset.src); if (again) go(alt && alt !== src ? alt : src + (src.includes("?") ? "&" : "?") + "r=1", false); }; };
+    go(im.dataset.src, true); };
+  let warmT = 0;
   function build(list) {
     items = list; N = items.length; stage.replaceChildren(); st.active = -1;
     cards = items.map((it, i) => {
@@ -43,6 +51,10 @@ export function createDepthRibbon(root, opts = {}) {
     });
     st.pos = st.target = 0; st.vel = 0; st.enter = reduced ? 1 : 0; st.enterAt = performance.now(); st.idleAt = performance.now() + 2200;
     measure(); wake();
+    // then every other card of the row, a few at a time, so a fast swipe never reaches an empty one
+    clearTimeout(warmT); let k = 0; const mine = cards;
+    const warm = () => { if (cards !== mine) return; for (let n = 0; n < 3 && k < mine.length; k++) if (!mine[k]._img._req) { loadCard(mine[k]); n++; } if (k < mine.length) warmT = setTimeout(warm, 250); };
+    warmT = setTimeout(warm, 700);
   }
   function measure() {
     const r = root.getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return;
@@ -88,10 +100,8 @@ export function createDepthRibbon(root, opts = {}) {
       const pe = op > .25 ? "auto" : "none"; if (L.pe !== pe) { c.style.pointerEvents = pe; L.pe = pe; }
       const ti = Math.round(u) === 0 ? 0 : -1; if (L.ti !== ti) { c.tabIndex = ti; L.ti = ti; }
       // photos are fetched and decoded off-screen a few cards ahead, then faded in: never an empty card, never a pop
-      if (uu > -2 && uu < 5) { const im = c._img; if (im && !im._req && im.dataset.src) {
-        im._req = true; const pre = new Image(); pre.decoding = "async"; pre.src = im.dataset.src;
-        (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(() => { im.src = im.dataset.src; im.classList.add("is-in"); });
-      } }
+      if (uu > -3 && uu < 6) loadCard(c);
+
     });
     const a = ((Math.round(st.pos) % N) + N) % N;
     if (a !== st.active) { settle(); st.active = a; cards.forEach((c, i) => c.toggleAttribute("data-front", i === a)); fx.card = cards[a]; live.textContent = `${items[a].title}, ${a + 1} / ${N}`; o.onChange?.(items[a], a); }
@@ -226,7 +236,7 @@ export function createInfiniteSpiral(root, opts = {}) {
     stage.replaceChildren(); N = list.length; front = -1;
     cards = list.map((it, i) => { const c = document.createElement("div"); c.className = "infinite-spiral__item" + (it.whole ? " is-whole" : ""); c.setAttribute("role", "listitem"); c.dataset.i = i;
       c.style.width = o.cardWidth + "px"; c.style.height = o.cardHeight + "px"; c.style.borderRadius = o.cardRadius + "px";
-      c.innerHTML = `<img class="infinite-spiral__image" src="${esc(it.src)}" alt="${esc(it.alt || it.title || "")}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" draggable="false">${it.title ? `<span class="infinite-spiral__label">${esc(it.title)}</span>` : ""}`;
+      c.innerHTML = `<img class="infinite-spiral__image" src="${esc(it.src)}" alt="${esc(it.alt || it.title || "")}" loading="eager" decoding="async" draggable="false">${it.title ? `<span class="infinite-spiral__label">${esc(it.title)}</span>` : ""}`;
       stage.appendChild(c); return c; });
     wake();
   }

@@ -2725,3 +2725,15 @@ if (!REDUCED && !/[?&]norv\b/.test(location.search)) {
   addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(check); } }, { passive: true });
   window.__afterSplash.then(() => requestAnimationFrame(() => { arm(); check(); }));
 }
+
+/* carousels further down (clubs, reviews, the Formentera reel): as soon as the visitor is on the way to one, all of
+   its photos are fetched, not only the ones in view. Photos that are turned or moved in 3D are otherwise left for
+   "later" by the browser, and a quick swipe found them still empty. */
+{
+  const warm = sec => { const run = () => sec.querySelectorAll('img[loading="lazy"]').forEach(im => { im.loading = "eager"; }); run();
+    new MutationObserver(run).observe(sec, { childList: true, subtree: true }); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); warm(e.target); } }), { rootMargin: "1600px 0px" });
+  ["agenda", "reviews", "servicios"].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
+  // pages that open over the home (Formentera, chef, fleet): everything in them is fetched when they open
+  new MutationObserver(rs => rs.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1 && n.matches?.(".fx, .chef")) warm(n); }))).observe(document.body, { childList: true });
+}
