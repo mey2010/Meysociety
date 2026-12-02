@@ -3681,10 +3681,10 @@ html[data-theme="dark"] .svc-ribbon .svc-ribbon__btns .btn--primary { color: #ff
 .ribbon__turn { display: none !important; }
 
 /* the page appears as it is scrolled: a short rise, a fade and a soft focus, one block after another */
-.rv { opacity: 0; transform: translate3d(0, 34px, 0) scale(.985); filter: blur(6px); }
-.rv.rv-in { opacity: 1; transform: none; filter: blur(0);
-  transition: opacity .9s cubic-bezier(.2, .7, .2, 1) var(--rv-d, 0ms), transform 1.1s cubic-bezier(.16, 1, .3, 1) var(--rv-d, 0ms), filter .8s ease var(--rv-d, 0ms); }
-@media (max-width: 760px) { .rv { transform: translate3d(0, 24px, 0); filter: blur(4px); } }
+.rv { opacity: 0; transform: translate3d(0, 34px, 0); }
+.rv.rv-in { opacity: 1; transform: none;
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1) var(--rv-d, 0ms), transform .8s cubic-bezier(.16, 1, .3, 1) var(--rv-d, 0ms); }
+@media (max-width: 760px) { .rv { transform: translate3d(0, 24px, 0); } }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; filter: none; } }
 
 /* transfer form: "Add another trip" and "Also the return" are the same pill, each in its own colour, with a + drawn
@@ -3800,14 +3800,10 @@ html:not([data-theme="dark"]) .tr .tr__netend { background: linear-gradient(100d
 html:not([data-theme="dark"]) #transfer .dp-field, html.svc-page:not([data-theme="dark"]) .tr .dp-field { color: #1e24bb; background: linear-gradient(140deg, rgb(171 80 219 / .14), rgb(120 199 228 / .16)); }
 html:not([data-theme="dark"]) #transfer .dp-field.is-empty, html.svc-page:not([data-theme="dark"]) .tr .dp-field.is-empty { color: #515c9f; }
 
-/* overlapping sections: each one is a card laid over the previous one (rounded top, soft shadow on the edge); the one
-   being covered steps back and dims */
-main > section.sec.ov { position: sticky; z-index: 1; border-radius: 30px 30px 0 0; box-shadow: 0 -24px 60px -28px rgb(13 10 56 / .45);
-  transform-origin: 50% calc(100% - 50vh); transform: scale(calc(1 - var(--cover, 0) * .045)); }
-main > section.sec.ov::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 50;
-  background: rgb(13 10 56 / .5); opacity: calc(var(--cover, 0) * .7); }
+/* overlapping sections: each one is a card laid over the previous one (rounded top, soft shadow on its edge) */
+main > section.sec.ov { position: sticky; z-index: 1; border-radius: 28px 28px 0 0; }   /* no shadow at all: any shadow on these tall cards cost a repaint of the whole section on every frame */
 main > section.sec.ov#servicios { border-radius: 0; box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { main > section.sec.ov { position: relative; transform: none; } main > section.sec.ov::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { main > section.sec.ov { position: relative; } }
 
 /* Formentera stats: pearl cards with dark ink, readable over the film and over the dots */
 html:not([data-theme="dark"]) .fx__stats li {
