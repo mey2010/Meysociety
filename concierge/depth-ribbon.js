@@ -139,7 +139,7 @@ export function createDepthRibbon(root, opts = {}) {
         if (e.target.closest("a, button")) return;   // a button on the back of the card: its own click does the rest
         const still = Math.abs(st.pos - Math.round(st.pos)) < .35;
         if (i === st.active && canTurn(i)) { goTo(i); turn(!turned); }   // even mid-glide: it settles on this card and turns it
-        else if (i === st.active && still) o.onItemClick?.(items[i], i); else goTo(i); } return; }
+        else if (o.openAny || (i === st.active && still)) { if (i !== st.active) goTo(i); o.onItemClick?.(items[i], i); } else goTo(i); } return; }
     press(null);
     const a = d.samples[0], b = d.samples[d.samples.length - 1], v = a && b && b.t > a.t ? (b.p - a.p) / ((b.t - a.t) / 1000) : 0;
     // a light swipe is enough: once it has moved a little, it carries on to the next card (or further with a flick)
@@ -147,7 +147,7 @@ export function createDepthRibbon(root, opts = {}) {
     st.target = N < 2 ? 0 : start + steps; st.vel = N < 2 ? 0 : v * .5; st.idleAt = performance.now() + 6000; wake();
   };
   root.addEventListener("pointerup", up); root.addEventListener("pointercancel", up);
-  const activate = c => { const i = +c.dataset.i; if (i !== st.active) return goTo(i); if (canTurn(i)) turn(!turned); else o.onItemClick?.(items[i], i); };
+  const activate = c => { const i = +c.dataset.i; if (i !== st.active) { goTo(i); if (!o.openAny) return; } if (canTurn(i)) turn(!turned); else o.onItemClick?.(items[i], i); };
   root.addEventListener("click", e => { if (e.detail === 0 && !e.target.closest("a, button")) { const c = e.target.closest?.(".ribbon__card"); if (c) activate(c); } }); // keyboard activation
   let wheelLock = 0;
   root.addEventListener("wheel", e => { if (o.wheelX && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;   // on the page: a vertical wheel scrolls the page, only a sideways one moves the ribbon

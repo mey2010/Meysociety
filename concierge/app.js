@@ -1751,7 +1751,7 @@ function openFleet(cat = "all", brand = "") {
     items: [], label: t("Nuestra flota"),
     onChange: (b, i) => renderFleetInfo(fleetList[i], i),
     onItemClick: (b, i) => openBoat(fleetList[i]),
-    back: fleetBack, canTurn: (b, i) => ![JET, VILLA].includes(fleetList[i]?.type),   // jet skis and villas never turn over: a tap opens them
+    back: fleetBack, canTurn: () => false, openAny: true,   // a tap on any card opens its sheet straight away (no turning over)
     // tapping the card in front turns it over: the details, and the way on (photos, availability, the villa's page)
   });
   document.getElementById("fleetRibbon").onclick = e => { const btn = e.target.closest("[data-rb]"); if (!btn) return; e.stopPropagation();
