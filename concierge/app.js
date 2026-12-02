@@ -666,7 +666,8 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     let list = items();
     /* the services climb an infinite spiral (React Bits' InfiniteSpiral): the page scroll and a sideways swipe turn it,
        and the title, line and buttons below always belong to the card in front, swapped in the very frame it arrives */
-    const rib = createInfiniteSpiral(host, { items: list, autoplay: 2.8, scroll: true, home: Math.max(0, cards.findIndex(c => c.dataset.svc === "yates")), onFront: i => show(i), onPick: i => show(i) });
+    const rib = createInfiniteSpiral(host, { items: list, autoplay: 2.8, scroll: true, home: Math.max(0, cards.findIndex(c => c.dataset.svc === "yates")), onFront: i => show(i),
+      onPick: i => { show(i); over.querySelector(".svc-ribbon__btns .btn--glass")?.click(); } });   // a tap on a card opens that service's own page (the same as its "Ver…" button)
     // the glide pauses while a finger or the mouse is on the title and buttons, so a tap always lands on the service shown
     over.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") rib.hold(true); }); over.addEventListener("pointerleave", () => rib.hold(false));
     over.addEventListener("pointerdown", () => { rib.hold(true); clearTimeout(over._h); over._h = setTimeout(() => rib.hold(false), 5000); });

@@ -309,9 +309,9 @@ export function createInfiniteSpiral(root, opts = {}) {
     moveBy(Math.abs(dx) >= Math.abs(dy) ? dx : dy * 1.4); d.x = e.clientX; d.y = e.clientY; });
   const mouseUp = e => { if (drag?.id === e.pointerId) { release(); setTimeout(() => delete root.dataset.dragging, 0); } };
   root.addEventListener("pointerup", mouseUp); root.addEventListener("pointercancel", mouseUp);
-  // a tap (not a drag) on a card: the one in front is picked, another one is brought to the front
+  // a tap (not a drag) on a card picks it
   root.addEventListener("click", e => { if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
-    const c = e.target.closest?.(".infinite-spiral__item"); if (!c) return; const i = +c.dataset.i; if (i === front) o.onPick?.(i); else goTo(i); }, true);
+    const c = e.target.closest?.(".infinite-spiral__item"); if (!c) return; const i = +c.dataset.i; if (i !== front) goTo(i); o.onPick?.(i); }, true);   // any card tapped opens its service (it also turns to the front)
   const goTo = i => { if (!N) return; touched = true; coast = null; const cur = Math.round(target), c = mod(cur, N); let d = i - c; if (d > N / 2) d -= N; if (d < -N / 2) d += N; target = cur + d; idleAt = 0; autoAt = performance.now() + 6000; wake(); };
   const by = d => { touched = true; coast = null; target = Math.round(target) + d; idleAt = 0; autoAt = performance.now() + 6000; wake(); };
   root.tabIndex = 0; root.addEventListener("keydown", e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); by(d); } });
