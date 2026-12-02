@@ -7,6 +7,7 @@ import { getLang } from "./i18n.js";
 import { pick } from "./fleet-blob.js";
 
 // dish photos, in order: the first is the cover. [path, caption key]
+const BAR = ["data/services/chef-cocktail.webp", "data/services/chef-cocktail-2.webp"];   // the bartender block: two cocktails, nothing around them
 const PHOTOS = [["data/services/chef-carne.webp", "meat"], ["data/services/chef-paella.webp", "paella"], ["data/services/chef-espana.webp", "spain"],
   ["data/services/chef-brasil.webp", "brazil"], ["data/services/chef-pescado.webp", "fish"], ["data/services/chef-carrillada.webp", "cheek"], ["data/services/chef-degustacion.webp", "tasting"]];
 
@@ -39,6 +40,7 @@ const T = {
     vs: ["Reservar mesa ni adaptarte al horario de un restaurante", "Buscar taxi de vuelta a medianoche", "Ir a comprar, cocinar ni fregar", "Elegir entre la cena y estar con los tuyos"],
     noteH: "Fechas limitadas en temporada alta",
     note: "Las noches de julio y agosto se reservan con antelación. Si ya tienes fechas, escríbeme hoy y te las aseguro.",
+    barKick: "Coctelero privado", barH: "La noche empieza con el primer cóctel.", barP: "Mientras el chef cocina, la fiesta ya ha empezado. Un coctelero privado llega antes que tus invitados, monta su barra en la villa o a bordo y sirve cócteles hechos al momento, pensados para vuestra noche y para el menú del chef.", barPts: ["Cócteles de autor y clásicos, también sin alcohol", "Carta creada para vosotros y para el menú del chef", "Llega con su barra y lo deja todo recogido"], barTag: "Perfecto para abrir la cena o alargar la sobremesa", barCombo: "Quiero chef + coctelero", barSolo: "Solo el coctelero", msg3: "Hola Mey Society, quiero reservar un coctelero privado", msg4: "Hola Mey Society, quiero reservar el chef privado con coctelero", barAlt1: "Old fashioned con hielo tallado a mano y piel de naranja", barAlt2: "Sour con espuma sedosa y piel de limón",
     msg: "Hola Mey Society, quiero reservar el chef privado", msg2: "Hola Mey Society, me gustaría una propuesta de menú del chef privado",
   },
   en: {
@@ -69,6 +71,7 @@ const T = {
     vs: ["Book a table or fit a restaurant's hours", "Find a taxi home at midnight", "Shop, cook or wash up", "Choose between dinner and being with your people"],
     noteH: "Limited dates in high season",
     note: "July and August evenings are booked well ahead. If you already have dates, write to me today and I will secure them for you.",
+    barKick: "Private bartender", barH: "The night starts with the first cocktail.", barP: "While the chef cooks, the party has already begun. A private bartender arrives before your guests, sets up a bar at the villa or on board and serves cocktails made to order, designed for your night and for the chef's menu.", barPts: ["Signature and classic cocktails, alcohol-free too", "A cocktail list created for you and for the chef's menu", "Brings their own bar and leaves everything tidy"], barTag: "Perfect to open the dinner or stretch the evening", barCombo: "I want chef + bartender", barSolo: "Bartender only", msg3: "Hi Mey Society, I'd like to book a private bartender", msg4: "Hi Mey Society, I'd like to book the private chef with a bartender", barAlt1: "Old fashioned with a hand-cut ice block and orange peel", barAlt2: "Sour with a silky foam and lemon twist",
     msg: "Hi Mey Society, I'd like to book the private chef", msg2: "Hi Mey Society, I'd like a menu proposal from the private chef",
   },
   it: {
@@ -99,6 +102,7 @@ const T = {
     vs: ["Prenotare un tavolo o seguire gli orari di un ristorante", "Cercare un taxi a mezzanotte", "Fare la spesa, cucinare o lavare i piatti", "Scegliere tra la cena e stare con i tuoi"],
     noteH: "Date limitate in alta stagione",
     note: "Le serate di luglio e agosto si prenotano con anticipo. Se hai già le date, scrivimi oggi e te le assicuro.",
+    barKick: "Bartender privato", barH: "La serata inizia con il primo cocktail.", barP: "Mentre lo chef cucina, la festa è già cominciata. Un bartender privato arriva prima dei tuoi ospiti, monta il suo bar in villa o a bordo e serve cocktail preparati al momento, pensati per la vostra serata e per il menù dello chef.", barPts: ["Cocktail d'autore e classici, anche analcolici", "Una carta creata per voi e per il menù dello chef", "Arriva con il suo bar e lascia tutto in ordine"], barTag: "Perfetto per aprire la cena o allungare la serata", barCombo: "Voglio chef + bartender", barSolo: "Solo il bartender", msg3: "Ciao Mey Society, vorrei prenotare un bartender privato", msg4: "Ciao Mey Society, vorrei prenotare lo chef privato con bartender", barAlt1: "Old fashioned con ghiaccio tagliato a mano e scorza d'arancia", barAlt2: "Sour con schiuma setosa e scorza di limone",
     msg: "Ciao Mey Society, vorrei prenotare lo chef privato", msg2: "Ciao Mey Society, vorrei una proposta di menu dello chef privato",
   },
   fr: {
@@ -129,6 +133,7 @@ const T = {
     vs: ["Réserver une table ou suivre les horaires d'un restaurant", "Chercher un taxi à minuit", "Faire les courses, cuisiner ou la vaisselle", "Choisir entre le dîner et être avec les vôtres"],
     noteH: "Dates limitées en haute saison",
     note: "Les soirées de juillet et d'août se réservent longtemps à l'avance. Si vous avez déjà vos dates, écrivez-moi aujourd'hui et je vous les réserve.",
+    barKick: "Barman privé", barH: "La soirée commence avec le premier cocktail.", barP: "Pendant que le chef cuisine, la fête a déjà commencé. Un barman privé arrive avant vos invités, installe son bar à la villa ou à bord et sert des cocktails préparés à la minute, pensés pour votre soirée et pour le menu du chef.", barPts: ["Cocktails signature et classiques, aussi sans alcool", "Une carte créée pour vous et pour le menu du chef", "Il arrive avec son bar et laisse tout rangé"], barTag: "Parfait pour ouvrir le dîner ou prolonger la soirée", barCombo: "Je veux chef + barman", barSolo: "Seulement le barman", msg3: "Bonjour Mey Society, je souhaite réserver un barman privé", msg4: "Bonjour Mey Society, je souhaite réserver le chef privé avec un barman", barAlt1: "Old fashioned avec glace taillée à la main et zeste d'orange", barAlt2: "Sour à la mousse soyeuse et zeste de citron",
     msg: "Bonjour Mey Society, je souhaite réserver le chef privé", msg2: "Bonjour Mey Society, je voudrais une proposition de menu du chef privé",
   },
   de: {
@@ -159,6 +164,7 @@ const T = {
     vs: ["Einen Tisch reservieren oder dich nach Öffnungszeiten richten", "Um Mitternacht ein Taxi suchen", "Einkaufen, kochen oder abwaschen", "Zwischen dem Essen und deinen Leuten wählen"],
     noteH: "Begrenzte Termine in der Hochsaison",
     note: "Die Abende im Juli und August sind früh vergeben. Wenn du deine Daten schon hast, schreib mir heute und ich sichere sie dir.",
+    barKick: "Privater Barkeeper", barH: "Der Abend beginnt mit dem ersten Cocktail.", barP: "Während der Koch kocht, hat die Party schon begonnen. Ein privater Barkeeper kommt vor deinen Gästen, baut seine Bar in der Villa oder an Bord auf und mixt Cocktails frisch, abgestimmt auf euren Abend und auf das Menü des Kochs.", barPts: ["Signature- und klassische Cocktails, auch alkoholfrei", "Eine Karte nur für euch und passend zum Menü", "Bringt seine eigene Bar mit und hinterlässt alles aufgeräumt"], barTag: "Perfekt zum Auftakt des Dinners oder für einen langen Abend", barCombo: "Ich will Koch + Barkeeper", barSolo: "Nur den Barkeeper", msg3: "Hallo Mey Society, ich möchte einen privaten Barkeeper buchen", msg4: "Hallo Mey Society, ich möchte den Privatkoch mit Barkeeper buchen", barAlt1: "Old Fashioned mit handgeschnittenem Eis und Orangenzeste", barAlt2: "Sour mit seidigem Schaum und Zitronenzeste",
     msg: "Hallo Mey Society, ich möchte den Privatkoch buchen", msg2: "Hallo Mey Society, ich hätte gern einen Menüvorschlag des Privatkochs",
   },
 };
@@ -200,6 +206,16 @@ export function initChefPage({ onBook } = {}) {
         <ul>${t.openPts.map(v => `<li><i>${svg("check")}</i><span>${esc(v)}</span></li>`).join("")}</ul>
       </section>
       ${shots.length ? `<section class="chef__sec chef__gallery">${shots.map(([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`).join("")}</section>` : ""}
+      <section class="chef__sec chef__bar">
+        <div class="chef__barimgs"><figure><img src="${esc(pick(BAR[0]))}" alt="${esc(t.barAlt1)}" loading="lazy" decoding="async"></figure><figure><img src="${esc(pick(BAR[1]))}" alt="${esc(t.barAlt2)}" loading="lazy" decoding="async"></figure></div>
+        <div class="chef__bartx">
+          <p class="chef__barkick">${esc(t.barKick)}</p>
+          <h3>${esc(t.barH)}</h3><p class="chef__p">${esc(t.barP)}</p>
+          <ul>${t.barPts.map(v => `<li><i>${svg("check")}</i><span>${esc(v)}</span></li>`).join("")}</ul>
+          <p class="chef__bartag">${esc(t.barTag)}</p>
+          <div class="chef__ctas"><button type="button" class="btn btn--primary btn--lg" data-chef="combo">${esc(t.barCombo)}</button><button type="button" class="btn chef__ghost" data-chef="bar">${esc(t.barSolo)}</button></div>
+        </div>
+      </section>
       <section class="chef__sec chef__menu">
         <h3>${esc(t.menuH)}</h3><p class="chef__p">${esc(t.menuP)}</p>
         <ul class="chef__chips">${t.cuis.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
@@ -235,7 +251,7 @@ export function initChefPage({ onBook } = {}) {
     root.querySelector(".chef__x").addEventListener("click", close);
     root.addEventListener("click", e => {
       const a = e.target.closest("[data-chef]")?.dataset.chef; if (!a) return;
-      close(); onBook?.({ kind: a, text: a === "menu" ? tx().msg2 : tx().msg });
+      close(); onBook?.({ kind: a, text: a === "menu" ? tx().msg2 : a === "bar" ? tx().msg3 : a === "combo" ? tx().msg4 : tx().msg });
     });
     addEventListener("keydown", e => { if (e.key === "Escape" && root && !root.hidden) close(); });
     document.addEventListener("langchange", () => { if (root && !root.hidden) build(); });

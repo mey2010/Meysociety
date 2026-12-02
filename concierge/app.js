@@ -1133,9 +1133,9 @@ document.addEventListener("click", e => {
   else if (h.startsWith("mailto:")) track("contact_click", { method: "email", place: "enlace" });
 }, { capture: true, passive: true });
 const LOADED_AT = performance.now();
-const CHOICES = { yates: "Barco", motos: "Moto de agua", coches: "Coche", moto: "Moto", villas: "Villa", vip: "Mesas VIP en clubs", transfers: "Transfer", dining: "Chef privado", dj: "DJ", formentera: "Formentera Experience", juguetes: "Juguetes acuáticos" };
+const CHOICES = { yates: "Barco", motos: "Moto de agua", coches: "Coche", moto: "Moto", villas: "Villa", vip: "Mesas VIP en clubs", transfers: "Transfer", dining: "Chef privado", bar: "Coctelero privado", dj: "DJ", formentera: "Formentera Experience", juguetes: "Juguetes acuáticos" };
 // the services that unlock the guestlist gifts (every one in the list, club VIP tables included)
-const GIFT_SVC = new Set(["yates", "motos", "moto", "coches", "villas", "vip", "dining", "transfers", "dj", "formentera", "juguetes"]);
+const GIFT_SVC = new Set(["yates", "motos", "moto", "coches", "villas", "vip", "dining", "bar", "transfers", "dj", "formentera", "juguetes"]);
 const giftCount = () => [...chosen].filter(c => GIFT_SVC.has(c)).length;
 const chips = document.getElementById("chips"), chosen = new Set();
 for (const [id, n] of Object.entries(CHOICES)) chips.insertAdjacentHTML("beforeend", `<button type="button" class="chip" data-c="${id}" aria-pressed="false">${n}</button>`);
@@ -2235,6 +2235,7 @@ const MEY = (() => {
       gl: `Con cada servicio que reservas te regalamos guestlists: 1 con un servicio, 3 con dos y 4 o más con tres. Y si traes amigos, sumas más. Sujetas a disponibilidad del club, mayores de 18.`,
       dj: `Un DJ profesional con una sesión diseñada para ti, en tu villa, barco o evento privado. Dime qué música os gusta y la fecha.`,
       chef: `Chef privado en tu villa, con menú a tu medida. Dime cuántos sois y si hay alergias, y te paso propuestas.`,
+      bar: `Coctelero privado con barra propia en tu villa o a bordo, solo o junto al chef. Dime cuántos sois y la fecha, y te propongo una carta de cócteles.`,
       jetsHp: (n, k) => `Con ${n} CV o más tengo ${k} ${k === 1 ? "moto" : "motos"} listas para ti. Si es tu primera vez, vas con monitor; con titulación, libre las horas que quieras.`,
       toys: k => `Tengo ${k} juguetes acuáticos y te los llevo a tu barco o a la playa: seabob, eFoil, jetsurf, flyboard y más. ¿Para cuántos y qué día?`,
       miss: `No lo veo en la web, pero lo más probable es que pueda conseguirlo. Escríbeme por WhatsApp contándome qué buscas, para cuántos y qué día, y te respondo enseguida.`,
@@ -2257,6 +2258,7 @@ const MEY = (() => {
       gl: `With every service you book you get complimentary guestlists: 1 with one service, 3 with two, 4 or more with three. Bring friends and you get more. Subject to club availability, 18+.`,
       dj: `A professional DJ with a set designed for you, at your villa, on a boat or at a private event. Tell me your music and the date.`,
       chef: `A private chef at your villa with a bespoke menu. Tell me how many you are and any allergies, and I'll send ideas.`,
+      bar: `A private bartender with their own bar at your villa or on board, on their own or with the chef. Tell me how many you are and the date, and I'll suggest a cocktail menu.`,
       jetsHp: (n, k) => `With ${n} hp or more I have ${k} ${k === 1 ? "jet ski" : "jet skis"} ready for you. First time? You ride with an instructor; with a licence, free for the hours you want.`,
       toys: k => `I have ${k} water toys and bring them to your boat or the beach: Seabob, eFoil, jetsurf, flyboard and more. For how many and which day?`,
       miss: `I can't see it on the site, but I can most likely get it. Message me on WhatsApp with what you're after, for how many and which day, and I'll reply right away.`,
@@ -2279,6 +2281,7 @@ const MEY = (() => {
       gl: `Con ogni servizio prenotato ti regaliamo guestlist: 1 con un servizio, 3 con due, 4 o più con tre. E se porti amici, ne aggiungi altre. Soggette a disponibilità del club, maggiorenni.`,
       dj: `Un DJ professionista con un set pensato per te, in villa, in barca o al tuo evento privato. Dimmi la musica e la data.`,
       chef: `Chef privato in villa con menù su misura. Dimmi quanti siete e le allergie, e ti mando proposte.`,
+      bar: `Bartender privato con il suo bar in villa o a bordo, da solo o con lo chef. Dimmi quanti siete e la data, e ti propongo una carta di cocktail.`,
       jetsHp: (n, k) => `Con ${n} CV o più ho ${k} moto d'acqua pronte per te. Prima volta? Vai con istruttore; con patente, libero per le ore che vuoi.`,
       toys: k => `Ho ${k} giochi d'acqua e te li porto in barca o in spiaggia: Seabob, eFoil, jetsurf, flyboard e altro. Per quanti e che giorno?`,
       miss: `Non lo vedo sul sito, ma molto probabilmente posso trovarlo. Scrivimi su WhatsApp cosa cerchi, per quanti e che giorno, e ti rispondo subito.`,
@@ -2301,6 +2304,7 @@ const MEY = (() => {
       gl: `Avec chaque service réservé, nous offrons des guestlists : 1 avec un service, 3 avec deux, 4 ou plus avec trois. Et si vous amenez des amis, vous en gagnez plus. Selon disponibilité du club, 18 ans et plus.`,
       dj: `Un DJ professionnel avec un set pensé pour vous, à la villa, sur un bateau ou à votre événement privé. Dites-moi votre musique et la date.`,
       chef: `Un chef privé à la villa avec un menu sur mesure. Dites-moi combien vous êtes et vos allergies, je vous envoie des idées.`,
+      bar: `Un barman privé avec son bar à la villa ou à bord, seul ou avec le chef. Dites-moi combien vous êtes et la date, je vous propose une carte de cocktails.`,
       jetsHp: (n, k) => `Avec ${n} ch ou plus, j'ai ${k} jet-skis prêts pour vous. Première fois ? Vous partez avec un moniteur ; avec permis, libres les heures que vous voulez.`,
       toys: k => `J'ai ${k} jouets nautiques et je les apporte à votre bateau ou à la plage : Seabob, eFoil, jetsurf, flyboard et plus. Pour combien et quel jour ?`,
       miss: `Je ne le vois pas sur le site, mais je peux très probablement l'obtenir. Écrivez-moi sur WhatsApp ce que vous cherchez, pour combien et quel jour, et je vous réponds tout de suite.`,
@@ -2323,6 +2327,7 @@ const MEY = (() => {
       gl: `Mit jedem gebuchten Service schenken wir dir Guestlists: 1 bei einem Service, 3 bei zwei, 4 oder mehr bei drei. Und wenn du Freunde mitbringst, gibt es mehr. Je nach Verfügbarkeit des Clubs, ab 18.`,
       dj: `Ein professioneller DJ mit einem Set nur für dich, in der Villa, an Bord oder bei deinem privaten Event. Sag mir eure Musik und das Datum.`,
       chef: `Ein Privatkoch in deiner Villa mit Menü nach Maß. Sag mir, wie viele ihr seid und ob es Allergien gibt, und ich schicke dir Vorschläge.`,
+      bar: `Ein privater Barkeeper mit eigener Bar in deiner Villa oder an Bord, allein oder zusammen mit dem Koch. Sag mir, wie viele ihr seid und das Datum, und ich schlage dir eine Cocktailkarte vor.`,
       jetsHp: (n, k) => `Mit ${n} PS oder mehr habe ich ${k} Jetskis für dich bereit. Zum ersten Mal? Du fährst mit Guide; mit Führerschein frei für die gewünschten Stunden.`,
       toys: k => `Ich habe ${k} Wasserspielzeuge und bringe sie zu deinem Boot oder an den Strand: Seabob, eFoil, Jetsurf, Flyboard und mehr. Für wie viele und an welchem Tag?`,
       miss: `Ich sehe es nicht auf der Seite, aber ich kann es sehr wahrscheinlich besorgen. Schreib mir auf WhatsApp, was du suchst, für wie viele und an welchem Tag, und ich antworte sofort.`,
@@ -2422,6 +2427,7 @@ function meyAgent(qRaw) {
   if (has(/formentera|illetes|excursi/)) { out.text = es.fx; out.ctas = ["ask", "fx"]; out.services = ["formentera"]; return out; }
   if (has(/villa|casa|alojamiento|house rental|accommodation|alloggio|logement|unterkunft|piscina|pool villa/)) { out.text = es.villa; out.ctas = ["ask", "villa"]; out.services = ["villas"]; return out; }
   if (has(/\bdj\b|dee ?jay|musica en la villa/)) { out.text = es.dj; out.ctas = ["ask"]; out.services = ["dj"]; return out; }
+  if (has(/coctel|cocktail|coctail|bartender|barman|mixolog|barra libre privada/)) { out.text = es.bar; out.ctas = ["ask"]; out.services = ["bar"]; out.cards = [{ title: t("Coctelero privado"), sub: t("Alta cocina"), go: () => { closeSearch(); chefPage.open(); setTimeout(() => document.querySelector(".chef__bar")?.scrollIntoView({ behavior: "smooth", block: "start" }), 500); } }]; return out; }
   if (has(/chef|cocinero|cena privada|private dinner|cuoco|cuisinier|koch/)) { out.text = es.chef; out.ctas = ["ask"]; out.services = ["dining"]; return out; }
   return null;
 }
@@ -2671,7 +2677,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-transfer-p
 document.querySelectorAll("#paquetes .occ").forEach((c, i) => attachPixelCard(c, { introDelay: (i % 4) * 140, opacity: .55, colors: ["#5d636d", "#8e959f", "#c3c8cf", "#e9ecf0"], glowColor: "#dfe3e8" }));
 /* Alta cocina: the private chef's page, from the card ("Conocer al chef") or the menu */
 const chefPage = initChefPage({ onBook: ({ kind, text }) => {
-  select("dining", true); track("chef_book", { kind });
+  if (kind !== "bar") select("dining", true); if (kind === "bar" || kind === "combo") select("bar", true); track("chef_book", { kind });   // chef, bartender or both
   if (openWA(text, "chef_privada")) return;
   document.getElementById("f-notes").value = text + ".";
   setTimeout(() => scrollToEl(document.getElementById("contacto")), 120);
