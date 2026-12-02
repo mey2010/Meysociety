@@ -276,6 +276,7 @@ export function initVillaTour({ onAsk } = {}) {
       <div class="vt__scroll" tabindex="0">
         <div class="vt__track"><div class="vt__stage">
           <canvas class="vt__cv" aria-hidden="true"></canvas>
+          <img class="vt__cv vt__open" src="data/fleet/card/villa-aura.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
           <div class="vt__shade" aria-hidden="true"></div>
           <div class="vt__bars" aria-hidden="true"><i></i><i></i></div>
           <div class="vt__cap" aria-live="polite"></div>
@@ -295,6 +296,7 @@ export function initVillaTour({ onAsk } = {}) {
       <nav class="vt__rail" aria-hidden="true"></nav>`;
     document.body.appendChild(root);
     const scroller = root.querySelector(".vt__scroll"), track = root.querySelector(".vt__track"), stage = root.querySelector(".vt__stage");
+    const openImg = root.querySelector(".vt__open");
     const cv = root.querySelector(".vt__cv"), ctx = cv.getContext("2d"), cap = root.querySelector(".vt__cap"), rail = root.querySelector(".vt__rail");
     const hint = root.querySelector(".vt__hint"), load = root.querySelector(".vt__load"), bars = root.querySelector(".vt__bars");
 
@@ -455,6 +457,7 @@ export function initVillaTour({ onAsk } = {}) {
         if (Math.abs(goal - cur) < .0015 && Math.abs(vel) < .01) { cur = goal; vel = 0; }
       }
       draw(cur); caption(cur);
+      { const o = Math.max(0, 1 - cur / .8); if (openImg._o !== o) { openImg._o = o; openImg.style.opacity = o.toFixed(3); openImg.style.visibility = o ? "" : "hidden"; } }   // the sharp photo of the house opens the tour and melts into the film
       
       hint.classList.toggle("is-off", cur > .5); bars.classList.toggle("is-on", cur > .15 && cur < total - .3);
       if (vel !== 0 || now - lastScroll < 400 || missing) raf = requestAnimationFrame(frame); else lastNow = 0;

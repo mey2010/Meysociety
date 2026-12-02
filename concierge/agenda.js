@@ -350,8 +350,30 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   const SEASON0 = "2027-05", SEASON1 = "2027-10", nowM = today.slice(0, 7);
   const firstM = nowM > SEASON0 ? nowM : SEASON0;
   let month = (st.from && st.from.slice(0, 7) >= nowM ? st.from.slice(0, 7) : firstM);
+/* months move with the scroll: wheel or a finger up/down over the days goes to the next or previous month, which slides in
+     vertically. At the first or last month the page simply scrolls on. */
+  const monthScroll = (el, go) => {
+    let acc = 0, lock = 0, t0 = null;
+    const slide = d => el.animate?.([{ transform: `translateY(${d * 26}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
+    const step = d => { if (!go(d)) return false; slide(d); return true; };
+    el.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const now = performance.now(); if (now < lock) { e.preventDefault(); return; }
+      acc += e.deltaY * (e.deltaMode === 1 ? 30 : 1);
+      if (Math.abs(acc) < 45) { e.preventDefault(); return; }
+      const d = acc > 0 ? 1 : -1; acc = 0;
+      if (step(d)) { e.preventDefault(); lock = now + 420; }
+    }, { passive: false });
+    el.addEventListener("touchstart", e => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, done: false }; }, { passive: true });
+    el.addEventListener("touchmove", e => { if (!t0 || t0.done) return; const p = e.touches[0], dx = p.clientX - t0.x, dy = p.clientY - t0.y;
+      if (Math.abs(dy) > 34 && Math.abs(dy) > Math.abs(dx) * 1.2) { t0.done = true; if (step(dy < 0 ? 1 : -1)) { el.__swiped = performance.now(); } } }, { passive: true });
+    el.addEventListener("touchend", () => { t0 = null; }, { passive: true });
+    // a swipe that changed the month is not also a tap on a day
+    el.addEventListener("click", e => { if (el.__swiped && performance.now() - el.__swiped < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
+  };
   const shiftM = (m, k) => { const d = new Date(m + "-15T12:00"); d.setMonth(d.getMonth() + k); return iso(d).slice(0, 7); };
   const lastM = SEASON1 > nowM ? SEASON1 : shiftM(nowM, 6);
+  monthScroll($(".ag__grid"), d => { const nm = shiftM(month, d); if (nm < nowM || nm > lastM) return false; month = nm; paintCal(); return true; });
   const matching = () => EVENTS.filter(e => (!st.clubs.size || st.clubs.has(e.club)) && (!st.from || (e.date >= st.from && e.date <= (st.to || st.from))));
   const evKey = e => e.date + "|" + e.club;
   function paintCal() {
