@@ -1149,7 +1149,7 @@ document.querySelectorAll("[data-single]").forEach(g => g.addEventListener("clic
   single[k] = on ? b.dataset.v : undefined; g.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-checked", on && c === b));
 }));
 // clubs: every club on the map, plus "all of them"
-const CLUBS = VENUES.filter(v => v.type === "club" || v.type === "dayclub").map(v => v.name), clubsChosen = new Set();
+const CLUBS = [...VENUES.filter(v => (v.type === "club" || v.type === "dayclub") && !["Keeper Ibiza", "Lola's"].includes(v.name)).map(v => v.name), "Blue Marlin Ibiza"], clubsChosen = new Set();   // the form's clubs: Blue Marlin in, Keeper and Lola's out
 const clubChips = document.getElementById("clubChips");
 clubChips.innerHTML = `<button type="button" class="chip chip--all" data-club="*" aria-pressed="false">Todos</button>` + CLUBS.map(n => `<button type="button" class="chip" data-club="${n}" aria-pressed="false">${n}</button>`).join("");
 const paintClubs = () => { clubChips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.club === "*" ? clubsChosen.size === CLUBS.length : clubsChosen.has(c.dataset.club))); };
@@ -2660,7 +2660,10 @@ document.addEventListener("click", e => { if (e.target.closest("[data-chef-page]
   if (!matchMedia("(pointer: coarse)").matches && fxCards.length) {
     const fxIo = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { fxIo.disconnect(); setTimeout(() => fxTour.warm(), 400); } }, { rootMargin: "600px 0px" });
     fxCards.forEach(c => fxIo.observe(c));
-  } }
+  }
+  /* the Formentera film is fetched quietly right after the page has loaded (once the map has had its head start),
+     so the excursion opens with its film already playing */
+  if (!navigator.connection?.saveData) window.__afterSplash.then(() => setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => fxTour.warm(), { timeout: 2000 }), 2500)); }
 document.addEventListener("click", e => { if (e.target.closest("[data-fx-tour]")) { e.preventDefault(); track("formentera_open", {}); fxTour.open(); } });
 
 /* the plan or the agenda request goes to the concierge: straight into WhatsApp when the number is set, otherwise the
@@ -2701,3 +2704,23 @@ initPlanner(document.getElementById("planner"), {
   },
   onSend: p => sendRequest({ ...p, place: "planner" }),
 });
+
+/* ---------------- the page appears as it is scrolled ----------------
+   Each block (titles, cards, questions, form rows) rises a little and comes into focus the first time it reaches
+   the screen, the ones arriving together one after another. Once it has arrived the effect is removed entirely,
+   so every hover and 3D effect of the block works exactly as before. Nothing hides for people who prefer less motion. */
+if (!REDUCED && !/[?&]norv\b/.test(location.search)) {
+  const SEL = ["main > section:not(#top):not(#mapa) .sec__head > *", "#como .display", ".how__steps > *", "#paquetes .occ", "#paquetes .sig", "#ejemplos .ex", "#ejemplos .ex__cta",
+    "#reviews .reviews__ring", ".mf__rewards > *", ".mf__grid > *", ".faq__list > details", ".contact__intro > *", ".contact__form > *", ".foot > *"].join(",");
+  let pending = [], tick = false;
+  const done = el => { el.classList.remove("rv", "rv-in"); el.style.removeProperty("--rv-d"); };
+  // checked by height only (a card in a sideways row counts as soon as its row reaches the screen)
+  const check = () => { tick = false; if (!pending.length) return; const H = innerHeight * .94; let k = 0;
+    pending = pending.filter(el => { const r = el.getBoundingClientRect(); if (r.top < H && r.bottom > 0) { const d = Math.min(k++, 6) * 80; el.style.setProperty("--rv-d", `${d}ms`); el.classList.add("rv-in"); setTimeout(() => done(el), 1300 + d); return false; } return true; }); };
+  const arm = () => { document.querySelectorAll(SEL).forEach(el => {
+      if (el.__rv) return; el.__rv = 1; const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || (r.bottom > 0 && r.top < innerHeight * .92)) return;   // hidden, or already on screen: left as is
+      el.classList.add("rv"); pending.push(el); }); };
+  addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(check); } }, { passive: true });
+  window.__afterSplash.then(() => requestAnimationFrame(() => { arm(); check(); }));
+}
