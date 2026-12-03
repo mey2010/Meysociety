@@ -168,6 +168,9 @@ function ticketCards(row, labels, info) {
    { date: "2027-06-14", club: "Pacha", title: "Nombre de la fiesta", artists: ["DJ 1", "DJ 2"], url: "https://… (fuente oficial)" }
    The club name must match the map (Pacha, Hï Ibiza, Ushuaïa Ibiza, DC10, Amnesia, [UNVRS], Eden, Es Paradis…). */
 export const EVENTS = [];
+/* the line-ups the clubs publish reach the agenda on their own: the mey-lineups Worker (tools/lineups-worker)
+   reads the official pages every hour and serves them here. Empty until the Worker is deployed. */
+const LINEUPS_URL = "";
 
 const L = {
   es: {
@@ -470,8 +473,9 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   paint();
 
   // search engines read every announced night as an Event (only real, announced line-ups ever reach this)
-  if (EVENTS.length) {
-    const s = document.createElement("script"); s.type = "application/ld+json";
+  let ld = null;
+  const schema = () => { if (!EVENTS.length) return;
+    const s = ld || (ld = document.head.appendChild(Object.assign(document.createElement("script"), { type: "application/ld+json" })));
     s.textContent = JSON.stringify(EVENTS.map(e => {
       const v = venues.find(x => x.name === e.club);
       return { "@context": "https://schema.org", "@type": "MusicEvent", name: `${e.title} · ${e.club}`, startDate: e.date, eventStatus: "https://schema.org/EventScheduled",
@@ -479,7 +483,14 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
         location: { "@type": "Place", name: e.club, address: { "@type": "PostalAddress", addressLocality: v?.area || "Ibiza", addressRegion: "Illes Balears", addressCountry: "ES" } },
         ...(e.url ? { url: e.url } : {}) };
     }));
-    document.head.appendChild(s);
-  }
+  };
+  schema();
+  // the official line-ups from the Worker join the list (a club's own entry above is never duplicated)
+  if (LINEUPS_URL) fetch(LINEUPS_URL).then(r => r.ok ? r.json() : null).then(j => {
+    const have = new Set(EVENTS.map(e => e.date + "|" + e.club)), add = (j?.events || []).filter(e => e?.date && e.club && !have.has(e.date + "|" + e.club));
+    if (!add.length) return;
+    EVENTS.push(...add.map(({ date, club, title, artists, url }) => ({ date, club, title: title || club, artists: artists || [], url: /^https:\/\//.test(url || "") ? url : "" })));
+    paint(); schema();
+  }).catch(() => {});
   return { get state() { return { ...st, clubs: [...st.clubs] }; } };
 }

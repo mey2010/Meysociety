@@ -1,0 +1,10 @@
+name = "mey-lineups"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["7 * * * *"]
+
+[[kv_namespaces]]
+binding = "LINEUPS"
+id = "PENDIENTE"
