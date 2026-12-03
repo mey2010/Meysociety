@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = resolve(process.argv[2] || join(ROOT, "../dist"));
-const SKIP = new Set(["tools", ".git", "node_modules", "__pycache__", ".DS_Store"]);
+const SKIP = new Set(["tools", ".git", "node_modules", "__pycache__", ".DS_Store", "preview.html"]);   // preview.html is only for the claude.ai preview: online it would be a duplicate of the home page
 if (OUT === ROOT || OUT.startsWith(ROOT + "/")) throw new Error("outDir must be outside the site folder");
 
 await rm(OUT, { recursive: true, force: true });
