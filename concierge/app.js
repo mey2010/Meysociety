@@ -966,7 +966,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => { if (a.closest("#sm")) r
 const CONFIG = {
   aiEndpoint: "",   // live site: URL of a small server function that relays the assistant's questions to Claude (leave empty inside claude.ai)
   whatsapp: "",                       // international digits, no "+" (e.g. "34600111222")
-  email: "Mey.society@protonmail.com",
+  email: "meysociety@protonmail.com",
   analytics: { plausible: "", ga4: "" }, // plausible: your domain (cookieless); ga4: "G-XXXXXXX" (asks for consent first)
 };
 /* ---------------- WhatsApp Business: every contact button opens a chat with the message already written ----------------
@@ -1248,7 +1248,7 @@ document.getElementById("form").addEventListener("submit", e => {
   const url = CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(lines)}` : `mailto:${CONFIG.email}?subject=${encodeURIComponent("Mi estancia en Ibiza")}&body=${encodeURIComponent(lines)}`;
   window.open(url, "_blank", "noopener");
   track("generate_lead", { method: CONFIG.whatsapp ? "whatsapp" : "email", language: getLang() });
-  status.textContent = CONFIG.whatsapp ? msg("booked", "Abriendo WhatsApp con tu mensaje.") : msg("mailed", "Abriendo tu correo con el mensaje preparado. Si no se abre, escríbenos a Mey.society@protonmail.com.");
+  status.textContent = CONFIG.whatsapp ? msg("booked", "Abriendo WhatsApp con tu mensaje.") : msg("mailed", "Abriendo tu correo con el mensaje preparado. Si no se abre, escríbenos a meysociety@protonmail.com.");
 });
 
 /* =====================================================================
@@ -1438,7 +1438,7 @@ async function downloadPDF() {
     const footer = () => {
       doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.line(M, H - 14, W - M, H - 14);
       doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...SOFT);
-      doc.text(pdfTxt(`Mey Society · Private concierge Ibiza · Mey.society@protonmail.com`), M, H - 9);
+      doc.text(pdfTxt(`Mey Society · Private concierge Ibiza · meysociety@protonmail.com`), M, H - 9);
       doc.text(pdfTxt(`${rec.code} · ${page}`), W - M, H - 9, { align: "right" });
     };
     const header = (big) => {
