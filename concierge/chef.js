@@ -16,7 +16,7 @@ const T = {
     kicker: "Chef privado · Ibiza",
     title: ["Alta cocina,", "donde tú estés."],
     lead: "Un chef privado que cocina lo que te apetezca, en tu villa o a bordo de tu barco. Llega con el producto del día, cocina, sirve y se va dejando la cocina impecable.",
-    cta: "Reservar el chef", cta2: "Pedir una propuesta de menú", close: "Cerrar", scroll: "Desliza",
+    cta: "Solicitar propuesta", cta2: "Pedir una propuesta de menú", close: "Cerrar", scroll: "Desliza",
     promise: [
       ["dish", "Lo que pidas", "Paellas, carnes a la brasa, pescado, cocina española, brasileña, japonesa… o lo que os apetezca en ese momento."],
       ["pin", "En tu villa o\ntu barco", "Se desplaza con todo lo necesario y cocina en tu cocina o en la del barco."],
@@ -47,7 +47,7 @@ const T = {
     kicker: "Private chef · Ibiza",
     title: ["Fine dining,", "wherever you are."],
     lead: "A private chef who cooks whatever you fancy, at your villa or on board your boat. He arrives with the day's produce, cooks, serves and leaves the kitchen spotless.",
-    cta: "Book the chef", cta2: "Ask for a menu proposal", close: "Close", scroll: "Scroll",
+    cta: "Request a proposal", cta2: "Ask for a menu proposal", close: "Close", scroll: "Scroll",
     promise: [
       ["dish", "Whatever you ask for", "Paella, grilled meats, fish, Spanish, Brazilian, Japanese… or whatever you feel like on the night."],
       ["pin", "At your villa or\non your boat", "He brings everything needed and cooks in your kitchen or the boat's galley."],
@@ -78,7 +78,7 @@ const T = {
     kicker: "Chef privato · Ibiza",
     title: ["Alta cucina,", "ovunque tu sia."],
     lead: "Uno chef privato che cucina ciò che desideri, in villa o a bordo della tua barca. Arriva con il prodotto del giorno, cucina, serve e se ne va lasciando la cucina impeccabile.",
-    cta: "Prenota lo chef", cta2: "Chiedi una proposta di menu", close: "Chiudi", scroll: "Scorri",
+    cta: "Richiedi una proposta", cta2: "Chiedi una proposta di menu", close: "Chiudi", scroll: "Scorri",
     promise: [
       ["dish", "Ciò che chiedi", "Paella, carni alla brace, pesce, cucina spagnola, brasiliana, giapponese… o ciò che vi va in quel momento."],
       ["pin", "In villa o\nin barca", "Si sposta con tutto il necessario e cucina nella tua cucina o in quella della barca."],
@@ -109,7 +109,7 @@ const T = {
     kicker: "Chef privé · Ibiza",
     title: ["La haute cuisine,", "là où vous êtes."],
     lead: "Un chef privé qui cuisine tout ce dont vous avez envie, à la villa ou à bord de votre bateau. Il arrive avec les produits du jour, cuisine, sert et repart en laissant la cuisine impeccable.",
-    cta: "Réserver le chef", cta2: "Demander une proposition de menu", close: "Fermer", scroll: "Faites défiler",
+    cta: "Demander une proposition", cta2: "Demander une proposition de menu", close: "Fermer", scroll: "Faites défiler",
     promise: [
       ["dish", "Ce que vous voulez", "Paella, viandes grillées, poisson, cuisine espagnole, brésilienne, japonaise… ou ce qui vous fait envie sur le moment."],
       ["pin", "À la villa ou\nsur votre bateau", "Il se déplace avec tout le nécessaire et cuisine dans votre cuisine ou à bord."],
@@ -140,7 +140,7 @@ const T = {
     kicker: "Privatkoch · Ibiza",
     title: ["Spitzenküche,", "wo immer du bist."],
     lead: "Ein Privatkoch, der kocht, worauf du Lust hast, in deiner Villa oder an Bord deines Boots. Er kommt mit den Zutaten des Tages, kocht, serviert und hinterlässt die Küche makellos.",
-    cta: "Koch buchen", cta2: "Menüvorschlag anfragen", close: "Schließen", scroll: "Scrollen",
+    cta: "Angebot anfragen", cta2: "Menüvorschlag anfragen", close: "Schließen", scroll: "Scrollen",
     promise: [
       ["dish", "Was du dir wünschst", "Paella, Fleisch vom Grill, Fisch, spanische, brasilianische, japanische Küche… oder worauf ihr gerade Lust habt."],
       ["pin", "In deiner Villa oder\nan Bord", "Er bringt alles Nötige mit und kocht in deiner Küche oder in der Bordküche."],

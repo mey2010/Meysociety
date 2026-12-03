@@ -236,7 +236,8 @@ function openPop(v) {
   const sun = document.getElementById("popSun"); sun.hidden = v.type !== "sunset";
   if (v.type === "sunset") { const s = sunsetAt(v.lat, v.lon), hm = d => d.toLocaleTimeString(getLang(), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
     sun.innerHTML = s ? `<b>${t("Puesta de sol hoy")}: ~${hm(s)}</b><span>${t("Llega a las")} ${hm(new Date(s - 45 * 60000))} ${t("para la hora dorada")}</span>` : ""; }
-  document.getElementById("popBook").textContent = t(v.type === "beach" ? "Organizar un día aquí" : v.type === "sunset" ? "Ver el atardecer aquí" : v.type === "restaurant" ? "Reservar mesa" : "Reservar con Mey Society");
+  { const pb = document.getElementById("popBook"); pb.style.display = v.type === "restaurant" ? "none" : "";   // restaurants: no booking button, just the info
+    pb.textContent = t(v.type === "beach" ? "Organizar un día aquí" : v.type === "sunset" ? "Ver el atardecer aquí" : "Planea con Mey"); }
   pop.hidden = false; placePop();
   if (!REDUCED) gsap.fromTo(pop, { opacity: 0, scale: .92, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: .45, ease: "back.out(1.6)" });
 }
