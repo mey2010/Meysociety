@@ -1,0 +1,210 @@
+<meta charset="utf-8">
+<title>Gold Lab Charts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: terminal de una columna — tabla de setups arriba, equity comparada y precio con trades del setup elegido debajo. */
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --fg: #1d1c19; --muted: #6d6a60; --line: #e2dfd5;
+  --gold: #a87a12; --win: #1f8a5b; --loss: #c2413a;
+  --s1: #a87a12; --s2: #2f6fb3; --s3: #7a4fb5; --s4: #1f8a5b; --s5: #c2413a; --s6: #4f7d86;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121210; --panel: #1a1a17; --fg: #ebe8de; --muted: #9a968a; --line: #2c2b26;
+  --gold: #e0b44c; --win: #4cc28c; --loss: #ef6b62;
+  --s1: #e0b44c; --s2: #6aa6ec; --s3: #b18ae8; --s4: #4cc28c; --s5: #ef6b62; --s6: #7fb3bc;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121210; --panel: #1a1a17; --fg: #ebe8de; --muted: #9a968a; --line: #2c2b26;
+  --gold: #e0b44c; --win: #4cc28c; --loss: #ef6b62;
+  --s1: #e0b44c; --s2: #6aa6ec; --s3: #b18ae8; --s4: #4cc28c; --s5: #ef6b62; --s6: #7fb3bc;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+h1 { margin: 0; font-size: 1.35rem; font-weight: 600; text-wrap: balance; }
+h1 span { color: var(--gold); font-family: var(--mono); font-weight: 500; }
+.meta { color: var(--muted); font-size: .85rem; }
+h2 { margin: 0; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 10px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { font-weight: 500; color: var(--muted); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr:last-child td { border-bottom: 0; }
+td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td:first-child { font-family: var(--sans); }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: color-mix(in srgb, var(--gold) 6%, transparent); }
+tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--gold) 13%, transparent); }
+tbody tr:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+.pos { color: var(--win); } .neg { color: var(--loss); }
+.chart { height: 340px; position: relative; }
+.chart.tall { height: 420px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--muted); }
+.legend b { font-weight: 500; color: var(--fg); }
+.note { font-size: .8rem; color: var(--muted); max-width: 70ch; line-height: 1.5; margin: 0; }
+.err { color: var(--loss); }
+@media (max-width: 560px) { .chart { height: 260px; } .chart.tall { height: 320px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Gold Lab <span>XAUUSD</span></h1>
+    <div class="meta" id="meta">Cargando trades…</div>
+  </header>
+
+  <section>
+    <h2>Setups · trades fuera de muestra</h2>
+    <div class="panel tbl">
+      <table>
+        <thead><tr><th>Setup</th><th>Régimen</th><th>Trades</th><th>Total %</th><th>PF</th><th>Max DD %</th><th>Aciertos %</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Equity acumulada (% de la cuenta)</h2>
+    <div class="panel chart" id="eq"></div>
+  </section>
+
+  <section>
+    <h2 id="pxTitle">Precio y trades</h2>
+    <div class="legend" id="pxLegend"></div>
+    <div class="panel chart tall" id="px"></div>
+    <p class="note">El precio es la línea que forman las entradas y salidas de todos los setups; no hay velas de 1m en el repo. Flecha arriba = compra, abajo = venta; verde si el trade cerró en ganancia, rojo si en pérdida.</p>
+  </section>
+</div>
+
+<script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+(() => {
+  const LC = window.LightweightCharts;
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const WHY = { 1: "stop", 2: "TP", 3: "tiempo", 4: "fin de semana" };
+  const fmt = (x, d = 2) => (x == null ? "—" : x.toFixed(d));
+  const sign = (x) => (x > 0 ? "pos" : x < 0 ? "neg" : "");
+
+  let data = [], sel = 0, eqChart, pxChart, eqSeries = [], pxSeries, markersApi;
+
+  function chartOpts() {
+    return {
+      autoSize: true,
+      layout: { background: { type: "solid", color: css("--panel") }, textColor: css("--muted"), fontFamily: css("--mono"), fontSize: 11 },
+      grid: { vertLines: { color: css("--line") }, horzLines: { color: css("--line") } },
+      rightPriceScale: { borderColor: css("--line") },
+      timeScale: { borderColor: css("--line"), timeVisible: true, minBarSpacing: 0.001 },
+      crosshair: { mode: LC.CrosshairMode.Normal },
+    };
+  }
+  const color = (i) => css(`--s${(i % 6) + 1}`);
+
+  function equity(trades) {
+    const m = new Map(); let c = 0;
+    for (const t of trades) { c += t[7]; m.set(t[1], c); }
+    return [...m].sort((a, b) => a[0] - b[0]).map(([time, v]) => ({ time, value: +v.toFixed(3) }));
+  }
+
+  function pricePath() {
+    const m = new Map();
+    for (const s of data) for (const t of s.trades) { m.set(t[0], t[3]); m.set(t[1], t[4]); }
+    return [...m].sort((a, b) => a[0] - b[0]).map(([time, value]) => ({ time, value }));
+  }
+
+  function renderTable() {
+    $("rows").innerHTML = data.map((s, i) => `
+      <tr tabindex="0" data-i="${i}" aria-selected="${i === sel}">
+        <td><span class="sw" style="background:${color(i)}"></span>${s.setup}</td>
+        <td>${s.regime ?? "—"}</td><td>${s.n}</td>
+        <td class="${sign(s.total_pct)}">${fmt(s.total_pct)}</td>
+        <td>${fmt(s.pf)}</td><td class="neg">${fmt(s.max_dd)}</td><td>${fmt(s.win_rate, 1)}</td>
+      </tr>`).join("");
+  }
+
+  function renderEquity() {
+    eqChart.applyOptions(chartOpts());
+    eqSeries.forEach((s, i) => s.applyOptions({ color: color(i), lineWidth: i === sel ? 3 : 1.5 }));
+  }
+
+  function renderPrice() {
+    const s = data[sel];
+    $("pxTitle").textContent = `Precio y trades · ${s.setup}`;
+    const wins = s.trades.filter((t) => t[7] > 0).length;
+    const byWhy = {};
+    s.trades.forEach((t) => (byWhy[t[6]] = (byWhy[t[6]] || 0) + 1));
+    $("pxLegend").innerHTML = `<span><b>${s.n}</b> trades</span><span><b>${wins}</b> ganadores</span>` +
+      Object.entries(byWhy).map(([k, v]) => `<span>${WHY[k] ?? k}: <b>${v}</b></span>`).join("");
+    const win = css("--win"), loss = css("--loss");
+    markersApi.setMarkers(s.trades.map((t) => ({
+      time: t[0], position: t[2] > 0 ? "belowBar" : "aboveBar",
+      shape: t[2] > 0 ? "arrowUp" : "arrowDown", color: t[7] > 0 ? win : loss, size: 0.6,
+    })).sort((a, b) => a.time - b.time));
+  }
+
+  function select(i) {
+    sel = i;
+    document.querySelectorAll("#rows tr").forEach((tr) => tr.setAttribute("aria-selected", +tr.dataset.i === sel));
+    renderEquity(); renderPrice();
+  }
+
+  function applyTheme() {
+    if (!eqChart) return;
+    renderTable();
+    renderEquity();
+    pxChart.applyOptions(chartOpts());
+    pxSeries.applyOptions({ color: css("--muted") });
+    renderPrice();
+  }
+
+  function build() {
+    const pct = { priceFormat: { type: "custom", formatter: (v) => v.toFixed(1) + "%" } };
+    eqChart = LC.createChart($("eq"), chartOpts());
+    eqSeries = data.map((s, i) => {
+      const ser = eqChart.addSeries(LC.LineSeries, { color: color(i), lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, title: "", ...pct });
+      ser.setData(equity(s.trades));
+      return ser;
+    });
+    eqChart.timeScale().fitContent();
+
+    pxChart = LC.createChart($("px"), chartOpts());
+    pxSeries = pxChart.addSeries(LC.LineSeries, { color: css("--muted"), lineWidth: 1, priceLineVisible: false });
+    pxSeries.setData(pricePath());
+    markersApi = LC.createSeriesMarkers(pxSeries, []);
+    pxChart.timeScale().fitContent();
+
+    renderTable(); select(sel);
+    $("rows").addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (tr) select(+tr.dataset.i); });
+    $("rows").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(+e.target.dataset.i); }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); const n = (sel + (e.key === "ArrowDown" ? 1 : data.length - 1)) % data.length;
+        select(n); document.querySelector(`#rows tr[data-i="${n}"]`).focus();
+      }
+    });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+    new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  fetch("trades.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    data = d.sort((a, b) => b.total_pct - a.total_pct);
+    const all = data.flatMap((s) => s.trades);
+    const d0 = new Date(Math.min(...all.map((t) => t[0])) * 1000), d1 = new Date(Math.max(...all.map((t) => t[1])) * 1000);
+    const f = (d) => d.toISOString().slice(0, 10);
+    $("meta").textContent = `${data.length} setups · ${all.length} trades · ${f(d0)} → ${f(d1)} · corrida 2026-11-25`;
+    if (!LC) throw new Error("no cargó lightweight-charts");
+    build();
+  }).catch((e) => {
+    $("meta").innerHTML = `<span class="err">No pude cargar los trades (${e.message}). Abrí la página con un servidor: python3 -m http.server -d trading/viewer</span>`;
+  });
+})();
+</script>
