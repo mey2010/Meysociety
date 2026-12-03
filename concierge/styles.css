@@ -3890,3 +3890,6 @@ html:not([data-theme="dark"]) .tr .trs__strike { background-image: linear-gradie
 .chef__combop { margin: 0 0 6px; font-size: 15.5px; line-height: 1.5; color: #3c4170; text-align: center !important; text-align-last: center; }
 html[data-theme="dark"] .chef__combop { color: rgb(255 255 255 / .85); }
 .ag__cal .ag__month { display: none; }   /* each month carries its own title in the scrolling list */
+/* the two cocktails: exactly the same size, side by side */
+.chef__barimgs { grid-template-columns: 1fr 1fr; align-items: start; }
+.chef__barimgs figure, .chef__barimgs figure:nth-child(2) { aspect-ratio: 4 / 5; transform: none; }
