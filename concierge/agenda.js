@@ -167,7 +167,17 @@ function ticketCards(row, labels, info) {
 /* Official line-ups, added as the clubs announce them. One entry per party night:
    { date: "2027-06-14", club: "Pacha", title: "Nombre de la fiesta", artists: ["DJ 1", "DJ 2"], url: "https://… (fuente oficial)" }
    The club name must match the map (Pacha, Hï Ibiza, Ushuaïa Ibiza, DC10, Amnesia, [UNVRS], Eden, Es Paradis…). */
-export const EVENTS = [];
+/* Ushuaïa Ibiza 2027, as published on its official page on 4 Dec 2026: Calvin Harris every Tuesday and Friday
+   from 1 June to 1 October (36 nights). His guests are still "to be announced". */
+const USHUAIA_2027 = [
+  "2027-06-01", "2027-06-04", "2027-06-08", "2027-06-11", "2027-06-15", "2027-06-18", "2027-06-22", "2027-06-25",
+  "2027-06-29", "2027-07-02", "2027-07-06", "2027-07-09", "2027-07-13", "2027-07-16", "2027-07-20", "2027-07-23",
+  "2027-07-27", "2027-07-30", "2027-08-03", "2027-08-06", "2027-08-10", "2027-08-13", "2027-08-17", "2027-08-20",
+  "2027-08-24", "2027-08-27", "2027-08-31", "2027-09-03", "2027-09-07", "2027-09-10", "2027-09-14", "2027-09-17",
+  "2027-09-21", "2027-09-24", "2027-09-28", "2027-10-01"
+];
+export const EVENTS = USHUAIA_2027.map(date => ({ date, club: "Ushuaïa Ibiza", title: "Calvin Harris", artists: ["Calvin Harris"],
+  url: `https://www.theushuaiaexperience.com/club/en/events/2027/calvin-harris/${date}` }));
 /* the line-ups the clubs publish reach the agenda on their own: the mey-lineups Worker (tools/lineups-worker)
    reads the official pages every hour and serves them here. Empty until the Worker is deployed. */
 const LINEUPS_URL = "";
@@ -254,8 +264,8 @@ const KEY = "mey-agenda";
 /* usual season hours, from the clubs' own pages and the main ticket sellers (2025-26); they change by night, so they are a guide only. Bora Bora has no reliable schedule: it says "depends on the event". */
 const CLUB_HOURS = {
   "[UNVRS]": ["23:30", ""], "Ushuaïa Ibiza": ["17:00", "23:00"], "Hï Ibiza": ["23:30", "06:30"], "Pacha": ["23:00", "06:00"], "Amnesia": ["23:00", "06:00"],
-  "Cova Santa": ["20:30", ""], "DC10": ["18:00", "", "monThu"], "O Beach": ["13:00", "23:00"], "Ibiza Rocks": ["14:00", "21:00", "tue"], "Lío Ibiza": ["20:30", "06:00"],
-  "Chinois Ibiza": ["23:30", "06:30"], "Tantra Ibiza": ["21:00", ""], "Swag Ibiza": ["00:00", "06:30"], "Destino Five Ibiza": ["12:00", ""], "Eden": ["00:00", "06:00"], "Es Paradis": ["00:00", "06:30"],
+  "Cova Santa": ["20:30", ""], "DC10": ["18:00", "", "monThu"], "O Beach": ["13:00", "23:00"], "Ibiza Rocks": ["14:00", "21:00", "tue"], "Lío": ["20:30", "06:00"],
+  "Chinois": ["23:30", "06:30"], "Tantra": ["21:00", ""], "Swag": ["00:00", "06:30"], "Destino Five": ["12:00", ""], "Eden": ["00:00", "06:00"], "Es Paradis": ["00:00", "06:30"],
 };
 const CLUB_CARDS = [
   { club: "[UNVRS]", img: "data/services/clubs.webp" },
@@ -267,12 +277,12 @@ const CLUB_CARDS = [
   { club: "DC10", img: "data/clubs/dc10.webp" },
   { club: "O Beach", img: "data/clubs/o-beach.webp" },
   { club: "Ibiza Rocks", img: "data/clubs/ibiza-rocks.webp" },
-  { club: "Lío Ibiza", img: "data/clubs/lio.webp" },
-  { club: "Chinois Ibiza", img: "data/clubs/chinois.webp" },
-  { club: "Tantra Ibiza", img: "data/clubs/tantra.webp" },
-  { club: "Swag Ibiza", img: "data/clubs/swag.webp" },
-  { club: "Destino Five Ibiza", img: "data/clubs/destino.webp" },
-  { club: "Bora Bora Ibiza", img: "data/clubs/bora-bora.webp" },
+  { club: "Lío", img: "data/clubs/lio.webp" },
+  { club: "Chinois", img: "data/clubs/chinois.webp" },
+  { club: "Tantra", img: "data/clubs/tantra.webp" },
+  { club: "Swag", img: "data/clubs/swag.webp" },
+  { club: "Destino Five", img: "data/clubs/destino.webp" },
+  { club: "Bora Bora", img: "data/clubs/bora-bora.webp" },
   { club: "Eden", img: "data/clubs/eden.webp" },
   { club: "Es Paradis", img: "data/clubs/es-paradis.webp" },
 ];
@@ -342,7 +352,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
     list.innerHTML = ns.map(d => {
       const evs = EVENTS.filter(e => e.date === d && (!st.clubs.size || st.clubs.has(e.club)));
       const body = evs.length
-        ? evs.map(e => `<div class="ag__ev"><b>${esc(e.club)}</b><span>${esc(e.title)}</span>${e.artists?.length ? `<small>${esc(e.artists.join(" · "))}</small>` : ""}${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(t.source)}</a>` : ""}</div>`).join("")
+        ? evs.map(e => `<div class="ag__ev"><b>${esc(e.club)}</b><span>${esc(e.title)}</span>${e.artists?.length && e.artists.join(" · ") !== e.title ? `<small>${esc(e.artists.join(" · "))}</small>` : ""}${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(t.source)}</a>` : ""}</div>`).join("")
         : `<div class="ag__ev ag__ev--tba"><span>${esc(t.tba)}</span>${st.clubs.size ? `<small>${esc([...st.clubs].join(" · "))}</small>` : ""}</div>`;
       return `<li class="ag__night"><time datetime="${d}"><b>${esc(fmt(d, { day: "numeric" }))}</b><span>${esc(fmt(d, { weekday: "short", month: "short" }))}</span></time>${body}</li>`;
     }).join("");

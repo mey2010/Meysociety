@@ -13,7 +13,7 @@ export function decodeEntities(s = "") {
 }
 export const clean = s => decodeEntities(String(s || "")).replace(/\s+/g, " ").trim();
 const meta = (html, prop) => clean((html.match(new RegExp(`<meta[^>]+property="${prop}"[^>]+content="([^"]*)"`, "i")) || [])[1]);
-const FILLER = /^(not apply|n\/?a|tba|tbc|tbd|to be announced|coming soon|-+|\.+|null|none)$/i;   // placeholders, not artists
+const FILLER = /^(not apply|n\/?a|(and |& |\+ ?)?(more|others?|guests?|special guests?) (tba|tbc|to be announced)|tba|tbc|tbd|to be announced|coming soon|-+|\.+|null|none)$/i;   // placeholders, not artists
 const uniq = a => [...new Set(a.map(clean).filter(x => x && !FILLER.test(x)))];
 
 export function sitemapLocs(xml) {
@@ -46,9 +46,14 @@ export function parseNightLeague(html, url, club) {
   const found = new Map(), seen = new Set();
   (function walk(o) {
     if (!o || typeof o !== "object" || seen.has(o)) return; seen.add(o);
-    if (!Array.isArray(o) && typeof o.date === "string" && ISO.test(o.date) && Array.isArray(o.lineup)) {
-      const artists = uniq(o.lineup.flatMap(r => (r?.lines || []).flat().map(x => x?.artist)));
-      if (artists.length) found.set(o.date, { date: o.date, club, title: clean(o.title) || pageTitle, artists, url, time: (o.start_time || "").slice(0, 5) || undefined });
+    if (!Array.isArray(o) && typeof o.date === "string" && ISO.test(o.date) && (Array.isArray(o.lineup) || typeof o.line_up === "string")) {
+      // Hï / [UNVRS]: lineup: [{ room, lines: [[{ artist }]] }]   Ushuaïa: line_up: "<p>Calvin Harris</p><p>More TBA</p>"
+      const raw = Array.isArray(o.lineup) ? o.lineup.flatMap(r => (r?.lines || []).flat().map(x => x?.artist))
+        : o.line_up.split(/<\/p>|<br\s*\/?>|\n/i).map(x => x.replace(/<[^>]+>/g, ""));
+      const artists = uniq(raw);
+      // a page can list every night of a residency: each night links to its own dated page
+      const link = /\d{4}-\d{2}-\d{2}\/?$/.test(url) ? url.replace(/\d{4}-\d{2}-\d{2}(\/?)$/, o.date + "$1") : url;
+      if (artists.length && !found.has(o.date)) found.set(o.date, { date: o.date, club, title: clean(o.title || o.name) || pageTitle, artists, url: link, time: (o.start_time || "").slice(0, 5) || undefined });
       return;
     }
     for (const v of Array.isArray(o) ? o : Object.values(o)) walk(v);

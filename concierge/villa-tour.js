@@ -318,7 +318,7 @@ export function initVillaTour({ onAsk } = {}) {
       // shots overlap: each one starts playing underneath while the previous is still on screen, so a cut is a
       // long dissolve between two moving pictures (never a jump). The door shot hands over through the doorway.
       let t = 0, prev = null;
-      const clips = h.clips.filter(c => c.ch !== "door");   // the front-door chapter is left out (owner's choice): the gate leads straight into the salon
+      const clips = h.clips;   // gate → the front door opens on its own → we fly through into the salon
       clips.forEach((c, i) => {
         const xin = prev && prev.kind === "clip" ? Math.min(.7, .3 * Math.min(prev.len, c.dur)) : 0;   // short, clean dissolves between shots
         const s = { kind: "clip", ch: c.ch, first: c.first, n: c.n, t0: t - xin, len: c.dur, xin }; seg.push(s); t = s.t0 + s.len; prev = s;

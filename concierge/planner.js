@@ -228,12 +228,12 @@ export const CLUBS = [
   { n: "[UNVRS]", z: "centre", g: ["house", "techhouse", "edm", "techno"] }, { n: "Hï Ibiza", z: "south", g: ["techhouse", "house", "techno", "edm"] },
   { n: "Ushuaïa Ibiza", z: "south", g: ["edm", "techhouse", "house", "commercial"] }, { n: "Pacha", z: "town", g: ["house", "afro", "disco", "melodic"] },
   { n: "Eden", z: "west", g: ["house", "techhouse", "edm"] }, { n: "Es Paradis", z: "west", g: ["edm", "commercial"] },
-  { n: "Lío Ibiza", z: "town", g: ["commercial", "disco"] }, { n: "Chinois Ibiza", z: "town", g: ["hiphop", "commercial", "house"] },
-  { n: "Tantra Ibiza", z: "south", g: ["commercial", "hiphop"] }, { n: "Swag Ibiza", z: "south", g: ["hiphop", "commercial"] },
+  { n: "Lío", z: "town", g: ["commercial", "disco"] }, { n: "Chinois", z: "town", g: ["hiphop", "commercial", "house"] },
+  { n: "Tantra", z: "south", g: ["commercial", "hiphop"] }, { n: "Swag", z: "south", g: ["hiphop", "commercial"] },
   { n: "Keeper Ibiza", z: "town", g: ["commercial", "hiphop"] }, { n: "Lola's", z: "town", g: ["commercial", "disco"] },
   { n: "Pikes", z: "west", g: ["disco", "house"] }, { n: "Cova Santa", z: "south", g: ["afro", "melodic"] },
   { n: "Las Dalias · Akasha", z: "north", g: ["afro", "melodic", "house"] }, { n: "528 Ibiza", z: "west", g: ["melodic", "techno", "afro"] },
-  { n: "Bora Bora Ibiza", z: "south", g: ["house", "techhouse", "commercial"] },
+  { n: "Bora Bora", z: "south", g: ["house", "techhouse", "commercial"] },
 ];
 const GIFT_SVC = new Set(["yates", "motos", "moto", "coches", "villas", "vip", "dining", "transfers", "dj", "formentera"]);
 const giftFor = k => k >= 3 ? 4 : k === 2 ? 3 : k === 1 ? 1 : 0;   // the same ladder as the form
