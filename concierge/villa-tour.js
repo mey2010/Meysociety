@@ -318,11 +318,13 @@ export function initVillaTour({ onAsk } = {}) {
       // shots overlap: each one starts playing underneath while the previous is still on screen, so a cut is a
       // long dissolve between two moving pictures (never a jump). The door shot hands over through the doorway.
       let t = 0, prev = null;
-      const clips = h.clips;   // gate → the front door opens on its own → we fly through into the salon
+      // the front door is part of the arrival (no chapter or text of its own, owner's choice): after the gate shot,
+      // the door shot plays, the door opens on its own and we fly through into the salon
+      const clips = h.clips.map(c => c.ch === "door" ? { ...c, ch: "gate", door: true } : c);
       clips.forEach((c, i) => {
         const xin = prev && prev.kind === "clip" ? Math.min(.7, .3 * Math.min(prev.len, c.dur)) : 0;   // short, clean dissolves between shots
         const s = { kind: "clip", ch: c.ch, first: c.first, n: c.n, t0: t - xin, len: c.dur, xin }; seg.push(s); t = s.t0 + s.len; prev = s;
-        if (c.ch === "door" && clips[i + 1]) { prev = { kind: "door", ch: "door", from: c.first + c.n - 1, to: clips[i + 1].first, t0: t, len: 2.8 }; seg.push(prev); t += 2.8; }
+        if (c.door && clips[i + 1]) { prev = { kind: "door", ch: "gate", from: c.first + c.n - 1, to: clips[i + 1].first, t0: t, len: 2.8 }; seg.push(prev); t += 2.8; }
       });
       total = t;
       ORDER.forEach(id => { const ss = seg.filter(s => s.ch === id); if (ss.length) chapters.push({ id, t0: ss[0].t0, t1: ss[ss.length - 1].t0 + ss[ss.length - 1].len }); });

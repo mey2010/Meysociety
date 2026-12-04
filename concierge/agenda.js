@@ -165,7 +165,8 @@ function ticketCards(row, labels, info) {
 }
 
 /* Official line-ups, added as the clubs announce them. One entry per party night:
-   { date: "2027-06-14", club: "Pacha", title: "Nombre de la fiesta", artists: ["DJ 1", "DJ 2"], url: "https://… (fuente oficial)" }
+   { date: "2027-06-14", club: "Pacha", title: "Nombre de la fiesta", artists: ["DJ 1", "DJ 2"] }
+   No links to the clubs' pages: guests book through Mey Society.
    The club name must match the map (Pacha, Hï Ibiza, Ushuaïa Ibiza, DC10, Amnesia, [UNVRS], Eden, Es Paradis…). */
 /* Ushuaïa Ibiza 2027, as published on its official page on 4 Dec 2026: Calvin Harris every Tuesday and Friday
    from 1 June to 1 October (36 nights). His guests are still "to be announced". */
@@ -176,8 +177,7 @@ const USHUAIA_2027 = [
   "2027-08-24", "2027-08-27", "2027-08-31", "2027-09-03", "2027-09-07", "2027-09-10", "2027-09-14", "2027-09-17",
   "2027-09-21", "2027-09-24", "2027-09-28", "2027-10-01"
 ];
-export const EVENTS = USHUAIA_2027.map(date => ({ date, club: "Ushuaïa Ibiza", title: "Calvin Harris", artists: ["Calvin Harris"],
-  url: `https://www.theushuaiaexperience.com/club/en/events/2027/calvin-harris/${date}` }));
+export const EVENTS = USHUAIA_2027.map(date => ({ date, club: "Ushuaïa Ibiza", title: "Calvin Harris", artists: ["Calvin Harris"] }));
 /* the line-ups the clubs publish reach the agenda on their own: the mey-lineups Worker (tools/lineups-worker)
    reads the official pages every hour and serves them here. Empty until the Worker is deployed. */
 const LINEUPS_URL = "";
@@ -352,7 +352,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
     list.innerHTML = ns.map(d => {
       const evs = EVENTS.filter(e => e.date === d && (!st.clubs.size || st.clubs.has(e.club)));
       const body = evs.length
-        ? evs.map(e => `<div class="ag__ev"><b>${esc(e.club)}</b><span>${esc(e.title)}</span>${e.artists?.length && e.artists.join(" · ") !== e.title ? `<small>${esc(e.artists.join(" · "))}</small>` : ""}${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(t.source)}</a>` : ""}</div>`).join("")
+        ? evs.map(e => `<div class="ag__ev"><b>${esc(e.club)}</b><span>${esc(e.title)}</span>${e.artists?.length && e.artists.join(" · ") !== e.title ? `<small>${esc(e.artists.join(" · "))}</small>` : ""}</div>`).join("")
         : `<div class="ag__ev ag__ev--tba"><span>${esc(t.tba)}</span>${st.clubs.size ? `<small>${esc([...st.clubs].join(" · "))}</small>` : ""}</div>`;
       return `<li class="ag__night"><time datetime="${d}"><b>${esc(fmt(d, { day: "numeric" }))}</b><span>${esc(fmt(d, { weekday: "short", month: "short" }))}</span></time>${body}</li>`;
     }).join("");
@@ -491,7 +491,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
       return { "@context": "https://schema.org", "@type": "MusicEvent", name: `${e.title} · ${e.club}`, startDate: e.date, eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", performer: (e.artists || []).map(n => ({ "@type": "MusicGroup", name: n })),
         location: { "@type": "Place", name: e.club, address: { "@type": "PostalAddress", addressLocality: v?.area || "Ibiza", addressRegion: "Illes Balears", addressCountry: "ES" } },
-        ...(e.url ? { url: e.url } : {}) };
+        };
     }));
   };
   schema();
@@ -499,7 +499,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   if (LINEUPS_URL) fetch(LINEUPS_URL).then(r => r.ok ? r.json() : null).then(j => {
     const have = new Set(EVENTS.map(e => e.date + "|" + e.club)), add = (j?.events || []).filter(e => e?.date && e.club && !have.has(e.date + "|" + e.club));
     if (!add.length) return;
-    EVENTS.push(...add.map(({ date, club, title, artists, url }) => ({ date, club, title: title || club, artists: artists || [], url: /^https:\/\//.test(url || "") ? url : "" })));
+    EVENTS.push(...add.map(({ date, club, title, artists }) => ({ date, club, title: title || club, artists: artists || [] })));
     paint(); schema();
   }).catch(() => {});
   return { get state() { return { ...st, clubs: [...st.clubs] }; } };
