@@ -871,7 +871,7 @@ const SVC_TREE = [
     { value: "motos-seadoo", label: "Sea-Doo", icon: "jetski" }, { value: "motos-yamaha", label: "Yamaha", icon: "jetski" } ] },
   { label: "Villas", svc: "villas", children: [
     { value: "villas-ver", label: "Ver villas", icon: "villa" },
-    { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Molí", icon: "villa2" }, { value: "villa-20", label: "Villa 20", icon: "villa2" } ] },
+    { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Tarida", icon: "villa2" }, { value: "villa-20", label: "Villa 20", icon: "villa2" } ] },
   { label: "Coches y motos", svc: "coches", children: [
     { value: "coches-all", label: "Ver toda la flota", icon: "car" },
     { value: "coches-150", label: "Hasta 150 €/día", icon: "car" }, { value: "coches-300", label: "150 – 300 €/día", icon: "car2" },
@@ -1732,7 +1732,7 @@ function renderFleetInfo(b, i) {
   if (!b) return;
   fleetInfo.innerHTML = `<h3>${b.name}</h3>
     <ul class="fleet__specs"><li>${typeIcon(b.type)}${t(CAT_LABEL[b.type])}</li>${b.len ? `<li>${ICONS.ruler}${b.len}</li>` : ""}${b.pax ? `<li>${ICONS.users2}${paxText(b)}</li>` : ""}${b.crew ? `<li>${ICONS.helm}${t(b.crew)}</li>` : ""}${b.port ? `<li>${ICONS.pin}${t(b.port)}</li>` : ""}</ul>
-    <div class="fleet__actions"><button class="btn btn--glass btn--onDark btn--sm" type="button" data-sheet>${t(b.type === VILLA ? "Ver la villa" : "Ver ficha")}</button><button class="btn btn--primary btn--sm" type="button" data-ask>${t("Pedir disponibilidad")}</button></div>`;
+    <div class="fleet__actions"><button class="btn btn--glass btn--onDark btn--sm" type="button" data-sheet>${t(b.type === VILLA ? "Ver la villa" : "Ver ficha")}</button><button class="btn btn--primary btn--sm" type="button" data-ask>${t("Ver disponibilidad")}</button></div>`;
   fleetInfo.classList.remove("is-swap"); void fleetInfo.offsetWidth; fleetInfo.classList.add("is-swap");
   document.getElementById("fleetCount").textContent = `${String(i + 1).padStart(2, "0")} / ${String(fleetList.length).padStart(2, "0")}`;
 }
@@ -1860,7 +1860,7 @@ function openVillaStack(b) {
     <div class="vstack__pile"></div>
     <p class="vstack__count" aria-live="polite">1 / ${shots.length}</p>
     ${shots.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}
-    <button class="btn btn--primary btn--lg vstack__ask" type="button">${t("Pedir disponibilidad")}</button></div>`;
+    <button class="btn btn--primary btn--lg vstack__ask" type="button">${t("Ver disponibilidad")}</button></div>`;
   document.body.appendChild(box); requestAnimationFrame(() => box.classList.add("is-in"));
   const st = createStack(box.querySelector(".vstack__pile"), { images: shots, visible: 4, spread: .55, depth: .5, radius: 22, threshold: 50,
     onChange: i => { box.querySelector(".vstack__count").textContent = `${i + 1} / ${shots.length}`; } });
@@ -1897,7 +1897,7 @@ function openBoat(b) {
       ${b.incl ? `<p class="boat__h">${t("Incluye")}</p><ul class="boat__chips">${b.incl.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}
       ${b.toys ? `<p class="boat__h">${t("Extras disponibles")}</p><ul class="boat__chips boat__chips--soft">${b.toys.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}
       ${!b.len && !b.pax ? `<p class="boat__note">${t(SOLO.includes(b.type) ? "Te confirmamos capacidad, fechas y condiciones al pedir disponibilidad." : "Te confirmamos eslora, capacidad y condiciones al pedir disponibilidad.")   /* "eslora" only for boats */}</p>` : ""}
-      <button class="btn btn--primary" type="button" data-ask>${t("Pedir disponibilidad")}</button>
+      <button class="btn btn--primary" type="button" data-ask>${t("Ver disponibilidad")}</button>
       <p class="boat__fine">${t("Precio según fecha, duración y extras: te lo enviamos al pedir disponibilidad.")}</p>
     </div></div>
     <div class="boat__fs" hidden role="dialog" aria-modal="true" aria-label="${b.name}">
@@ -1919,10 +1919,76 @@ function openBoat(b) {
     if (b.type === TOY) gal.querySelector(".stack-card")?.classList.add("is-cut");   // a toy's first photo is a cut-out: shown whole on a sea-blue card
   }
   requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
+  renderBoatNav(b);
 }
+/* boat to boat: from an open sheet the visitor steps to the previous or next boat of the same gallery, by swiping the
+   sheet sideways, with the side arrows (each shows the boat it leads to) or with the pill at the bottom on phones.
+   The move is a "pearl glide": the sheet leaves turning away into depth and out of focus, the next one arrives from
+   the other side turning towards the visitor, its details settle one after another and a pearl light crosses it. */
+let boatSwap = false;
+const boatPos = b => (b && b.type !== VILLA ? fleetList.indexOf(b) : -1);
+const escB = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function renderBoatNav(b) {
+  sheet.querySelector(".bnav")?.remove();
+  const i = boatPos(b), n = fleetList.length; if (i < 0 || n < 2) return;
+  const at = k => fleetList[(i + k + n) % n], side = (k, label) => { const o = at(k);
+    return `<button class="bnav__side bnav__side--${k < 0 ? "prev" : "next"}" type="button" data-boat="${k}" aria-label="${t(label)}: ${escB(o.name)}">
+      <span class="bnav__peek"><img src="${cardSrc(o)}" alt="" loading="lazy" decoding="async"><span><small>${t(label)}</small><b>${escB(o.name)}</b></span></span>
+      <span class="bnav__arrow" aria-hidden="true">${k < 0 ? ICONS.left : ICONS.right}</span></button>`; };
+  let first = false; try { first = !sessionStorage.getItem("mey-bnav"); sessionStorage.setItem("mey-bnav", "1"); } catch { first = false; }
+  sheet.insertAdjacentHTML("beforeend", `<nav class="bnav${first ? " is-hint" : ""}" aria-label="${t("Otros barcos")}">${side(-1, "Anterior")}${side(1, "Siguiente")}
+    <div class="bnav__pill"><button type="button" data-boat="-1" aria-label="${t("Anterior")}">${ICONS.left}</button>
+      <span class="bnav__mid"><span class="bnav__count"><b>${i + 1}</b> / ${n}</span><span class="bnav__bar"><i style="width:${((i + 1) / n * 100).toFixed(1)}%"></i></span></span>
+      <button type="button" data-boat="1" aria-label="${t("Siguiente")}">${ICONS.right}</button></div>
+    <p class="bnav__hint">${t("Desliza la ficha para ver otro barco")}</p></nav>`);
+}
+function goBoat(dir) {
+  const i = boatPos(boatNow), n = fleetList.length; if (boatSwap || i < 0 || n < 2) return;
+  const j = (i + dir + n) % n, nb = fleetList[j]; if (nb.type === VILLA) return;
+  const old = sheet.querySelector(".boat__card"), held = old.style.transform, heldO = old.style.opacity;
+  old.style.transform = ""; old.style.opacity = ""; const r = old.getBoundingClientRect();
+  const ghost = old.cloneNode(true); ghost.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  ghost.removeAttribute("tabindex"); ghost.setAttribute("aria-hidden", "true"); ghost.classList.add("boat__ghost");
+  Object.assign(ghost.style, { position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: "0", transform: held, opacity: heldO || "1" });
+  boatSwap = true; sheet.classList.add("is-swapping");
+  openBoat(nb); sheet.scrollTop = 0; sheet.appendChild(ghost); ribbon?.goTo?.(j);
+  const card = sheet.querySelector(".boat__card:not(.boat__ghost)"), soft = matchMedia("(pointer: coarse)").matches;
+  const done = () => { ghost.remove(); card.classList.remove("is-sheen"); sheet.classList.remove("is-swapping"); boatSwap = false; };
+  if (REDUCED) return done();
+  const P = "perspective(1600px) ";
+  const out = ghost.animate([{ transform: held || P + "translateX(0)", opacity: +(heldO || 1), filter: "blur(0px)" },
+    { transform: `${P}translateX(${-dir * 24}%) translateZ(-140px) rotateY(${dir * 18}deg)`, opacity: 0, filter: soft ? "blur(0px)" : "blur(9px)" }],
+    { duration: 640, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "forwards" });
+  const inn = card.animate([{ transform: `${P}translateX(${dir * 30}%) translateZ(-120px) rotateY(${-dir * 16}deg)`, opacity: 0, filter: soft ? "blur(0px)" : "blur(7px)" },
+    { transform: `${P}translateX(0)`, opacity: 1, filter: "blur(0px)" }], { duration: 860, delay: 110, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" });
+  card.querySelectorAll(".boat__info > *").forEach((el, k) => el.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }],
+    { duration: 700, delay: 300 + k * 50, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" }));
+  card.classList.add("is-sheen");
+  Promise.all([out.finished, inn.finished]).then(done, done);
+}
+// swipe the sheet itself (not its photos) to the previous or next boat; it follows the finger and turns slightly
+{ let d = null;
+  sheet.addEventListener("pointerdown", e => {
+    if (boatSwap || e.button > 0 || boatPos(boatNow) < 0 || sheet.classList.contains("is-full") || sheet.classList.contains("is-photos")) return;
+    const card = e.target.closest(".boat__card"); if (!card || card.classList.contains("boat__ghost") || e.target.closest(".stack, .boat__main, .boat__fs, button, a, input, select, textarea")) return;
+    d = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, on: false, card, id: e.pointerId }; });
+  sheet.addEventListener("pointermove", e => {
+    if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { d = null; return; } if (Math.abs(dx) < 10) return; d.on = true; d.card.classList.add("is-dragging"); getSelection()?.removeAllRanges(); try { d.card.setPointerCapture(e.pointerId); } catch {} }
+    d.dx = dx; const k = Math.min(1, Math.abs(dx) / 600);
+    d.card.style.transform = `perspective(1600px) translateX(${dx * .85}px) rotateY(${-dx * .018}deg) scale(${1 - k * .05})`; d.card.style.opacity = String(1 - k * .35); });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return; const { dx, on, card, t: t0 } = d; d = null; if (!on) return; card.classList.remove("is-dragging");
+    const fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > .55;
+    if (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 30)) return goBoat(dx < 0 ? 1 : -1);
+    card.animate([{ transform: card.style.transform, opacity: card.style.opacity }, { transform: "perspective(1600px) translateX(0)", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2, 1.3, .4, 1)" });
+    card.style.transform = ""; card.style.opacity = ""; };
+  sheet.addEventListener("pointerup", end); sheet.addEventListener("pointercancel", end); }
 let boatStack = null;
 function closeBoat() { if (sheet.hidden) return; sheet.hidden = true; boatStack?.destroy(); boatStack = null; delete sheet.dataset.fsOnly; sheet.classList.remove("is-photos"); sheet.classList.remove("is-full"); boatNow = null; }
 sheet.addEventListener("click", e => {
+  if (e.target.closest(".boat__ghost")) return;
+  const bb = e.target.closest("[data-boat]"); if (bb) return goBoat(+bb.dataset.boat);
   if (e.target.closest("[data-full-close]") || e.target.classList.contains("boat__fs")) return boatFull(false);
   if (e.target.closest("[data-full]") || (e.target.classList.contains("boat__pic") && !matchMedia("(pointer: coarse)").matches)) return boatFull(true);
   if (e.target === sheet || e.target.closest("[data-close]")) return closeBoat();
@@ -1935,7 +2001,7 @@ sheet.addEventListener("click", e => {
   sheet.addEventListener("pointerup", e => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 40) showShot(shotsOf(boatNow).indexOf(shot) + (d < 0 ? 1 : -1)); }); }
 document.addEventListener("keydown", e => {
   if (sheet.hidden) return;
-  if (e.key === "Escape") { e.stopImmediatePropagation(); if (sheet.classList.contains("is-full")) boatFull(false); else closeBoat(); } else if (e.key === "ArrowRight") showShot(shotsOf(boatNow).indexOf(shot) + 1); else if (e.key === "ArrowLeft") showShot(shotsOf(boatNow).indexOf(shot) - 1);
+  if (e.key === "Escape") { e.stopImmediatePropagation(); if (sheet.classList.contains("is-full")) boatFull(false); else closeBoat(); } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && sheet.classList.contains("boat--stack") && !sheet.classList.contains("is-full") && !e.target.closest?.(".stack")) goBoat(e.key === "ArrowRight" ? 1 : -1); else if (e.key === "ArrowRight") showShot(shotsOf(boatNow).indexOf(shot) + 1); else if (e.key === "ArrowLeft") showShot(shotsOf(boatNow).indexOf(shot) - 1);
 }, true);
 
 fleetChips.addEventListener("click", e => { const b = e.target.closest("button[data-cat]"); if (b) setFleetCat(b.dataset.cat); });
@@ -2235,7 +2301,7 @@ const MEY = (() => {
       toys: k => `Tengo ${k} juguetes acuáticos y te los llevo a tu barco o a la playa: seabob, eFoil, jetsurf, flyboard y más. ¿Para cuántos y qué día?`,
       miss: `No lo veo en la web, pero lo más probable es que pueda conseguirlo. Escríbeme por WhatsApp contándome qué buscas, para cuántos y qué día, y te respondo enseguida.`,
       none: `Cuéntame un poco más y te lo resuelvo: ¿cuántos sois, qué fechas y qué os apetece?`,
-      ask: "Pedir disponibilidad", seeFleet: "Ver flota", seeAgenda: "Ver agenda de clubs", seeVilla: "Ver Villa Aura", seeFx: "Ver excursión", thinking: "Mey está pensando…", askAi: "Preguntar a Mey", pax: n => `${n} pers.`,
+      ask: "Ver disponibilidad", seeFleet: "Ver flota", seeAgenda: "Ver agenda de clubs", seeVilla: "Ver Villa Aura", seeFx: "Ver excursión", thinking: "Mey está pensando…", askAi: "Preguntar a Mey", pax: n => `${n} pers.`,
       v4: "un Mercedes para hasta 4", v7: "un Mercedes Clase V de 7 plazas", v9: "una furgoneta de 8–9 plazas", v13: "un minibús de 10–13 plazas", vbig: "varios vehículos coordinados" },
     en: { occ: name => `I have just the plan for that: ${name}. We tailor it to you, everything coordinated, one contact. How many of you and what dates are you thinking of?`,
       seePack: "See the plan",
@@ -2258,7 +2324,7 @@ const MEY = (() => {
       toys: k => `I have ${k} water toys and bring them to your boat or the beach: Seabob, eFoil, jetsurf, flyboard and more. For how many and which day?`,
       miss: `I can't see it on the site, but I can most likely get it. Message me on WhatsApp with what you're after, for how many and which day, and I'll reply right away.`,
       none: `Tell me a bit more and I'll sort it: how many of you, what dates and what do you fancy?`,
-      ask: "Ask for availability", seeFleet: "See the fleet", seeAgenda: "See club agenda", seeVilla: "See Villa Aura", seeFx: "See the excursion", thinking: "Mey is thinking…", askAi: "Ask Mey", pax: n => `${n} ppl`,
+      ask: "See availability", seeFleet: "See the fleet", seeAgenda: "See club agenda", seeVilla: "See Villa Aura", seeFx: "See the excursion", thinking: "Mey is thinking…", askAi: "Ask Mey", pax: n => `${n} ppl`,
       v4: "a Mercedes for up to 4", v7: "a 7-seat Mercedes V-Class", v9: "an 8–9 seat van", v13: "a 10–13 seat minibus", vbig: "several coordinated vehicles" },
     it: { occ: name => `Per questo ho il piano giusto: ${name}. Lo costruiamo su misura, tutto coordinato e un solo contatto. Quanti siete e che date avete in mente?`,
       seePack: "Vedi il piano",
@@ -2281,7 +2347,7 @@ const MEY = (() => {
       toys: k => `Ho ${k} giochi d'acqua e te li porto in barca o in spiaggia: Seabob, eFoil, jetsurf, flyboard e altro. Per quanti e che giorno?`,
       miss: `Non lo vedo sul sito, ma molto probabilmente posso trovarlo. Scrivimi su WhatsApp cosa cerchi, per quanti e che giorno, e ti rispondo subito.`,
       none: `Raccontami un po' di più e lo risolvo: quanti siete, che date e cosa vi va di fare?`,
-      ask: "Chiedi disponibilità", seeFleet: "Vedi la flotta", seeAgenda: "Vedi agenda club", seeVilla: "Vedi Villa Aura", seeFx: "Vedi l'escursione", thinking: "Mey sta pensando…", askAi: "Chiedi a Mey", pax: n => `${n} pers.`,
+      ask: "Vedi disponibilità", seeFleet: "Vedi la flotta", seeAgenda: "Vedi agenda club", seeVilla: "Vedi Villa Aura", seeFx: "Vedi l'escursione", thinking: "Mey sta pensando…", askAi: "Chiedi a Mey", pax: n => `${n} pers.`,
       v4: "una Mercedes fino a 4", v7: "una Mercedes Classe V da 7 posti", v9: "un van da 8–9 posti", v13: "un minibus da 10–13 posti", vbig: "più veicoli coordinati" },
     fr: { occ: name => `J'ai exactement la formule : ${name}. Nous l'adaptons à vous, tout coordonné, un seul contact. Combien êtes-vous et quelles dates envisagez-vous ?`,
       seePack: "Voir la formule",
@@ -2304,7 +2370,7 @@ const MEY = (() => {
       toys: k => `J'ai ${k} jouets nautiques et je les apporte à votre bateau ou à la plage : Seabob, eFoil, jetsurf, flyboard et plus. Pour combien et quel jour ?`,
       miss: `Je ne le vois pas sur le site, mais je peux très probablement l'obtenir. Écrivez-moi sur WhatsApp ce que vous cherchez, pour combien et quel jour, et je vous réponds tout de suite.`,
       none: `Dites-m'en un peu plus et je m'en occupe : combien êtes-vous, quelles dates et qu'avez-vous envie de faire ?`,
-      ask: "Demander la disponibilité", seeFleet: "Voir la flotte", seeAgenda: "Voir l'agenda des clubs", seeVilla: "Voir Villa Aura", seeFx: "Voir l'excursion", thinking: "Mey réfléchit…", askAi: "Demander à Mey", pax: n => `${n} pers.`,
+      ask: "Voir la disponibilité", seeFleet: "Voir la flotte", seeAgenda: "Voir l'agenda des clubs", seeVilla: "Voir Villa Aura", seeFx: "Voir l'excursion", thinking: "Mey réfléchit…", askAi: "Demander à Mey", pax: n => `${n} pers.`,
       v4: "une Mercedes jusqu'à 4", v7: "un Mercedes Classe V 7 places", v9: "un van 8–9 places", v13: "un minibus 10–13 places", vbig: "plusieurs véhicules coordonnés" },
     de: { occ: name => `Dafür habe ich genau den richtigen Plan: ${name}. Wir passen ihn an euch an, alles koordiniert, ein Kontakt. Wie viele seid ihr und welche Daten habt ihr im Kopf?`,
       seePack: "Plan ansehen",
@@ -2327,7 +2393,7 @@ const MEY = (() => {
       toys: k => `Ich habe ${k} Wasserspielzeuge und bringe sie zu deinem Boot oder an den Strand: Seabob, eFoil, Jetsurf, Flyboard und mehr. Für wie viele und an welchem Tag?`,
       miss: `Ich sehe es nicht auf der Seite, aber ich kann es sehr wahrscheinlich besorgen. Schreib mir auf WhatsApp, was du suchst, für wie viele und an welchem Tag, und ich antworte sofort.`,
       none: `Erzähl mir ein bisschen mehr und ich kümmere mich: Wie viele seid ihr, welche Daten und worauf habt ihr Lust?`,
-      ask: "Verfügbarkeit anfragen", seeFleet: "Flotte ansehen", seeAgenda: "Club-Agenda ansehen", seeVilla: "Villa Aura ansehen", seeFx: "Ausflug ansehen", thinking: "Mey denkt nach…", askAi: "Mey fragen", pax: n => `${n} Pers.`,
+      ask: "Verfügbarkeit ansehen", seeFleet: "Flotte ansehen", seeAgenda: "Club-Agenda ansehen", seeVilla: "Villa Aura ansehen", seeFx: "Ausflug ansehen", thinking: "Mey denkt nach…", askAi: "Mey fragen", pax: n => `${n} Pers.`,
       v4: "ein Mercedes für bis zu 4", v7: "eine Mercedes V-Klasse mit 7 Sitzen", v9: "ein Van mit 8–9 Sitzen", v13: "ein Minibus mit 10–13 Sitzen", vbig: "mehrere abgestimmte Fahrzeuge" },
   };
   return { L, lx: () => L[getLang()] || L.en };

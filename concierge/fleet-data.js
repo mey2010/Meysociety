@@ -151,8 +151,8 @@ export const FLEET = [
   { id: "wakeboard", type: "juguete", name: "Wakeboard", crew: "Remolcado por tu barco", incl: ["Tabla, fijaciones y cabo", "Entre el snowboard y el esquí acuático", "Para tu día de barco"], photos: 4 },
   // ---- villas (their own gallery; tapping one opens its own page) ----
   { id: "villa-aura", type: "villa", name: "Villa Aura", crew: "Tour completo en vídeo", photos: 1 },
-  { id: "villa-moli", type: "villa", name: "Villa Molí", photos: 18, note: "Villa privada en Ibiza. Pídenos más fotos y disponibilidad para tus fechas." },
-  { id: "villa-20", type: "villa", name: "Villa 20", photos: 4, note: "Villa privada en Ibiza. Pídenos más fotos y disponibilidad para tus fechas." },
+  { id: "villa-moli", type: "villa", name: "Villa Tarida", photos: 18, note: "Villa privada en Ibiza. Pídenos más fotos y disponibilidad para tus fechas." },
+  { id: "villa-20", type: "villa", name: "Villa 20", photos: 5, note: "Villa privada en Ibiza. Pídenos más fotos y disponibilidad para tus fechas." },
   { id: "lamborghini-huracan", type: "coche", name: "Lamborghini Huracán", photos: 0, img: "data/services/coches.webp" },
   { id: "mercedes-e-class", type: "transfer", name: "Mercedes-Benz E-Class", pax: 4, crew: "Chófer privado", incl: ["Up to 4", "Berlina ejecutiva", "Aire acondicionado"], photos: 1 },
   { id: "mercedes-v-250", type: "transfer", name: "Mercedes-Benz V-Class", pax: 7, crew: "Chófer privado", incl: ["Up to 7", "Asientos de piel enfrentados", "Espacio para el equipaje", "Aire acondicionado"], photos: 2 },

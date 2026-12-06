@@ -3961,3 +3961,63 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
 .dash #flowCard .mb-step--now { background: linear-gradient(90deg, rgb(171 80 219 / .14), rgb(120 199 228 / .12)); }
 .dash #flowCard .mb-step--now :is(.mb-step-time, .mb-step-icon) { color: #1e24bb; }
 .dash #flowCard .mb-pending { background: #fff; border-color: rgb(81 92 159 / .45); }
+
+/* ---- boat to boat (sheet navigation) ---------------------------------------------------------------------------
+   Desktop: two pearl discs at the screen edges; hovering one opens it into a capsule with the boat it leads to.
+   Phones: a pearl pill at the bottom with the arrows, the position and a thin progress line; the first time a short
+   hint says the sheet can be swiped. During the change the sheets glide in depth (see goBoat in app.js). */
+.boat__card { touch-action: pan-y; }
+.boat.is-swapping .boat__card { animation: none; }
+.boat__ghost { z-index: 2; pointer-events: none; will-change: transform, opacity, filter; }
+.boat.is-swapping .boat__card:not(.boat__ghost) { will-change: transform, opacity, filter; }
+.boat__card.is-sheen::after { content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, transparent 32%, rgb(255 255 255 / .55) 46%, rgb(236 214 252 / .4) 52%, rgb(206 234 250 / .35) 58%, transparent 70%);
+  background-size: 260% 100%; background-position: 120% 0; mix-blend-mode: soft-light; animation: bnav-sheen 1.15s cubic-bezier(.4, 0, .2, 1) .25s both; }
+@keyframes bnav-sheen { to { background-position: -40% 0; } }
+.bnav { --pearl: radial-gradient(120% 120% at 0% 0%, rgb(171 80 219 / .22), transparent 55%), radial-gradient(120% 120% at 100% 0%, rgb(120 199 228 / .3), transparent 55%),
+    radial-gradient(120% 120% at 80% 100%, rgb(232 150 214 / .22), transparent 60%), linear-gradient(160deg, #fdfcff, #f1eefa 55%, #ebf2fb); }
+.boat.is-full .bnav, .boat.is-photos .bnav, .boat--villa .bnav { display: none; }
+.bnav__side { position: fixed; top: 50%; z-index: 4; display: flex; align-items: center; height: 60px; padding: 0; border: 0; border-radius: 99px; cursor: pointer;
+  color: #12102e; background: var(--pearl); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(171 80 219 / .2), 0 18px 40px -16px rgb(0 0 0 / .7);
+  transform: translateY(-50%); transition: transform .45s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease; -webkit-tap-highlight-color: transparent; }
+.bnav__side--prev { left: max(14px, env(safe-area-inset-left, 0px)); flex-direction: row-reverse; }
+.bnav__side--next { right: max(14px, env(safe-area-inset-right, 0px)); }
+.bnav__arrow { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; }
+.bnav__arrow svg { width: 22px; height: 22px; stroke-width: 2.2; }
+.bnav__peek { display: flex; align-items: center; gap: 12px; max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap;
+  transition: max-width .55s cubic-bezier(.16, 1, .3, 1), opacity .35s ease, padding .55s cubic-bezier(.16, 1, .3, 1); }
+.bnav__side--next .bnav__peek { padding-left: 0; } .bnav__side--prev .bnav__peek { flex-direction: row-reverse; text-align: right; }
+.bnav__peek img { width: 64px; height: 44px; flex: none; border-radius: 12px; object-fit: cover; box-shadow: 0 6px 14px -6px rgb(13 10 56 / .5); }
+.bnav__peek > span { display: grid; gap: 1px; }
+.bnav__peek small { font: 600 10.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #ab50db; }
+.bnav__peek b { font: 600 14.5px/1.25 var(--sans); color: #12102e; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) and (pointer: fine) {
+  .bnav__side:hover { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1.5px rgb(171 80 219 / .55), 0 22px 48px -16px rgb(0 0 0 / .75); }
+  .bnav__side:hover .bnav__peek, .bnav__side:focus-visible .bnav__peek { max-width: 320px; opacity: 1; padding-inline: 8px 0; }
+  .bnav__side--prev:hover .bnav__peek, .bnav__side--prev:focus-visible .bnav__peek { padding-inline: 0 8px; }
+  .bnav__side--next:hover { transform: translateY(-50%) translateX(-2px); } .bnav__side--prev:hover { transform: translateY(-50%) translateX(2px); }
+}
+.bnav__side:focus-visible, .bnav__pill button:focus-visible { outline: 2px solid #ab50db; outline-offset: 3px; }
+.bnav__pill { display: none; }
+.bnav__hint { display: none; }
+@media (max-width: 1340px) and (min-width: 761px) { .bnav__side { top: auto; bottom: 22px; transform: none; } .bnav__side--next:hover, .bnav__side--prev:hover { transform: none; } }
+@media (max-width: 760px) {
+  .bnav__side { display: none; }
+  .boat:has(.bnav) { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .bnav__pill { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; align-items: center; gap: 6px; padding: 6px;
+    border-radius: 99px; background: var(--pearl); transform: translateX(-50%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(171 80 219 / .22), 0 18px 40px -14px rgb(0 0 0 / .75); }
+  .bnav__pill button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; color: #fff;
+    background: radial-gradient(70% 70% at 30% 25%, rgb(255 255 255 / .45), transparent 60%), linear-gradient(140deg, #1e24bb, #ab50db); box-shadow: 0 6px 14px -6px rgb(171 80 219 / .7); -webkit-tap-highlight-color: transparent; }
+  .bnav__pill button:active { transform: scale(.94); }
+  .bnav__pill svg { width: 20px; height: 20px; stroke-width: 2.4; }
+  .bnav__mid { display: grid; gap: 5px; justify-items: center; min-width: 74px; padding: 0 6px; }
+  .bnav__count { font: 600 13px/1 var(--sans); color: #4a4f7d; font-variant-numeric: tabular-nums; } .bnav__count b { color: #12102e; font-weight: 700; }
+  .bnav__bar { width: 64px; height: 3px; border-radius: 3px; background: rgb(81 92 159 / .18); overflow: hidden; }
+  .bnav__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1e24bb, #ab50db); transition: width .6s cubic-bezier(.16, 1, .3, 1); }
+  .bnav.is-hint .bnav__hint { position: fixed; left: 50%; bottom: calc(76px + max(14px, env(safe-area-inset-bottom, 0px))); z-index: 4; display: block; margin: 0; padding: 7px 14px;
+    border-radius: 99px; font: 600 12.5px/1.2 var(--sans); white-space: nowrap; color: #12102e; background: rgb(255 255 255 / .92); box-shadow: 0 10px 24px -12px rgb(0 0 0 / .6);
+    transform: translateX(-50%); animation: bnav-hint 4.2s ease .6s both; pointer-events: none; }
+}
+@keyframes bnav-hint { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
+@media (prefers-reduced-motion: reduce) { .boat__card.is-sheen::after { display: none; } .bnav__peek, .bnav__side { transition: none; } .bnav.is-hint .bnav__hint { animation: none; } }
+.boat__card.is-dragging, .boat__card.is-dragging * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
