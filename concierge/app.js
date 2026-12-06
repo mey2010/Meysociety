@@ -1942,28 +1942,26 @@ function renderBoatNav(b) {
       <button type="button" data-boat="1" aria-label="${t("Siguiente")}">${ICONS.right}</button></div>
     <p class="bnav__hint">${t("Desliza la ficha para ver otro barco")}</p></nav>`);
 }
-function goBoat(dir) {
+function goBoat(dir, fromDx = 0) {
   const i = boatPos(boatNow), n = fleetList.length; if (boatSwap || i < 0 || n < 2) return;
   const j = (i + dir + n) % n, nb = fleetList[j]; if (nb.type === VILLA) return;
-  const old = sheet.querySelector(".boat__card"), held = old.style.transform, heldO = old.style.opacity;
-  old.style.transform = ""; old.style.opacity = ""; const r = old.getBoundingClientRect();
+  const old = sheet.querySelector(".boat__card"); old.style.transition = ""; old.style.transform = ""; const r = old.getBoundingClientRect();
   const ghost = old.cloneNode(true); ghost.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
-  ghost.removeAttribute("tabindex"); ghost.setAttribute("aria-hidden", "true"); ghost.classList.add("boat__ghost");
-  Object.assign(ghost.style, { position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: "0", transform: held, opacity: heldO || "1" });
+  ghost.removeAttribute("tabindex"); ghost.setAttribute("aria-hidden", "true"); ghost.classList.add("boat__ghost"); ghost.classList.remove("is-dragging");
+  const rot = d => Math.max(-4, Math.min(4, d / 260 * 4));
+  Object.assign(ghost.style, { position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: "0",
+    transform: `translate3d(${fromDx}px,0,0) rotate(${rot(fromDx)}deg)` });
   boatSwap = true; sheet.classList.add("is-swapping");
   openBoat(nb); sheet.scrollTop = 0; sheet.appendChild(ghost); ribbon?.goTo?.(j);
-  const card = sheet.querySelector(".boat__card:not(.boat__ghost)"), soft = matchMedia("(pointer: coarse)").matches;
-  const done = () => { ghost.remove(); card.classList.remove("is-sheen"); sheet.classList.remove("is-swapping"); boatSwap = false; };
+  const card = sheet.querySelector(".boat__card:not(.boat__ghost)");
+  const done = () => { ghost.remove(); sheet.classList.remove("is-swapping"); boatSwap = false; };
   if (REDUCED) return done();
-  const P = "perspective(1600px) ";
-  const out = ghost.animate([{ transform: held || P + "translateX(0)", opacity: +(heldO || 1), filter: "blur(0px)" },
-    { transform: `${P}translateX(${-dir * 24}%) translateZ(-140px) rotateY(${dir * 18}deg)`, opacity: 0, filter: soft ? "blur(0px)" : "blur(9px)" }],
-    { duration: 640, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "forwards" });
-  const inn = card.animate([{ transform: `${P}translateX(${dir * 30}%) translateZ(-120px) rotateY(${-dir * 16}deg)`, opacity: 0, filter: soft ? "blur(0px)" : "blur(7px)" },
-    { transform: `${P}translateX(0)`, opacity: 1, filter: "blur(0px)" }], { duration: 860, delay: 110, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" });
-  card.querySelectorAll(".boat__info > *").forEach((el, k) => el.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }],
-    { duration: 700, delay: 300 + k * 50, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" }));
-  card.classList.add("is-sheen");
+  // the same move as the villa photos: the sheet keeps going the way it was pushed and the next one settles in its place
+  const far = -dir * (innerWidth * .5 + r.width * .6);
+  const out = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate3d(${far}px,0,0) rotate(${-dir * 6}deg)` }],
+    { duration: 380, easing: "cubic-bezier(.3, .7, .4, 1)", fill: "forwards" });
+  const inn = card.animate([{ transform: "translate3d(0,18px,0) scale(.94)", opacity: 0 }, { transform: "translate3d(0,0,0) scale(1)", opacity: 1 }],
+    { duration: 520, delay: 60, easing: "cubic-bezier(.22, 1.12, .36, 1)", fill: "backwards" });
   Promise.all([out.finished, inn.finished]).then(done, done);
 }
 // swipe the sheet itself (not its photos) to the previous or next boat; it follows the finger and turns slightly
@@ -1975,14 +1973,12 @@ function goBoat(dir) {
   sheet.addEventListener("pointermove", e => {
     if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { d = null; return; } if (Math.abs(dx) < 10) return; d.on = true; d.card.classList.add("is-dragging"); getSelection()?.removeAllRanges(); try { d.card.setPointerCapture(e.pointerId); } catch {} }
-    d.dx = dx; const k = Math.min(1, Math.abs(dx) / 600);
-    d.card.style.transform = `perspective(1600px) translateX(${dx * .85}px) rotateY(${-dx * .018}deg) scale(${1 - k * .05})`; d.card.style.opacity = String(1 - k * .35); });
+    d.dx = dx; d.card.style.transition = "none"; d.card.style.transform = `translate3d(${dx}px,0,0) rotate(${Math.max(-4, Math.min(4, dx / 260 * 4))}deg)`; });
   const end = e => {
     if (!d || e.pointerId !== d.id) return; const { dx, on, card, t: t0 } = d; d = null; if (!on) return; card.classList.remove("is-dragging");
     const fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > .55;
-    if (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 30)) return goBoat(dx < 0 ? 1 : -1);
-    card.animate([{ transform: card.style.transform, opacity: card.style.opacity }, { transform: "perspective(1600px) translateX(0)", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2, 1.3, .4, 1)" });
-    card.style.transform = ""; card.style.opacity = ""; };
+    if (Math.abs(dx) > 70 || (fast && Math.abs(dx) > 24)) return goBoat(dx < 0 ? 1 : -1, dx);
+    card.style.transition = "transform .5s cubic-bezier(.22, 1.2, .36, 1)"; card.style.transform = ""; };
   sheet.addEventListener("pointerup", end); sheet.addEventListener("pointercancel", end); }
 let boatStack = null;
 function closeBoat() { if (sheet.hidden) return; sheet.hidden = true; boatStack?.destroy(); boatStack = null; delete sheet.dataset.fsOnly; sheet.classList.remove("is-photos"); sheet.classList.remove("is-full"); boatNow = null; }

@@ -3968,12 +3968,8 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
    hint says the sheet can be swiped. During the change the sheets glide in depth (see goBoat in app.js). */
 .boat__card { touch-action: pan-y; }
 .boat.is-swapping .boat__card { animation: none; }
-.boat__ghost { z-index: 2; pointer-events: none; will-change: transform, opacity, filter; }
-.boat.is-swapping .boat__card:not(.boat__ghost) { will-change: transform, opacity, filter; }
-.boat__card.is-sheen::after { content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(110deg, transparent 32%, rgb(255 255 255 / .55) 46%, rgb(236 214 252 / .4) 52%, rgb(206 234 250 / .35) 58%, transparent 70%);
-  background-size: 260% 100%; background-position: 120% 0; mix-blend-mode: soft-light; animation: bnav-sheen 1.15s cubic-bezier(.4, 0, .2, 1) .25s both; }
-@keyframes bnav-sheen { to { background-position: -40% 0; } }
+.boat__ghost { z-index: 2; pointer-events: none; will-change: transform; }
+.boat.is-swapping .boat__card:not(.boat__ghost) { will-change: transform, opacity; }
 .bnav { --pearl: radial-gradient(120% 120% at 0% 0%, rgb(171 80 219 / .22), transparent 55%), radial-gradient(120% 120% at 100% 0%, rgb(120 199 228 / .3), transparent 55%),
     radial-gradient(120% 120% at 80% 100%, rgb(232 150 214 / .22), transparent 60%), linear-gradient(160deg, #fdfcff, #f1eefa 55%, #ebf2fb); }
 .boat.is-full .bnav, .boat.is-photos .bnav, .boat--villa .bnav { display: none; }
@@ -4000,24 +3996,26 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
 .bnav__side:focus-visible, .bnav__pill button:focus-visible { outline: 2px solid #ab50db; outline-offset: 3px; }
 .bnav__pill { display: none; }
 .bnav__hint { display: none; }
-@media (max-width: 1340px) and (min-width: 761px) { .bnav__side { top: auto; bottom: 22px; transform: none; } .bnav__side--next:hover, .bnav__side--prev:hover { transform: none; } }
+@media (max-width: 1340px) and (min-width: 761px) { .bnav__side { top: auto; bottom: 22px; height: 40px; transform: none; } .bnav__arrow { width: 40px; height: 40px; } .bnav__arrow svg { width: 15px; height: 15px; stroke-width: 1.6; }
+  .bnav__peek img { width: 46px; height: 30px; border-radius: 8px; } .bnav__side--next:hover, .bnav__side--prev:hover { transform: none; } }
 @media (max-width: 760px) {
   .bnav__side { display: none; }
-  .boat:has(.bnav) { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-  .bnav__pill { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; align-items: center; gap: 6px; padding: 6px;
-    border-radius: 99px; background: var(--pearl); transform: translateX(-50%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(171 80 219 / .22), 0 18px 40px -14px rgb(0 0 0 / .75); }
-  .bnav__pill button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; color: #fff;
-    background: radial-gradient(70% 70% at 30% 25%, rgb(255 255 255 / .45), transparent 60%), linear-gradient(140deg, #1e24bb, #ab50db); box-shadow: 0 6px 14px -6px rgb(171 80 219 / .7); -webkit-tap-highlight-color: transparent; }
-  .bnav__pill button:active { transform: scale(.94); }
-  .bnav__pill svg { width: 20px; height: 20px; stroke-width: 2.4; }
-  .bnav__mid { display: grid; gap: 5px; justify-items: center; min-width: 74px; padding: 0 6px; }
-  .bnav__count { font: 600 13px/1 var(--sans); color: #4a4f7d; font-variant-numeric: tabular-nums; } .bnav__count b { color: #12102e; font-weight: 700; }
-  .bnav__bar { width: 64px; height: 3px; border-radius: 3px; background: rgb(81 92 159 / .18); overflow: hidden; }
+  .boat:has(.bnav) { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  .bnav__pill { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; align-items: center; gap: 2px; padding: 3px;
+    border-radius: 99px; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); transform: translateX(-50%);
+    box-shadow: inset 0 0 0 .5px rgb(171 80 219 / .28), 0 10px 26px -14px rgb(13 10 56 / .55); }
+  .bnav__pill button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #12102e; background: transparent;
+    transition: background .25s ease, transform .2s ease; -webkit-tap-highlight-color: transparent; }
+  .bnav__pill button:active { background: rgb(171 80 219 / .12); transform: scale(.92); }
+  .bnav__pill svg { width: 14px; height: 14px; stroke-width: 1.6; }
+  .bnav__mid { display: grid; gap: 4px; justify-items: center; min-width: 52px; padding: 0 2px; }
+  .bnav__count { font: 500 10.5px/1 var(--sans); letter-spacing: .12em; color: #6a6f97; font-variant-numeric: tabular-nums; } .bnav__count b { color: #12102e; font-weight: 600; }
+  .bnav__bar { width: 40px; height: 1.5px; border-radius: 2px; background: rgb(81 92 159 / .16); overflow: hidden; }
   .bnav__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1e24bb, #ab50db); transition: width .6s cubic-bezier(.16, 1, .3, 1); }
-  .bnav.is-hint .bnav__hint { position: fixed; left: 50%; bottom: calc(76px + max(14px, env(safe-area-inset-bottom, 0px))); z-index: 4; display: block; margin: 0; padding: 7px 14px;
+  .bnav.is-hint .bnav__hint { position: fixed; left: 50%; bottom: calc(52px + max(16px, env(safe-area-inset-bottom, 0px))); z-index: 4; display: block; margin: 0; padding: 7px 14px;
     border-radius: 99px; font: 600 12.5px/1.2 var(--sans); white-space: nowrap; color: #12102e; background: rgb(255 255 255 / .92); box-shadow: 0 10px 24px -12px rgb(0 0 0 / .6);
     transform: translateX(-50%); animation: bnav-hint 4.2s ease .6s both; pointer-events: none; }
 }
 @keyframes bnav-hint { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
-@media (prefers-reduced-motion: reduce) { .boat__card.is-sheen::after { display: none; } .bnav__peek, .bnav__side { transition: none; } .bnav.is-hint .bnav__hint { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bnav__peek, .bnav__side { transition: none; } .bnav.is-hint .bnav__hint { animation: none; } }
 .boat__card.is-dragging, .boat__card.is-dragging * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
