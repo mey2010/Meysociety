@@ -428,7 +428,7 @@ export function attachPixelCard(card, opts = {}) {
    a card in flight no longer blocks the pile or catches the finger, and every photo is decoded before it is needed.
    Layout "fan": the cards behind tilt out from a corner, a little smaller and darker. Returns { next, destroy }. */
 export function createStack(root, opts = {}) {
-  const o = { images: [], visible: 4, spread: .5, depth: .5, radius: 18, tilt: 22, threshold: 55, onChange: null, ...opts };
+  const o = { images: [], visible: 4, spread: .5, depth: .5, radius: 18, tilt: 22, threshold: 55, onChange: null, intro: true, ...opts };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("stack"); root.tabIndex = 0; root.setAttribute("role", "group");
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -486,7 +486,8 @@ export function createStack(root, opts = {}) {
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   root.addEventListener("keydown", e => { if (["ArrowRight", "ArrowDown", "Enter", " "].includes(e.key)) { e.preventDefault(); sendToBack(); } });
   // first appearance: the cards fan out one after another
-  cards.forEach(c => { c.el.style.transition = "none"; c.el.style.transform = "translate3d(0,24px,0) scale(.92)"; c.el.style.opacity = 0; });
-  requestAnimationFrame(() => requestAnimationFrame(() => order.forEach((ci, pos) => { const c = cards[ci]; set(c, pos); if (!reduce) c.el.style.transitionDelay = `${pos * .05}s`; setTimeout(() => { c.el.style.transitionDelay = ""; }, 700); })));
+  if (!o.intro) { order.forEach((ci, pos) => { const c = cards[ci]; set(c, pos); c.el.style.transition = "none"; }); }   // already in place (the whole sheet is arriving)
+  else { cards.forEach(c => { c.el.style.transition = "none"; c.el.style.transform = "translate3d(0,24px,0) scale(.92)"; c.el.style.opacity = 0; });
+  requestAnimationFrame(() => requestAnimationFrame(() => order.forEach((ci, pos) => { const c = cards[ci]; set(c, pos); if (!reduce) c.el.style.transitionDelay = `${pos * .05}s`; setTimeout(() => { c.el.style.transitionDelay = ""; }, 700); }))); }
   return { next: () => sendToBack(), destroy() { cards.forEach(c => clearTimeout(c.fly)); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); root.replaceChildren(); } };
 }

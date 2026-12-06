@@ -3967,7 +3967,7 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
    Phones: a pearl pill at the bottom with the arrows, the position and a thin progress line; the first time a short
    hint says the sheet can be swiped. During the change the sheets glide in depth (see goBoat in app.js). */
 .boat__card { touch-action: pan-y; }
-.boat.is-swapping .boat__card { animation: none; }
+.boat.is-swapping .boat__card, .boat__card.is-swapped, .boat__card.is-swapped .boat__main img { animation: none; }
 .boat__ghost { z-index: 2; pointer-events: none; will-change: transform; }
 .boat.is-swapping .boat__card:not(.boat__ghost) { will-change: transform, opacity; }
 .bnav { --pearl: radial-gradient(120% 120% at 0% 0%, rgb(171 80 219 / .22), transparent 55%), radial-gradient(120% 120% at 100% 0%, rgb(120 199 228 / .3), transparent 55%),

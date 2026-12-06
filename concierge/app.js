@@ -1913,13 +1913,13 @@ function openBoat(b) {
   if (isBoat && list.length) {
     const gal = sheet.querySelector(".boat__gallery"); sheet.classList.add("boat--stack");
     gal.innerHTML = `<div class="boat__pile"></div><p class="vstack__count" aria-live="polite">1 / ${list.length}</p>${list.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}`;
-    boatStack = createStack(gal.querySelector(".boat__pile"), { images: list.map((k, i) => ({ src: i === 0 ? cardSrc(b) : fullSrc(b, k), alt: `${b.name}, ${t("foto")} ${i + 1}` })), visible: 4, spread: .55, depth: .5, radius: 20, threshold: 50,
+    boatStack = createStack(gal.querySelector(".boat__pile"), { images: list.map((k, i) => ({ src: i === 0 ? cardSrc(b) : fullSrc(b, k), alt: `${b.name}, ${t("foto")} ${i + 1}` })), visible: 4, spread: .55, depth: .5, radius: 20, threshold: 50, intro: !boatSwap,
       onChange: i => { gal.querySelector(".vstack__count").textContent = `${i + 1} / ${list.length}`; } });
     sharpenTop(gal, b, list[0]);
     if (b.type === TOY) gal.querySelector(".stack-card")?.classList.add("is-cut");   // a toy's first photo is a cut-out: shown whole on a sea-blue card
   }
   requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
-  renderBoatNav(b);
+  renderBoatNav(b); prefetchNeighbours(b);
 }
 /* boat to boat: from an open sheet the visitor steps to the previous or next boat of the same gallery, by swiping the
    sheet sideways, with the side arrows (each shows the boat it leads to) or with the pill at the bottom on phones.
@@ -1942,8 +1942,18 @@ function renderBoatNav(b) {
       <button type="button" data-boat="1" aria-label="${t("Siguiente")}">${ICONS.right}</button></div>
     <p class="bnav__hint">${t("Desliza la ficha para ver otro barco")}</p></nav>`);
 }
+// the boats next to the open one get their photos ready beforehand, so stepping to them never shows a photo loading
+const warm = new Set();
+function warmImg(u) { if (!u || warm.has(u)) return; warm.add(u); const im = new Image(); im.decoding = "async"; im.src = u; im.decode?.().catch(() => {}); }
+function prefetchNeighbours(b) {
+  const i = boatPos(b), n = fleetList.length; if (i < 0 || n < 2 || navigator.connection?.saveData) return;
+  const go = () => [1, -1].forEach(k => { const o = fleetList[(i + k + n) % n]; if (!o || o.type === VILLA) return; warmImg(cardSrc(o)); shotsOf(o).slice(1, 4).forEach(s => warmImg(fullSrc(o, s))); warmImg(fullSrc(o, shotsOf(o)[0])); });
+  (window.requestIdleCallback || (f => setTimeout(f, 200)))(go);
+}
+let boatQueued = 0;
 function goBoat(dir, fromDx = 0) {
-  const i = boatPos(boatNow), n = fleetList.length; if (boatSwap || i < 0 || n < 2) return;
+  const i = boatPos(boatNow), n = fleetList.length; if (i < 0 || n < 2) return;
+  if (boatSwap) { boatQueued = dir; return; }   // a tap during the move is kept and played right after it, never lost
   const j = (i + dir + n) % n, nb = fleetList[j]; if (nb.type === VILLA) return;
   const old = sheet.querySelector(".boat__card"); old.style.transition = ""; old.style.transform = ""; const r = old.getBoundingClientRect();
   const ghost = old.cloneNode(true); ghost.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
@@ -1952,17 +1962,24 @@ function goBoat(dir, fromDx = 0) {
   Object.assign(ghost.style, { position: "fixed", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: "0",
     transform: `translate3d(${fromDx}px,0,0) rotate(${rot(fromDx)}deg)` });
   boatSwap = true; sheet.classList.add("is-swapping");
-  openBoat(nb); sheet.scrollTop = 0; sheet.appendChild(ghost); ribbon?.goTo?.(j);
-  const card = sheet.querySelector(".boat__card:not(.boat__ghost)");
-  const done = () => { ghost.remove(); sheet.classList.remove("is-swapping"); boatSwap = false; };
+  openBoat(nb); sheet.scrollTop = 0; sheet.appendChild(ghost);
+  const card = sheet.querySelector(".boat__card:not(.boat__ghost)"); card.classList.add("is-swapped");   // its own opening animation never replays afterwards
+  const done = () => { ghost.remove(); sheet.classList.remove("is-swapping"); boatSwap = false; ribbon?.goTo?.(j);
+    if (boatQueued) { const q = boatQueued; boatQueued = 0; requestAnimationFrame(() => goBoat(q)); } };
   if (REDUCED) return done();
   // the same move as the villa photos: the sheet keeps going the way it was pushed and the next one settles in its place
   const far = -dir * (innerWidth * .5 + r.width * .6);
+  card.style.opacity = "0";
+  const top = card.querySelector(".stack-card img, .boat__pic"), ready = top?.decode ? top.decode().catch(() => {}) : Promise.resolve();
   const out = ghost.animate([{ transform: ghost.style.transform }, { transform: `translate3d(${far}px,0,0) rotate(${-dir * 6}deg)` }],
     { duration: 380, easing: "cubic-bezier(.3, .7, .4, 1)", fill: "forwards" });
-  const inn = card.animate([{ transform: "translate3d(0,18px,0) scale(.94)", opacity: 0 }, { transform: "translate3d(0,0,0) scale(1)", opacity: 1 }],
-    { duration: 520, delay: 60, easing: "cubic-bezier(.22, 1.12, .36, 1)", fill: "backwards" });
-  Promise.all([out.finished, inn.finished]).then(done, done);
+  // the next sheet starts once its first photo is decoded (already warm, so at once), at the latest after 140 ms
+  Promise.race([ready, new Promise(ok => setTimeout(ok, 140))]).then(() => {
+    card.style.opacity = "";
+    const inn = card.animate([{ transform: "translate3d(0,18px,0) scale(.94)", opacity: 0 }, { transform: "translate3d(0,0,0) scale(1)", opacity: 1 }],
+      { duration: 520, easing: "cubic-bezier(.22, 1.12, .36, 1)", fill: "backwards" });
+    Promise.all([out.finished, inn.finished]).then(done, done);
+  });
 }
 // swipe the sheet itself (not its photos) to the previous or next boat; it follows the finger and turns slightly
 { let d = null;
