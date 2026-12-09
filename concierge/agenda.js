@@ -177,7 +177,11 @@ const USHUAIA_2027 = [
   "2027-08-24", "2027-08-27", "2027-08-31", "2027-09-03", "2027-09-07", "2027-09-10", "2027-09-14", "2027-09-17",
   "2027-09-21", "2027-09-24", "2027-09-28", "2027-10-01"
 ];
-export const EVENTS = USHUAIA_2027.map(date => ({ date, club: "Ushuaïa Ibiza", title: "Calvin Harris", artists: ["Calvin Harris"] }));
+export const EVENTS = [
+  /* DC10, New Year's Day 2027: Circoloco from 16:00 to 06:00, on sale on Resident Advisor (ra.co/events/2302885); line-up to be announced */
+  { date: "2027-01-01", club: "DC10", title: "Circoloco New Year's Day", artists: [] },
+  ...USHUAIA_2027.map(date => ({ date, club: "Ushuaïa Ibiza", title: "Calvin Harris", artists: ["Calvin Harris"] }))
+];
 /* the line-ups the clubs publish reach the agenda on their own: the mey-lineups Worker (tools/lineups-worker)
    reads the official pages every hour and serves them here. Empty until the Worker is deployed. */
 const LINEUPS_URL = "";
