@@ -127,7 +127,7 @@ export const FLEET = [
   { id: "catamaran-vela", type: "catamaran", name: "Catamarán a vela", photos: 4 },
   { id: "sunreef-70-yolo", type: "catamaran", name: "Sunreef 70 · Yolo", len: "22,72 m", pax: 12, night: 8, cabins: "4 camarotes", port: "Marina Botafoch", crew: "4 tripulantes", extra: "2 × 168 CV John Deere", incl: ["Neumática auxiliar", "Flybridge con zona de bar", "Sonido Hi-Fi Sonos", "Equipo de snorkel", "Paddle surf", "Wakeboard y esquí acuático", "Pesca"], toys: ["Seabob"], photos: 3, drop: [1] },
   // ---- motos de agua (shown on their own from the jet ski card; the boats fleet leaves them out) ----
-  { id: "sea-doo-rxt-x-300", type: "moto-agua", name: "Sea-Doo RXT-X 300", crew: "Guiada o con titulación", photos: 0, img: "data/services/moto-de-agua.webp" },
+  { id: "sea-doo-rxt-x-300", type: "moto-agua", name: "Sea-Doo RXT-X RS", crew: "Guiada o con titulación", photos: 1 },
   { id: "sea-doo-gtx-230", type: "moto-agua", name: "Sea-Doo GTX 230", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "230 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 1 },
   { id: "sea-doo-gtx-limited-300", type: "moto-agua", name: "Sea-Doo GTX Limited 300", len: "3,45 m", pax: 3, port: "Marina Botafoch", crew: "Guiada o con titulación", extra: "300 CV", incl: ["Nevera", "Audio Bluetooth"], photos: 3, drop: [2, 3] },
   { id: "sea-doo-rxp-x-rs", type: "moto-agua", name: "Sea-Doo RXP-X RS 325", pax: 2, crew: "Guiada o con titulación", extra: "325 CV", photos: 1 },
