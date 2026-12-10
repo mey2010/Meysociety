@@ -3737,6 +3737,8 @@ html.svc-page:not([data-theme="dark"]) .chef .chef__hint { display: none; }
 }
 .boat--stack .stack-card.is-cut .stack-card-content { background: radial-gradient(120% 90% at 50% 60%, #2a2580 0%, #0d0a38 70%); }
 .boat--stack .stack-card.is-cut img { object-fit: contain; padding: 6% 7%; box-sizing: border-box; }
+.boat--car .stack-card .stack-card-content { background: radial-gradient(120% 90% at 50% 60%, #2a2580 0%, #0d0a38 70%); }
+.boat--car .stack-card img { object-fit: contain; padding: 5% 6%; box-sizing: border-box; }
 .boat:not(.boat--villa) .boat__chips li { text-align: center !important; text-align-last: center; hyphens: none; -webkit-hyphens: none; }
 /* every cuisine in the same soft purple-to-pink pill (none picked out over the others) */
 .chef .chef__chips li, .chef .chef__chips li:nth-child(-n+5), html.svc-page:not([data-theme="dark"]) .chef .chef__chips li, html.svc-page:not([data-theme="dark"]) .chef .chef__chips li:nth-child(-n+5) {

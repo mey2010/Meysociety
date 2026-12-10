@@ -874,8 +874,6 @@ const SVC_TREE = [
     { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Tarida", icon: "villa2" }, { value: "villa-20", label: "Villa 20", icon: "villa2" } ] },
   { label: "Coches y motos", svc: "coches", children: [
     { value: "coches-all", label: "Ver toda la flota", icon: "car" },
-    { value: "coches-150", label: "Hasta 150 €/día", icon: "car" }, { value: "coches-300", label: "150 – 300 €/día", icon: "car2" },
-    { value: "coches-600", label: "300 – 600 €/día", icon: "car3" }, { value: "coches-lujo", label: "Más de 600 €/día", icon: "crown" },
     { value: "motos-scooter", label: "Motos y scooters", icon: "moto" } ] },
   { label: "Juguetes acuáticos", svc: "motos", children: [
     { value: "juguetes-all", label: "Ver todos los juguetes", icon: "jetski" },
@@ -1715,7 +1713,7 @@ const JET = "moto-agua", TOY = "juguete", VILLA = "villa", SOLO = [JET, TOY, VIL
 const BOATS = FLEET.filter(b => !SOLO.includes(b.type)), JETS = FLEET.filter(b => b.type === JET);
 const typeIcon = ty => ty === VILLA ? ICONS.villa : ty === JET || ty === TOY ? ICONS.jetski : ty === "coche" ? ICONS.car : ty === "transfer" ? ICONS.van : ICONS.boat;
 let ribbon = null, fleetCat = "all", fleetBase = BOATS, fleetList = BOATS;
-const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer", gloss: b.type === "transfer" }));   // jet skis are cut-outs: shown whole, not cropped
+const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche", gloss: b.type === "transfer" }));   // jet skis are cut-outs: shown whole, not cropped
 /* the back of a fleet card: what it is, the few facts that matter, and the next step */
 function fleetBack(b) {
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1874,7 +1872,7 @@ function closeVillaStack() { if (!villaStack) return; const { box, st, key } = v
 function openBoat(b) {
   if (b?.type === VILLA && window.__villaTours?.[b.id]) { closeFleet(); setTimeout(() => window.__villaTours[b.id](), 120); return; }   // a villa with a tour opens its own page; the others open their sheet with the photos
   if (b?.type === VILLA) return openVillaStack(b);   // the others open their photos as a stack
-  if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer"); sheet.classList.toggle("boat--villa", b.type === VILLA);
+  if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche"); sheet.classList.toggle("boat--villa", b.type === VILLA);
   const row = (label, v) => v ? `<div><dt>${t(label)}</dt><dd>${v}</dd></div>` : "";
   sheet.innerHTML = `<div class="boat__card">
     <button class="lightbox__close boat__close" type="button" data-close aria-label="${t("Cerrar")}">${ICONS.close}</button>
@@ -1916,7 +1914,8 @@ function openBoat(b) {
     boatStack = createStack(gal.querySelector(".boat__pile"), { images: list.map((k, i) => ({ src: i === 0 ? cardSrc(b) : fullSrc(b, k), alt: `${b.name}, ${t("foto")} ${i + 1}` })), visible: 4, spread: .55, depth: .5, radius: 20, threshold: 50, intro: !boatSwap,
       onChange: i => { gal.querySelector(".vstack__count").textContent = `${i + 1} / ${list.length}`; } });
     sharpenTop(gal, b, list[0]);
-    if (b.type === TOY) gal.querySelector(".stack-card")?.classList.add("is-cut");   // a toy's first photo is a cut-out: shown whole on a sea-blue card
+    if (b.type === TOY) gal.querySelector(".stack-card")?.classList.add("is-cut");
+    sheet.classList.toggle("boat--car", b.type === "coche");   // every car photo is a cut-out: each card shows the whole car on the dark card   // a toy's first photo is a cut-out: shown whole on a sea-blue card
   }
   requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
   renderBoatNav(b); prefetchNeighbours(b);
