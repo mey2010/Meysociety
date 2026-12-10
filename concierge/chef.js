@@ -16,7 +16,7 @@ const T = {
     kicker: "Chef privado · Ibiza",
     title: ["Alta cocina,", "donde tú estés."],
     lead: "Un chef privado que cocina lo que te apetezca, en tu villa o a bordo de tu barco. Llega con el producto del día, cocina, sirve y se va dejando la cocina impecable.",
-    cta: "Solicitar propuesta", cta2: "Pedir una propuesta de menú", close: "Cerrar", scroll: "Desliza",
+    cta: "Solicitar propuesta", cta2: "Solicitar propuesta de menú", close: "Cerrar", scroll: "Desliza",
     promise: [
       ["dish", "Lo que pidas", "Paellas, carnes a la brasa, pescado, cocina española, brasileña, japonesa… o lo que os apetezca en ese momento."],
       ["pin", "En tu villa o\ntu barco", "Se desplaza con todo lo necesario y cocina en tu cocina o en la del barco."],
@@ -47,7 +47,7 @@ const T = {
     kicker: "Private chef · Ibiza",
     title: ["Fine dining,", "wherever you are."],
     lead: "A private chef who cooks whatever you fancy, at your villa or on board your boat. He arrives with the day's produce, cooks, serves and leaves the kitchen spotless.",
-    cta: "Request a proposal", cta2: "Ask for a menu proposal", close: "Close", scroll: "Scroll",
+    cta: "Request a proposal", cta2: "Request a menu proposal", close: "Close", scroll: "Scroll",
     promise: [
       ["dish", "Whatever you ask for", "Paella, grilled meats, fish, Spanish, Brazilian, Japanese… or whatever you feel like on the night."],
       ["pin", "At your villa or\non your boat", "He brings everything needed and cooks in your kitchen or the boat's galley."],
@@ -78,7 +78,7 @@ const T = {
     kicker: "Chef privato · Ibiza",
     title: ["Alta cucina,", "ovunque tu sia."],
     lead: "Uno chef privato che cucina ciò che desideri, in villa o a bordo della tua barca. Arriva con il prodotto del giorno, cucina, serve e se ne va lasciando la cucina impeccabile.",
-    cta: "Richiedi una proposta", cta2: "Chiedi una proposta di menu", close: "Chiudi", scroll: "Scorri",
+    cta: "Richiedi una proposta", cta2: "Richiedi una proposta di menu", close: "Chiudi", scroll: "Scorri",
     promise: [
       ["dish", "Ciò che chiedi", "Paella, carni alla brace, pesce, cucina spagnola, brasiliana, giapponese… o ciò che vi va in quel momento."],
       ["pin", "In villa o\nin barca", "Si sposta con tutto il necessario e cucina nella tua cucina o in quella della barca."],
@@ -184,7 +184,7 @@ const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke
 export function initChefPage({ onBook } = {}) {
   let root = null, lastFocus = null;
   const tx = () => T[getLang()] || T.es;
-  const ctas = t => `<div class="chef__ctas"><button type="button" class="btn btn--primary btn--lg" data-chef="book">${esc(t.cta)}</button><button type="button" class="btn chef__ghost" data-chef="menu">${esc(t.cta2)}</button></div>`;
+  const ctas = t => `<div class="chef__ctas"><button type="button" class="btn btn--lg chef__blue" data-chef="menu">${esc(t.cta2)}</button></div>`;   // one button: ask for a menu proposal
   const build = () => {
     // on the light page (the dotted white background) the cover photo is not shown full-screen, so it joins the gallery
     const t = tx(), light = document.documentElement.dataset.theme !== "dark", shots = light ? PHOTOS : PHOTOS.slice(1);
@@ -197,6 +197,7 @@ export function initChefPage({ onBook } = {}) {
         ${ctas(t)}
         <p class="chef__hint" aria-hidden="true">${esc(t.scroll)}</p>
       </header>
+      <section class="chef__sec chef__gallery chef__gallery--top">${shots.slice(0, 3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>
       <section class="chef__sec chef__promise">
         <ul>${t.promise.map(([ic, h, p]) => `<li><i>${svg(ic)}</i><b>${esc(h).replace(/\n/g, "<br>")}</b><span>${esc(p)}</span></li>`).join("")}</ul>
       </section>
@@ -205,7 +206,7 @@ export function initChefPage({ onBook } = {}) {
         <h3>${esc(t.openH)}</h3><p class="chef__p">${esc(t.openP)}</p>
         <ul>${t.openPts.map(v => `<li><i>${svg("check")}</i><span>${esc(v)}</span></li>`).join("")}</ul>
       </section>
-      ${shots.length ? `<section class="chef__sec chef__gallery">${shots.map(([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`).join("")}</section>` : ""}
+      ${shots.length > 3 ? `<section class="chef__sec chef__gallery">${shots.slice(3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>` : ""}
       <section class="chef__sec chef__menu">
         <h3>${esc(t.menuH)}</h3><p class="chef__p">${esc(t.menuP)}</p>
         <ul class="chef__chips">${t.cuis.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
@@ -228,10 +229,6 @@ export function initChefPage({ onBook } = {}) {
       <section class="chef__sec chef__howS">
         <h3>${esc(t.howH)}</h3>
         <ol class="chef__how">${t.how.map(([h, p], i) => `<li><span class="chef__n">${i + 1}</span><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join("")}</ol>
-      </section>
-      <section class="chef__sec chef__vs">
-        <h3>${esc(t.vsH)}</h3>
-        <ul>${t.vs.map(v => `<li><i>${svg("check")}</i><span>${esc(v)}</span></li>`).join("")}</ul>
       </section>
       <section class="chef__sec chef__end">
         <div class="chef__combo"><p class="chef__combok">${esc(t.comboK)}</p><p class="chef__combop">${esc(t.comboP)}</p><button type="button" class="btn btn--primary btn--lg" data-chef="combo">${esc(t.barCombo)}</button></div>

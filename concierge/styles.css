@@ -4019,3 +4019,13 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
 @keyframes bnav-hint { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
 @media (prefers-reduced-motion: reduce) { .bnav__peek, .bnav__side { transition: none; } .bnav.is-hint .bnav__hint { animation: none; } }
 .boat__card.is-dragging, .boat__card.is-dragging * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+/* Alta cocina: one blue button, three dishes right under the first box, centred card titles */
+.chef__blue { color: #fff; background: linear-gradient(140deg, #2f6bff, var(--royal) 75%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 14px 30px -14px rgb(30 60 230 / .85); }
+.chef__blue:hover { background: linear-gradient(140deg, #3d78ff, #2630d0 75%); }
+.chef__blue:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.chef__gallery--top figure, .chef__gallery--top figure:nth-child(1), .chef__gallery--top figure:nth-child(2) { grid-column: span 2; }
+@media (max-width: 640px) { .chef__gallery--top figure:nth-child(3) { grid-column: span 2; aspect-ratio: 3 / 2; } }
+.chef__promise b, .chef__where b { text-align: center !important; text-align-last: center; }
+/* Formentera: the punctuality note sits centred under the check-in times */
+.fx__note { text-align: center !important; text-align-last: center; }

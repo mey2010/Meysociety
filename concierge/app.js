@@ -2874,3 +2874,19 @@ if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages 
     if (dx > 70 && Math.abs(dy) < dx * .5 && performance.now() - d.t < 800 && !getSelection()?.toString())
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); }, { passive: true, capture: true });
 }
+
+// The phone's own "back" (the iPhone edge swipe, Android's back gesture or button) closes the page or sheet that is
+// open and returns to where you were, instead of leaving the site: each open layer adds one step to the history.
+{ const OV = ".fleet, .boat, .lightbox, .chef, .fx, .vt, .dp, .qs, .logo-note, .modal, .dash, .admin";
+  const depth = () => [...document.querySelectorAll(OV)].filter(e => !e.hidden && e.getClientRects().length).length;
+  let pushed = 0, ignore = 0, queued = false;
+  const sync = () => { queued = false; const d = depth();
+    while (pushed < d) history.pushState({ meyLayer: ++pushed }, "");
+    if (pushed > d) { ignore++; history.go(d - pushed); pushed = d; } };
+  const later = () => { if (!queued) { queued = true; setTimeout(sync, 60); } };
+  new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
+  addEventListener("popstate", () => {
+    if (ignore) { ignore--; return; }
+    if (pushed > 0) { pushed--; document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); later(); }
+  });
+}
