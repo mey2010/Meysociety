@@ -4029,3 +4029,18 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
 .chef__promise b, .chef__where b { text-align: center !important; text-align-last: center; }
 /* Formentera: the punctuality note sits centred under the check-in times */
 .fx__note { text-align: center !important; text-align-last: center; }
+/* Alta cocina, the four promise cards: centred titles, justified descriptions that hyphenate instead of stretching gaps */
+.chef .chef__promise li span { text-align: justify !important; text-align-last: center; hyphens: auto !important; -webkit-hyphens: auto !important; word-spacing: -.02em; text-wrap: pretty; }
+.chef .chef__promise li b { text-align: center !important; text-align-last: center; text-wrap: balance; }
+/* on a phone the promise cards go full width: lines long enough to justify without gaps */
+@media (max-width: 640px) {
+  .chef .chef__promise ul { grid-template-columns: 1fr; gap: 12px; }
+  .chef .chef__promise li { padding: 20px 22px; }
+  .chef .chef__promise li span { max-width: 34ch; justify-self: center; }
+}
+@media (max-width: 640px) { .chef .chef__promise li b br { display: none; } }
+/* the back curtain: the menu's colour layers, full screen, sweeping left → right */
+.bwipe { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; visibility: hidden; overflow: hidden; contain: strict; }
+.bwipe i { position: absolute; inset: 0; transform: translateX(-101%); will-change: transform; backface-visibility: hidden; }
+.bwipe__top { background: var(--silver, #e9eaf3); }
+html[data-theme="dark"] .bwipe__top { background: #0d0a38; }

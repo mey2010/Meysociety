@@ -1891,7 +1891,7 @@ function openBoat(b) {
       <h3 id="boatName">${b.name}</h3>
       <p class="boat__note">${t(b.note || TYPE_NOTE[b.type] || "")}</p>
       <dl class="boat__specs">
-        ${row("Eslora", b.len)}${row("Personas de día", b.pax ? String(b.pax) : "")}${row("Para dormir a bordo", b.night ? `${b.night} ${t("personas")}` : "")}
+        ${row("Eslora", b.len)}${row(b.type === "coche" ? "Plazas" : "Personas de día", b.pax ? String(b.pax) : "")}${row("Para dormir a bordo", b.night ? `${b.night} ${t("personas")}` : "")}
         ${row("Camarotes", b.cabins && t(b.cabins))}${row("Tripulación", b.crew && t(b.crew))}${row("Ubicación", b.port && t(b.port))}${row("Motor", b.extra)}
       </dl>
       ${b.incl ? `<p class="boat__h">${t("Incluye")}</p><ul class="boat__chips">${b.incl.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}
@@ -1940,7 +1940,7 @@ function renderBoatNav(b) {
     <div class="bnav__pill"><button type="button" data-boat="-1" aria-label="${t("Anterior")}">${ICONS.left}</button>
       <span class="bnav__mid"><span class="bnav__count"><b>${i + 1}</b> / ${n}</span><span class="bnav__bar"><i style="width:${((i + 1) / n * 100).toFixed(1)}%"></i></span></span>
       <button type="button" data-boat="1" aria-label="${t("Siguiente")}">${ICONS.right}</button></div>
-    <p class="bnav__hint">${t("Desliza la ficha para ver otro barco")}</p></nav>`);
+    <p class="bnav__hint">${t(b.type === "coche" ? "Desliza la ficha para ver otro coche" : b.type === "moto-agua" ? "Desliza la ficha para ver otra moto" : "Desliza la ficha para ver otro barco")}</p></nav>`);
 }
 // the boats next to the open one get their photos ready beforehand, so stepping to them never shows a photo loading
 const warm = new Set();
@@ -2860,6 +2860,32 @@ if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages 
   }, 250));
 }
 
+// Going back (the phone's back gesture/button or a left → right swipe) plays the menu's own curtain: the logo's
+// violet and royal blue layers sweep across from the left, the page underneath closes while it is covered, and the
+// layers carry on out to the right. Only transforms move, so it stays on the compositor.
+const backWipe = (() => {
+  let el = null, busy = false, covered = false; const waiting = [];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const make = () => {
+    el = document.createElement("div"); el.className = "bwipe"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<i style="background:#ab50db"></i><i style="background:#1e24bb"></i><i class="bwipe__top"></i>';
+    document.body.appendChild(el);
+  };
+  const go = run => {
+    if (busy) { if (covered) run(); else waiting.push(run); return; }   // a second back while the curtain runs: close that layer too, still under cover
+    if (reduce.matches || !window.gsap) { run(); return; }
+    if (!el) make();
+    busy = true; const ls = [...el.children];
+    gsap.killTweensOf(ls); gsap.set(ls, { xPercent: -101 }); el.style.visibility = "visible";
+    const tl = gsap.timeline({ onComplete: () => { el.style.visibility = "hidden"; busy = covered = false; } });
+    ls.forEach((l, i) => tl.to(l, { xPercent: 0, duration: .38, ease: "power4.out" }, i * .06));
+    tl.add(() => { covered = true; run(); waiting.splice(0).forEach(f => f()); tl.pause(); requestAnimationFrame(() => requestAnimationFrame(() => tl.resume())); });   // close under cover, give the page two frames to settle
+    ls.slice().reverse().forEach((l, i) => tl.to(l, { xPercent: 101, duration: .42, ease: "power3.inOut" }, `>-${i ? .36 : 0}`));
+  };
+  go.busy = () => busy;
+  return go;
+})();
+
 // Swipe right to close: in any open service page or sheet, a finger moving left → right does what the × / Escape does.
 // Carousels, maps, galleries and fields that already use horizontal drags keep theirs; from the left edge it always works.
 { let s = null;
@@ -2872,7 +2898,7 @@ if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages 
   addEventListener("touchmove", e => { if (s && e.touches.length > 1) s = null; }, { passive: true, capture: true });
   addEventListener("touchend", e => { const d = s; s = null; if (!d) return; const t = e.changedTouches[0], dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (dx > 70 && Math.abs(dy) < dx * .5 && performance.now() - d.t < 800 && !getSelection()?.toString())
-      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); }, { passive: true, capture: true });
+      backWipe(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))); }, { passive: true, capture: true });
 }
 
 // The phone's own "back" (the iPhone edge swipe, Android's back gesture or button) closes the page or sheet that is
@@ -2880,13 +2906,13 @@ if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages 
 { const OV = ".fleet, .boat, .lightbox, .chef, .fx, .vt, .dp, .qs, .logo-note, .modal, .dash, .admin";
   const depth = () => [...document.querySelectorAll(OV)].filter(e => !e.hidden && e.getClientRects().length).length;
   let pushed = 0, ignore = 0, queued = false;
-  const sync = () => { queued = false; const d = depth();
+  const sync = () => { queued = false; if (backWipe.busy()) { later(); return; } const d = depth();
     while (pushed < d) history.pushState({ meyLayer: ++pushed }, "");
     if (pushed > d) { ignore++; history.go(d - pushed); pushed = d; } };
   const later = () => { if (!queued) { queued = true; setTimeout(sync, 60); } };
   new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
   addEventListener("popstate", () => {
     if (ignore) { ignore--; return; }
-    if (pushed > 0) { pushed--; document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); later(); }
+    if (pushed > 0) { pushed--; backWipe(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); later(); }); }
   });
 }
