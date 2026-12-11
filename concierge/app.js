@@ -560,7 +560,7 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     const fx = globalThis.makeDrape(cv.getContext("2d"), () => document.createElement("canvas"));
     fx.set(state()); post = m => fx.message(m);
     let lastDraw = 0;
-    (function loop(now) { if (!document.hidden && fx.state.visible !== false) { if (fx.scrolling(now)) fx.rest(); else if (now - lastDraw > 32) { lastDraw = now; fx.draw(now); }   /* drawn here (iPhone, Safari): it holds still while the page scrolls, so the scroll never waits for it */ } requestAnimationFrame(loop); })(performance.now());
+    (function loop(now) { if (!document.hidden && fx.state.visible !== false) { if (fx.scrolling(now) || now < (globalThis.__calmUntil || 0)) fx.rest(); else if (now - lastDraw > 32) { lastDraw = now; fx.draw(now); }   /* drawn here (iPhone, Safari): it holds still while the page scrolls, so the scroll never waits for it */ } requestAnimationFrame(loop); })(performance.now());
   };
   // the worker must say hello before the canvas is handed over, so a blocked or broken worker never costs the background
   /* Apple's engine (every browser on iPhone and iPad, the Claude app, Safari on the Mac) is kept on the in-page
@@ -1706,6 +1706,12 @@ document.addEventListener("langchange", () => { if (reviewsOn) mountReviews(); }
 // Data in fleet-data.js (from the operators' 2026 catalogue, without prices).
 const CAT_LABEL = Object.fromEntries(FLEET_TYPES);
 const fleet = document.getElementById("fleet"), fleetInfo = document.getElementById("fleetInfo"), fleetChips = document.getElementById("fleetChips"), fleetMore = document.getElementById("fleetMore");
+/* while a fleet carousel or sheet is being swiped (and while it glides to rest), the dotted background holds its
+   picture instead of redrawing: on iPhone it is drawn on the same thread, and the swipe gets every frame to itself */
+{ const calm = () => { globalThis.__calmUntil = performance.now() + 1400; };
+  for (const ev of ["touchstart", "touchmove", "pointerdown", "pointermove", "wheel", "keydown", "click"]) {
+    fleet.addEventListener(ev, e => { if (ev !== "pointermove" || e.buttons) calm(); }, { passive: true, capture: true });
+    document.addEventListener(ev, e => { if (e.target.closest?.(".boat")) calm(); }, { passive: true, capture: true }); } }
 document.getElementById("fleetClose").innerHTML = ICONS.close;
 document.getElementById("fleetPrev").innerHTML = ICONS.left; document.getElementById("fleetNext").innerHTML = ICONS.right;
 const cardSrc = b => blobPick(b.img || `data/fleet/card/${b.id}.webp`), fullSrc = (b, k) => blobPick(`data/fleet/4k/${b.id}-${k}.webp`);

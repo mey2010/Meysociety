@@ -202,7 +202,6 @@ export function initTransferPage({ onSend, compact = false } = {}) {
           <label><span>${esc(t.kids)}</span><input name="kids" type="number" min="0" max="6" value="0" inputmode="numeric"></label>
           <label><span>${esc(t.name)}</span><input name="name" autocomplete="name"></label>
           <label class="tr__w2"><span>${esc(t.notes)}</span><textarea name="notes" rows="2"></textarea></label>
-          <p class="tr__sug tr__w2" aria-live="polite"></p>
           <p class="tr__err tr__w2" role="alert" hidden>${esc(t.need)}</p>
           <button type="submit" class="btn btn--primary btn--lg tr__w2">${esc(t.send)}</button>
         </form>`;
@@ -252,7 +251,7 @@ export function initTransferPage({ onSend, compact = false } = {}) {
     const fit = sizeFor(pax, bags), n = fit && preset >= fit ? preset : fit;   // the size picked in the menu, unless the group has outgrown it
     // the actual vehicle: the smallest of ours that takes the group (and its bags)
     const van = n && FLEET.filter(v => v.type === "transfer" && v.pax >= n).sort((x, y) => x.pax - y.pax)[0];
-    root.querySelector(".tr__sug").innerHTML = `<i aria-hidden="true"></i>${esc(van ? t.sug(van.name) : n ? t.sug(t.sizes[n]) : t.sugMany)}`;
+    const sg = root.querySelector(".tr__sug"); if (sg) sg.innerHTML = `<i aria-hidden="true"></i>${esc(van ? t.sug(van.name) : n ? t.sug(t.sizes[n]) : t.sugMany)}`;
     return n;
   }
   // extra trips: the same essentials as the first one, as many as the client needs (another day, another time)
@@ -280,7 +279,7 @@ export function initTransferPage({ onSend, compact = false } = {}) {
       if (!v("from") || !v("to") || !v("date")) { const er = root.querySelector(".tr__err"); er.textContent = t.need; er.hidden = false; f[!v("from") ? "from" : !v("to") ? "to" : "date"].focus(); return; }
       const n = suggest();
       const lines = [t.msg, `${t.from}: ${v("from")}`, `${t.to}: ${v("to")}`, `${t.date}: ${v("date")}${v("time") ? " · " + v("time") : ""}`,
-        `${t.pax}: ${v("pax")} · ${t.bags}: ${v("bags")}`, n ? t.sug(t.sizes[n]) : t.sugMany,
+        `${t.pax}: ${v("pax")} · ${t.bags}: ${v("bags")}`,
         v("flight") && `${t.flight.replace(/ \(.*\)/, "")}: ${v("flight")}`,
         f.ret.checked && `${t.ret}: ${t.yes}${v("rdate") ? " · " + v("rdate") : ""}${v("rtime") ? " · " + v("rtime") : ""}`,
         +v("kids") > 0 && `${t.kids}: ${v("kids")}`, v("notes") && `${t.notes.replace(/ \(.*\)/, "")}: ${v("notes")}`, v("name") && `${t.name}: ${v("name")}`].filter(Boolean);

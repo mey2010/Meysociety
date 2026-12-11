@@ -9,7 +9,7 @@ import { pick } from "./fleet-blob.js";
 // dish photos, in order: the first is the cover. [path, caption key]
 const BAR = ["data/services/chef-cocktail.webp", "data/services/chef-cocktail-2.webp"];   // the bartender block: two cocktails, nothing around them
 const PHOTOS = [["data/services/chef-carne.webp", "meat"], ["data/services/chef-paella.webp", "paella"], ["data/services/chef-espana.webp", "spain"],
-  ["data/services/chef-brasil.webp", "brazil"], ["data/services/chef-pescado.webp", "fish"], ["data/services/chef-carrillada.webp", "cheek"], ["data/services/chef-degustacion.webp", "tasting"]];
+  ["data/services/chef-brasil.webp", "brazil"], ["data/services/chef-pescado.webp", "fish"], ["data/services/chef-carrillada.webp", "cheek"]];
 
 const T = {
   es: {
