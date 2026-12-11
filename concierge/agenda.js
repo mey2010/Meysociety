@@ -308,7 +308,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   ];
   const PASTEL = ["#e4defe", "#d9ecfa", "#f1dcfb", "#dcdffe"];   // the logo's violet, cyan, magenta and royal blue, as pastels
   root.innerHTML = `<div class="wrap ag">
-    <header class="sec__head ag__head"><p class="eyebrow ag__eyebrow"></p><h2 class="display display--md"><span class="ag__title"></span> <em class="ag__em"></em></h2><p class="lede lede--dark ag__lede"></p></header>
+    <header class="sec__head ag__head"><p class="eyebrow ag__eyebrow"></p><h2 class="display display--md"><span class="ag__title"></span><br><em class="ag__em"></em></h2><p class="lede lede--dark ag__lede"></p></header>
     <div class="ag__search" role="group" hidden>
       <label><span class="ag__l-from"></span><input type="date" data-f="from"></label>
       <label><span class="ag__l-to"></span><input type="date" data-f="to"></label>
