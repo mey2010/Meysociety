@@ -22,8 +22,46 @@ Las fichas de los setups ganadores están en [`ESTRATEGIAS.md`](ESTRATEGIAS.md).
 | `results/` | Salidas de Lab: `results.json`, `leaderboard.csv`, trades fuera de muestra |
 | `cbot/GoldShield/` | El cBot para cTrader (C#): `GoldShieldBot.cs`, `Shield.cs`, `Setups.cs`, `SetupCore.cs`, `Modes.cs` |
 | `cbot/GoldShield.Tests/` | Tests de Shield y de paridad Python ↔ C# (`dotnet test`) |
+| `cbot/EngulfingAlert/` | Asistente que avisa de velas envolventes en XAUUSD (5m, 15m, 1h, 4h); no opera |
+| `cbot/EngulfingAlert.Tests/` | Tests de la regla de la envolvente (`dotnet test`) |
 | `journal/` | Hive Journal: app de registro de operaciones con sincronización con cTrader (ver `journal/README.md`) |
 | `data/` | Datos descargados (no se suben; se regeneran con los scripts) |
+
+## Asistente de velas envolventes (EngulfingAlert)
+
+Avisa, sin operar, cada vez que **cierra** una vela envolvente en XAUUSD en **5m, 15m, 1h y 4h**
+(cada temporalidad se puede apagar). Corre en cTrader con las velas de tu bróker, así que lo que
+avisa es lo mismo que ves en tu gráfico.
+
+**Regla** (`cbot/EngulfingAlert/EngulfingCore.cs`), comparando la vela que cerró con la anterior:
+
+| | Máximo | Mínimo | Cuerpo |
+|---|---|---|---|
+| Alcista | mayor que el máximo anterior | menor que el mínimo anterior | cierre > apertura |
+| Bajista | mayor que el máximo anterior | menor que el mínimo anterior | cierre < apertura |
+
+"Mayor/menor" es estricto: un máximo o mínimo igual no cuenta. Una vela sin cuerpo no avisa.
+
+**Cuándo avisa:** con el primer tick de la vela siguiente (en el oro, menos de un segundo después
+del cierre). Avisa por ventana emergente + sonido en cTrader, por Telegram y, si querés, por email.
+
+**Instalación (unos 5 minutos):**
+
+1. **Telegram** (para recibirlo en el celular): en Telegram, hablale a `@BotFather`, mandá
+   `/newbot` y guardá el *token*. Después mandale cualquier mensaje a tu bot nuevo y abrí
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` en el navegador: tu *chat id* es el número
+   de `"chat":{"id": ...}`.
+2. **cBot:** en cTrader Desktop, *Algo* → *New cBot* → `EngulfingAlert`. Pegar
+   `EngulfingCore.cs` y `EngulfingAlertBot.cs` (como dos archivos del proyecto o uno tras otro
+   en el mismo archivo) → *Build*.
+3. **Instancia:** agregarla sobre **XAUUSD** (el timeframe del gráfico da igual), cargar token y
+   chat id en el grupo *Telegram* y darle *Start*. Al arrancar manda "✅ EngulfingAlert activo"
+   a Telegram: si no llega, el log dice por qué.
+4. **Dejarlo corriendo 24/5:** cTrader Cloud (*Run in cloud*) o un VPS / PC con cTrader abierto.
+   Si la PC se apaga, no hay avisos.
+
+El log muestra a qué hora abrió la última vela de 4h: las velas de 4h siguen el horario de tu
+bróker, igual que tu gráfico.
 
 ## Reproducir la investigación
 
