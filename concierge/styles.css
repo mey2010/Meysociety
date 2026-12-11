@@ -4092,3 +4092,15 @@ html.svc-page:not([data-theme="dark"]) .tr__title em { font-style: normal; backg
 .sig__title em { background: var(--grad-ink-dark); -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* "Lo que celebras, a la altura de Ibiza." all in the headline's black (owner's comment) */
 html .occs__title em { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+
+/* intro sign: the glow/reflection of "MΞY SOCIΞTY." in the "Ver servicios" button blue */
+.signal .ch.on { text-shadow: 0 0 2px rgb(47 107 255 / .5), 0 0 14px rgb(47 107 255 / .7), 0 0 34px rgb(47 91 255 / .5), 0 0 70px rgb(30 36 187 / .35); }
+html[data-theme="dark"] .signal .ch.on { color: #f7f8ff; text-shadow: 0 0 4px #fff, 0 0 12px rgb(61 120 255 / .95), 0 0 28px rgb(47 107 255 / .75), 0 0 52px rgb(30 36 187 / .9), 0 0 90px rgb(47 91 255 / .6); }
+.signal .ch.dim { text-shadow: 0 0 8px rgb(47 107 255 / .35); }
+.signal .ch.pass { animation-name: ch-pass-blue; }
+@keyframes ch-pass-blue {
+  0% { text-shadow: 0 0 4px #fff, 0 0 16px rgb(61 120 255), 0 0 38px rgb(47 107 255 / .9), 0 0 80px rgb(30 36 187 / .8); filter: brightness(1.5); }
+  10% { opacity: .35; } 18% { opacity: 1; } 28% { opacity: .55; } 36% { opacity: 1; }
+  40% { text-shadow: 0 0 4px #fff, 0 0 16px rgb(47 107 255), 0 0 40px rgb(47 91 255 / .9), 0 0 84px rgb(30 36 187 / .8); filter: brightness(1.35); }
+  70% { text-shadow: 0 0 3px #fff, 0 0 14px rgb(47 107 255 / .8), 0 0 34px rgb(47 91 255 / .6), 0 0 70px rgb(30 36 187 / .5); filter: brightness(1.15); }
+}
