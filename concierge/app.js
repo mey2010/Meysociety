@@ -1005,6 +1005,12 @@ function scrollToEl(el, smooth = !REDUCED) {
   if (!el) return; let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
   const top = Math.max(0, y - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0));
   if (smooth) fastScroll(top); else scrollTo({ top, behavior: "auto" });
+  /* inside the Claude app (and some other hosts) the page sits in a frame that the host scrolls, not the page itself:
+     there scrolling the window does nothing, so if the target did not arrive at the top the element is brought into
+     view directly, which also moves the host around the frame (as a plain "#contacto" link does) */
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const check = () => { const r = el.getBoundingClientRect().top; if (Math.abs(r - margin) > 24) el.scrollIntoView({ block: "start", behavior: "instant" }); };
+  requestAnimationFrame(() => requestAnimationFrame(check)); setTimeout(check, 450);
 }
 /* a button that leads to another part of the page goes straight there: one instant jump, the page in between is
    never scrolled through. Snapping is switched off for that one jump so the services snap cannot pull it back. */
@@ -2731,7 +2737,8 @@ document.addEventListener("click", e => { if (!e.target.closest("[data-goto-club
   const row = document.querySelector("#agenda .ag__featwrap"); if (!row) return scrollToEl(document.getElementById("agenda"));
   row.querySelector(".ag__feat").scrollLeft = 0;   // from the first club
   const y = row.getBoundingClientRect().top + scrollY - Math.max(96, (innerHeight - row.offsetHeight) / 2);   // centred, clear of the header
-  REDUCED ? scrollTo({ top: y, behavior: "auto" }) : fastScroll(Math.max(0, y)); });
+  REDUCED ? scrollTo({ top: y, behavior: "auto" }) : fastScroll(Math.max(0, y));
+  setTimeout(() => { const r = row.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) row.scrollIntoView({ block: "center", behavior: "instant" }); }, 80); });   // in a host-scrolled frame (Claude app)
 /* service card photos: decoded ahead, in idle time, so a card never slides in half-drawn */
 { const warm = () => document.querySelectorAll(".stack__media img").forEach(im => { if (im.complete && im.naturalWidth) im.decode?.().catch(() => {}); else im.addEventListener("load", () => im.decode?.().catch(() => {}), { once: true }); });
   (window.requestIdleCallback || (f => setTimeout(f, 600)))(warm, { timeout: 2500 }); }
