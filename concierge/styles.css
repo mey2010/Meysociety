@@ -3737,8 +3737,17 @@ html.svc-page:not([data-theme="dark"]) .chef .chef__hint { display: none; }
 }
 .boat--stack .stack-card.is-cut .stack-card-content { background: radial-gradient(120% 90% at 50% 60%, #2a2580 0%, #0d0a38 70%); }
 .boat--stack .stack-card.is-cut img { object-fit: contain; padding: 6% 7%; box-sizing: border-box; }
-.boat--car .stack-card .stack-card-content { background: radial-gradient(120% 90% at 50% 60%, #2a2580 0%, #0d0a38 70%); }
-.boat--car .stack-card img { object-fit: contain; padding: 5% 6%; box-sizing: border-box; }
+/* cars: the cut-out on the same iridescent pearl as the page's panels (owner's request), dark ink for the tag */
+:root { --car-pearl: radial-gradient(120% 80% at 0% 0%, rgb(171 80 219 / .20), transparent 55%),
+    radial-gradient(110% 90% at 100% 15%, rgb(120 199 228 / .28), transparent 55%),
+    radial-gradient(120% 90% at 85% 100%, rgb(232 150 214 / .24), transparent 60%),
+    radial-gradient(90% 70% at 10% 100%, rgb(30 36 187 / .10), transparent 60%),
+    linear-gradient(160deg, #fdfcff 0%, #f3f0fb 45%, #eef3fb 100%); }
+.boat--car .stack-card .stack-card-content { background: var(--car-pearl); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(171 80 219 / .16); }
+.ribbon__card--pearl .ribbon__face { background: var(--car-pearl); }
+.ribbon__card--pearl img { filter: drop-shadow(0 10px 8px rgb(18 16 46 / .2)); }
+.ribbon__card--pearl .ribbon__tag { color: #12102e; background: rgb(255 255 255 / .72); box-shadow: inset 0 0 0 1px rgb(171 80 219 / .22); }
+.boat--car .stack-card img { object-fit: contain; padding: 5% 6%; box-sizing: border-box; filter: drop-shadow(0 12px 10px rgb(18 16 46 / .2)); }
 .boat:not(.boat--villa) .boat__chips li { text-align: center !important; text-align-last: center; hyphens: none; -webkit-hyphens: none; }
 /* every cuisine in the same soft purple-to-pink pill (none picked out over the others) */
 .chef .chef__chips li, .chef .chef__chips li:nth-child(-n+5), html.svc-page:not([data-theme="dark"]) .chef .chef__chips li, html.svc-page:not([data-theme="dark"]) .chef .chef__chips li:nth-child(-n+5) {

@@ -1713,7 +1713,7 @@ const JET = "moto-agua", TOY = "juguete", VILLA = "villa", SOLO = [JET, TOY, VIL
 const BOATS = FLEET.filter(b => !SOLO.includes(b.type)), JETS = FLEET.filter(b => b.type === JET);
 const typeIcon = ty => ty === VILLA ? ICONS.villa : ty === JET || ty === TOY ? ICONS.jetski : ty === "coche" ? ICONS.car : ty === "transfer" ? ICONS.van : ICONS.boat;
 let ribbon = null, fleetCat = "all", fleetBase = BOATS, fleetList = BOATS;
-const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche", gloss: b.type === "transfer" }));   // jet skis are cut-outs: shown whole, not cropped
+const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche", gloss: b.type === "transfer", pearl: b.type === "coche" }));   // jet skis are cut-outs: shown whole, not cropped
 /* the back of a fleet card: what it is, the few facts that matter, and the next step */
 function fleetBack(b) {
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
