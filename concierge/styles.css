@@ -4090,3 +4090,5 @@ html:not([data-theme="dark"]) :is(.sec--light, .sec--mist, .hero, .sec--drape) .
 html:not([data-theme="dark"]) .occs__title em,
 html.svc-page:not([data-theme="dark"]) .tr__title em { font-style: normal; background: var(--grad-ink); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .sig__title em { background: var(--grad-ink-dark); -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* "Lo que celebras, a la altura de Ibiza." all in the headline's black (owner's comment) */
+html .occs__title em { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; }
