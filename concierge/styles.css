@@ -4069,9 +4069,9 @@ html[data-theme="dark"] .bwipe__top { background: #0d0a38; }
    Filled buttons: the chef's vivid blue. The button beside one (white or outlined, e.g. "Ver flota" next to
    "Ver disponibilidad") keeps its own face and takes the same blue as its outline and text. */
 html .svc-ribbon__btns .btn--glass { background: var(--btn-blue) !important; box-shadow: var(--btn-blue-shadow) !important; color: #fff !important; }
-html:not([data-theme="dark"]) .svc-ribbon__over .svc-ribbon__btns .btn--primary { color: var(--btn-blue-line) !important; box-shadow: inset 0 0 0 1.5px var(--btn-blue-line) !important; }
+html:not([data-theme="dark"]) .svc-ribbon__over .svc-ribbon__btns .btn--primary { color: #000 !important; box-shadow: inset 0 0 0 1.5px var(--btn-blue-line) !important; }
 html:not([data-theme="dark"]) .btn.btn--ghost, html:not([data-theme="dark"]) .btn.ag__ghost, html:not([data-theme="dark"]) .btn.pl__ghost, html:not([data-theme="dark"]) .btn.btn--glass:not(.svc-ribbon__btns .btn--glass) {
-  color: var(--btn-blue-line); box-shadow: inset 0 0 0 1.5px var(--btn-blue-line), 0 10px 22px -14px rgb(30 60 230 / .45); }
+  color: #000; box-shadow: inset 0 0 0 1.5px var(--btn-blue-line), 0 10px 22px -14px rgb(30 60 230 / .45); }
 html:not([data-theme="dark"]) .btn.btn--ghost:hover, html:not([data-theme="dark"]) .btn.ag__ghost:hover, html:not([data-theme="dark"]) .btn.pl__ghost:hover, html:not([data-theme="dark"]) .btn.btn--glass:not(.svc-ribbon__btns .btn--glass):hover {
   box-shadow: inset 0 0 0 1.5px var(--btn-blue-line), 0 14px 26px -14px rgb(30 60 230 / .6); }
 /* on the dark client area (login, dashboard, admin): the sign-in buttons are filled blue; the others keep white
