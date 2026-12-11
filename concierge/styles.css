@@ -4079,3 +4079,14 @@ html:not([data-theme="dark"]) .btn.btn--ghost:hover, html:not([data-theme="dark"
 html .modal .btn.btn--glass[type="submit"] { color: #fff !important; background: var(--btn-blue) !important; box-shadow: var(--btn-blue-shadow) !important; }
 html .modal .btn.btn--glass[type="submit"]:hover { background: var(--btn-blue-up) !important; box-shadow: var(--btn-blue-shadow-up) !important; }
 html:not([data-theme="dark"]) .dash .btn.btn--glass, html:not([data-theme="dark"]) .modal .btn.btn--glass:not([type="submit"]) { color: #fff !important; box-shadow: inset 0 0 0 1.5px #5b86ff, 0 10px 22px -14px rgb(0 0 0 / .5) !important; }
+
+/* ---- two-colour headlines (owner's request): the second part takes the chef's gradient, blue → violet → sky ----
+   On light sections exactly the chef's colours; on the navy sections the same gradient a few steps brighter, so it
+   still reads (the deep blue would disappear on navy). Each line of a wrapped phrase carries the whole gradient. */
+:root { --grad-ink: linear-gradient(100deg, #1e24bb, #ab50db 60%, #78c7e4);
+        --grad-ink-dark: linear-gradient(100deg, #8b95ff, #c98af2 55%, #8fdcf2); }
+.display em, .tr__title em { font-style: normal; background: var(--grad-ink-dark); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+html:not([data-theme="dark"]) :is(.sec--light, .sec--mist, .hero, .sec--drape) .display em,
+html:not([data-theme="dark"]) .occs__title em,
+html.svc-page:not([data-theme="dark"]) .tr__title em { font-style: normal; background: var(--grad-ink); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sig__title em { background: var(--grad-ink-dark); -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
