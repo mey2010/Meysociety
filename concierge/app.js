@@ -1713,7 +1713,7 @@ const JET = "moto-agua", TOY = "juguete", VILLA = "villa", SOLO = [JET, TOY, VIL
 const BOATS = FLEET.filter(b => !SOLO.includes(b.type)), JETS = FLEET.filter(b => b.type === JET);
 const typeIcon = ty => ty === VILLA ? ICONS.villa : ty === JET || ty === TOY ? ICONS.jetski : ty === "coche" ? ICONS.car : ty === "transfer" ? ICONS.van : ICONS.boat;
 let ribbon = null, fleetCat = "all", fleetBase = BOATS, fleetList = BOATS;
-const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche", gloss: b.type === "transfer", pearl: b.type === "coche" }));   // jet skis are cut-outs: shown whole, not cropped
+const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche", gloss: b.type === "transfer", pearl: b.type === "coche" || b.type === JET || b.type === TOY }));   // jet skis are cut-outs: shown whole, not cropped
 /* the back of a fleet card: what it is, the few facts that matter, and the next step */
 function fleetBack(b) {
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1872,7 +1872,7 @@ function closeVillaStack() { if (!villaStack) return; const { box, st, key } = v
 function openBoat(b) {
   if (b?.type === VILLA && window.__villaTours?.[b.id]) { closeFleet(); setTimeout(() => window.__villaTours[b.id](), 120); return; }   // a villa with a tour opens its own page; the others open their sheet with the photos
   if (b?.type === VILLA) return openVillaStack(b);   // the others open their photos as a stack
-  if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche"); sheet.classList.toggle("boat--villa", b.type === VILLA);
+  if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche"); sheet.classList.toggle("boat--villa", b.type === VILLA); sheet.classList.toggle("boat--pearl", b.type === "coche" || b.type === JET || b.type === TOY);   /* cars, jet skis and toys: their cut-outs on the page's pearl */
   const row = (label, v) => v ? `<div><dt>${t(label)}</dt><dd>${v}</dd></div>` : "";
   sheet.innerHTML = `<div class="boat__card">
     <button class="lightbox__close boat__close" type="button" data-close aria-label="${t("Cerrar")}">${ICONS.close}</button>
@@ -2905,6 +2905,9 @@ const backWipe = (() => {
 { const OV = ".fleet, .boat, .lightbox, .chef, .fx, .vt, .dp, .qs, .logo-note, .modal, .dash, .admin";
   const depth = () => [...document.querySelectorAll(OV)].filter(e => !e.hidden && e.getClientRects().length).length;
   let pushed = 0, ignore = 0, queued = false;
+  // stepping back through these layers must never move the page: the browser would otherwise put back the scroll of
+  // the moment the layer opened, undoing a jump (e.g. "Ver disponibilidad" taking you to the form)
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   const sync = () => { queued = false; if (backWipe.busy()) { later(); return; } const d = depth();
     while (pushed < d) history.pushState({ meyLayer: ++pushed }, "");
     if (pushed > d) { ignore++; history.go(d - pushed); pushed = d; } };

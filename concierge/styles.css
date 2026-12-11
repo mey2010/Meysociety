@@ -4055,3 +4055,10 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
 .bwipe i { position: absolute; inset: 0; transform: translateX(-101%); will-change: transform; backface-visibility: hidden; }
 .bwipe__top { background: var(--silver, #e9eaf3); }
 html[data-theme="dark"] .bwipe__top { background: #0d0a38; }
+
+/* jet skis and water toys: the same pearl as the cars (owner's request) */
+.boat--pearl .boat__main { background: var(--car-pearl); box-shadow: 0 26px 50px -30px rgb(13 10 56 / .45), inset 0 0 0 1px rgb(171 80 219 / .16); }
+.boat--pearl .boat__main::before { display: none; }
+.boat--pearl .boat__main img { filter: drop-shadow(0 12px 10px rgb(18 16 46 / .2)); }
+.boat--pearl.boat--stack .stack-card.is-cut .stack-card-content { background: var(--car-pearl); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(171 80 219 / .16); }
+.boat--pearl.boat--stack .stack-card.is-cut img { filter: drop-shadow(0 12px 10px rgb(18 16 46 / .2)); }
