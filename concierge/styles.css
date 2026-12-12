@@ -4113,3 +4113,6 @@ html:not([data-theme="dark"]) .chef :is(.chef__lead, .chef__p, .chef__note, .che
 .chef .chef__open li { display: flex; justify-content: flex-start; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 20px; text-align: left !important; text-align-last: auto !important; }
 .chef .chef__open li i { flex: none; }
 .chef .chef__open li span { flex: 1; text-align: left !important; text-align-last: auto !important; hyphens: none; word-spacing: normal; line-height: 1.4; }
+
+/* chef: the four "Lo que pidas…" cards and the three "Tu villa / tu barco…" cards: centred text, never justified */
+.chef :is(.chef__promise, .chef__where) li :is(b, span) { text-align: center !important; text-align-last: center !important; hyphens: none; word-spacing: normal; text-wrap: balance; }
