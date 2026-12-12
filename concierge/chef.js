@@ -19,7 +19,7 @@ const T = {
     cta: "Solicitar propuesta", cta2: "Solicitar propuesta de menú", close: "Cerrar", scroll: "Desliza",
     promise: [
       ["dish", "Lo que pidas", "Paellas, carnes a la brasa, pescado, cocina española, brasileña, japonesa… o lo que os apetezca en ese momento."],
-      ["pin", "En tu villa o\ntu barco", "Se desplaza con todo lo necesario y cocina en tu cocina o en la del barco."],
+      ["pin", "En tu villa o\nen tu barco", "Se desplaza con todo lo necesario y cocina en tu cocina o en la del barco."],
       ["basket", "Compra, cocina y sirve", "Producto fresco comprado ese mismo día. Vosotros solo os sentáis a la mesa."],
       ["spark", "Lo deja todo limpio", "Recoge la mesa, los restos y la cocina. Cuando se va, no queda rastro: solo el recuerdo de la cena."],
     ],
