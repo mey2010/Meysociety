@@ -198,7 +198,7 @@ export function initChefPage({ onBook } = {}) {
         ${ctas(t)}
         <p class="chef__hint" aria-hidden="true">${esc(t.scroll)}</p>
       </header>
-      <section class="chef__sec chef__gallery chef__gallery--top">${shots.slice(0, 3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>
+      <section class="chef__sec chef__gallery">${shots.slice(0, 3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>
       <section class="chef__sec chef__promise">
         <ul>${t.promise.map(([ic, h, p]) => `<li><i>${svg(ic)}</i><b>${esc(h).replace(/\n/g, " <br>")}</b><span>${esc(p)}</span></li>`).join("")}</ul>
       </section>
@@ -207,7 +207,7 @@ export function initChefPage({ onBook } = {}) {
         <h3>${esc(t.openH)}</h3><p class="chef__p">${esc(t.openP)}</p>
         <ul>${t.openPts.map(v => `<li><i>${svg("check")}</i><span>${esc(v)}</span></li>`).join("")}</ul>
       </section>
-      ${shots.length > 3 ? `<section class="chef__sec chef__gallery">${shots.slice(3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>` : ""}
+      ${shots.length > 3 ? `<section class="chef__sec chef__gallery chef__gallery--top">${shots.slice(3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>` : ""}
       <section class="chef__sec chef__menu">
         <h3>${esc(t.menuH)}</h3><p class="chef__p">${esc(t.menuP)}</p>
         <ul class="chef__chips">${t.cuis.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
