@@ -66,6 +66,7 @@ describe('sincronización con varias cuentas (servidor simulado)', () => {
     expect(byId['2'].error).toBeUndefined() // demo → CANT_ROUTE → live → OK
     expect(byId['4'].error).toBeUndefined()
     expect(byId['3'].error).toMatch(/no da acceso/)
+    expect(byId['3'].error).toMatch(/autorizar la cuenta · servidor demo y live · CANT_ROUTE_REQUEST/)
     expect((await db.trades.toArray()).length).toBe(3)
     // la cuenta 2 queda marcada como live para la próxima vez
     expect((await db.accounts.get('acc2'))!.isLive).toBe(true)

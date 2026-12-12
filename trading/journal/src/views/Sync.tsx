@@ -50,6 +50,7 @@ export function Sync({ onSync, syncing, status }: { onSync: () => void; syncing:
           <h3>Estado</h3>
           <div className="stack" style={{ gap: 10 }}>
             <div className="row between"><span className="muted">Cuentas vinculadas</span><b>{linked.length}</b></div>
+            <div className="row between"><span className="muted">Versión de la app</span><b>{__BUILD__}</b></div>
             <div className="row between"><span className="muted">Última sincronización</span><b>{lastSync ? fmtDateTime(lastSync) : 'nunca'}</b></div>
             <label className="row" style={{ cursor: 'pointer' }}>
               <input type="checkbox" checked={c.autoSync} onChange={async (e) => { const n = { ...c, autoSync: e.target.checked }; setC(n); await saveCreds(n) }} style={{ width: 18, height: 18, accentColor: 'var(--honey)' }} />

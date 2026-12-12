@@ -468,13 +468,28 @@ export function friendlySyncError(e: unknown, triedBoth: boolean) {
 }
 
 /** Sincroniza una cuenta ya autorizada en la conexión `c`. */
+/** Error con el paso en que ocurrió, para poder diagnosticar a distancia. */
+export class StepError extends Error {
+  step: string
+  cause: unknown
+  constructor(step: string, cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause))
+    this.step = step
+    this.cause = cause
+  }
+}
+const step = async <T>(name: string, fn: () => Promise<T>): Promise<T> => {
+  try { return await fn() } catch (e) { throw e instanceof StepError ? e : new StepError(name, e) }
+}
+const rootCause = (e: unknown) => (e instanceof StepError ? e.cause : e)
+
 async function syncOne(c: CTraderClient, acc: Account, onStatus: (s: string) => void): Promise<SyncResult> {
   const id = acc.ctidTraderAccountId!
-  const names = await c.symbolNames(id)
+  const names = await step('leer símbolos', () => c.symbolNames(id))
   const from = syncStart(acc)
-  const deals = await c.deals(id, from, Date.now() + 60000, (p) => onStatus(`Descargando operaciones de ${acc.name}… ${Math.round(p * 100)}%`))
+  const deals = await step('descargar historial', () => c.deals(id, from, Date.now() + 60000, (p) => onStatus(`Descargando operaciones de ${acc.name}… ${Math.round(p * 100)}%`)))
   const built = buildTrades(deals)
-  const lots = await c.lotSizes(id, [...new Set(built.map((b) => b.symbolId))])
+  const lots = await step('leer lotes', () => c.lotSizes(id, [...new Set(built.map((b) => b.symbolId))]))
   onStatus(`Leyendo stop loss y take profit de ${acc.name}…`)
   let prot = new Map<number, Protection>()
   try {
@@ -483,7 +498,7 @@ async function syncOne(c: CTraderClient, acc: Account, onStatus: (s: string) => 
     if (!(e instanceof CTraderError)) throw e // si cTrader no da órdenes, se sigue sin SL/TP
   }
   const r = await upsertTrades(acc, built, names, lots, prot)
-  const tr = await c.trader(id)
+  const tr = await step('leer balance', () => c.trader(id))
   const patch: Partial<Account> = { lastSyncAt: Date.now(), brokerBalance: tr.balance, traderLogin: tr.traderLogin ?? acc.traderLogin, isLive: acc.isLive }
   if (acc.autoSetup) {
     const all = await db.trades.where('accountId').equals(acc.id).toArray()
@@ -522,13 +537,13 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
       pending.set(live, [])
       const c = new CTraderClient(live)
       onStatus(`Conectando con cTrader (${live ? 'live' : 'demo'})…`)
-      await c.connect()
+      await step(`conectar con el servidor ${live ? 'live' : 'demo'}`, () => c.connect()).catch((e) => { throw new Error(`Al conectar con el servidor ${live ? 'live' : 'demo'}: ${e.message}`) })
       try {
-        await c.authApp(creds)
+        await c.authApp(creds).catch((e) => { throw new Error(`Al autorizar la app (Client ID / Secret): ${e.message}`) })
         // En cada sincronización: el token sigue siendo de solo lectura y sigue dando acceso
         let allowed: CtAccount[]
         try { allowed = await c.accounts(creds.accessToken) } catch (e) {
-          if (!isAuthError(e) || !creds.refreshToken) throw e
+          if (!isAuthError(e) || !creds.refreshToken) throw new Error(`Al leer tus cuentas con el token (servidor ${live ? 'live' : 'demo'}): ${e instanceof Error ? e.message : e}`)
           await refreshOnce(c, creds); allowed = await c.accounts(creds.accessToken)
         }
         const allowedIds = new Set(allowed.map((a) => a.ctidTraderAccountId))
@@ -542,13 +557,17 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
           }
           try {
             onStatus(`Autorizando ${acc.name}…`)
-            await authWithRefresh(c, id, creds)
+            await step('autorizar la cuenta', () => authWithRefresh(c, id, creds))
             results.push(await syncOne(c, { ...acc, isLive: live }, onStatus))
           } catch (e) {
-            if (isRouteError(e) && !tried.get(id)!.has(!live)) {
+            const why = rootCause(e)
+            if (isRouteError(why) && !tried.get(id)!.has(!live)) {
               pending.get(!live)!.push(acc) // probar en el otro servidor
             } else {
-              results.push({ account: acc.name, added: 0, updated: 0, error: friendlySyncError(e, tried.get(id)!.size > 1) })
+              const code = why instanceof CTraderError ? why.code : ''
+              const where = e instanceof StepError ? e.step : 'sincronizar'
+              const servers = [...tried.get(id)!].map((l) => (l ? 'live' : 'demo')).join(' y ')
+              results.push({ account: `${acc.name} (cuenta ${acc.traderLogin ?? id})`, added: 0, updated: 0, error: `${friendlySyncError(why, tried.get(id)!.size > 1)} [Falló al ${where} · servidor ${servers}${code ? ` · ${code}` : ''}]` })
             }
           }
         }
