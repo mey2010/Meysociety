@@ -180,8 +180,8 @@ export function initFormenteraTour({ onBook } = {}) {
   const zoom = (n, cap, inner, cls = "") => `<button type="button" class="fx__zoom ${cls}" data-fx-full="${n}" aria-label="${esc(cap)}">${inner}</button>`;
   const build = () => {
     const tx = T[getLang()] || T.es, x = X[getLang()] || X.es;
-    const POS = { illetesB: "50% 8%", catering: "50% 40%", deck: "50% 40%", cava: "50% 55%" };   // where each banner crop sits
-    const banner = (n, h) => n ? `<figure class="fx__ph"${POS[n] ? ` style="--pos:${POS[n]}"` : ""}>${zoom(n, x.cap[n], img(n, x.cap[n], "fx__par", "(min-width: 900px) 600px, 100vw"))}<figcaption>${esc(x.cap[n])}</figcaption></figure>` : "";
+    const POS = { illetesB: "50% 8%", catering: "50% 20%", deck: "50% 40%", cava: "50% 55%" };   // where each banner crop sits
+    const banner = (n, h) => n ? `<figure class="fx__ph"${POS[n] ? ` style="--pos:${POS[n]}"` : ""}><div class="fx__zoom fx__zoom--static">${img(n, x.cap[n], "fx__par", "(min-width: 900px) 600px, 100vw")}</div><figcaption>${esc(x.cap[n])}</figcaption></figure>` : "";
     const sec = (s, i) => `<section class="fx__sec${SEC_IMG[i] ? " fx__sec--ph" : ""}${s.plan ? " fx__sec--plan" : ""}">
         ${banner(SEC_IMG[i])}
         <div class="fx__body">
