@@ -4124,3 +4124,6 @@ html.svc-page:not([data-theme="dark"]) .chef__open h3 em { background: linear-gr
 
 /* chef bartender paragraph: justified (not centred), hyphenated so the lines stay even without big gaps */
 .chef .chef__bartx .chef__p { text-align: justify !important; text-align-last: left !important; hyphens: auto; -webkit-hyphens: auto; max-width: none; }
+
+/* chef: more air around "Perfecto para abrir la cena…" (between the list above and the button below) */
+.chef .chef__bartag { margin: 26px 0 30px !important; }
