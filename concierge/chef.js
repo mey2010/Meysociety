@@ -15,7 +15,7 @@ const T = {
   es: {
     kicker: "Chef privado · Ibiza",
     title: ["Alta cocina,", "donde tú estés."],
-    lead: "Un chef privado que cocina lo que te apetezca, en tu villa o a bordo de tu barco. Llega con el producto del día, cocina, sirve y se va dejando la cocina impecable.",
+    lead: "Un chef privado que cocina lo que te apetezca, en tu villa o a bordo de tu barco. Llega con el producto del día, cocina, sirve y se va dejándolo impecable.",
     cta: "Solicitar propuesta", cta2: "Solicitar propuesta de menú", close: "Cerrar", scroll: "Desliza",
     promise: [
       ["dish", "Lo que pidas", "Paellas, carnes a la brasa, pescado, cocina española, brasileña, japonesa… o lo que os apetezca en ese momento."],
