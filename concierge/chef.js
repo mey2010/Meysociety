@@ -16,11 +16,11 @@ const T = {
   es: {
     kicker: "Chef privado · Ibiza",
     title: ["Alta cocina,", "donde tú estés."],
-    lead: "Un chef privado que cocina lo que te apetezca, en tu villa o a bordo de tu barco. Llega con el producto del día, cocina, sirve y se va dejándolo impecable.",
+    lead: "Un chef privado que cocina lo que te apetezca, en tu casa o a bordo de tu barco. Llega con el producto del día, cocina, sirve y se va dejándolo impecable.",
     cta: "Solicitar propuesta", cta2: "Solicitar propuesta de menú", close: "Cerrar", scroll: "Desliza",
     promise: [
       ["dish", "Lo que pidas", "Paellas, carnes a la brasa, pescado, cocina española, italiana, japonesa… o lo que os apetezca en ese momento."],
-      ["pin", "En tu villa o\nen tu barco", "Se desplaza con todo lo necesario y cocina donde estés."],
+      ["pin", "En tu casa o\nen tu barco", "Se desplaza con todo lo necesario y cocina donde estés."],
       ["basket", "Compra, cocina y sirve", "Producto fresco comprado ese mismo día. Vosotros solo os sentáis a la mesa."],
       ["spark", "Lo deja todo limpio", "Recoge la mesa, los restos y la cocina. Cuando se va, no queda rastro: solo el recuerdo de la cena."],
     ],
@@ -32,7 +32,7 @@ const T = {
     menuP: "No hay carta cerrada. Nos cuentas qué os gusta, quién come qué y si hay alergias; el chef propone y lo ajustamos hasta que sea exactamente lo que queréis. Y si esa noche os apetece otra cosa, se adapta.",
     cuis: ["Paellas y arroces", "Carnes a la brasa", "Pescado y marisco", "Cocina española y tapas", "Cocina italiana", "Cocina brasileña", "Cocina japonesa y nikkei", "Cocina mediterránea e ibicenca", "Vegetariana y vegana", "Brunch y desayunos", "Menú infantil", "Sin gluten y alergias"],
     whereH: "A domicilio, en tierra o en el mar",
-    where: [["villa", "Tu villa", "Una cena junto a la piscina, un desayuno largo o un menú degustación para celebrar."], ["boat", "Tu barco", "Almuerzo a bordo, fondeados en una cala, servido como en el mejor restaurante."], ["party", "Tu celebración", "Cumpleaños, aniversarios o un evento privado, al ritmo que pida la noche."]],
+    where: [["villa", "Tu casa", "Una cena junto a la piscina, un desayuno largo o un menú degustación para celebrar."], ["boat", "Tu barco", "Almuerzo a bordo, fondeados en una cala, servido como en el mejor restaurante."], ["party", "Tu celebración", "Cumpleaños, aniversarios o un evento privado, al ritmo que pida la noche."]],
     whoH: "Quién llega a tu casa",
     whoP: "Amable y de buena presencia. Sabe cuándo explicar un plato y cuándo dejaros a solas. Trato discreto, puntual y cuidado hasta el último detalle: alguien a quien abrirías tu casa sin pensarlo.",
     howH: "De principio a fin, resuelto",
@@ -41,7 +41,7 @@ const T = {
     vs: ["Reservar mesa ni adaptarte al horario de un restaurante", "Buscar taxi de vuelta a medianoche", "Ir a comprar, cocinar ni fregar", "Elegir entre la cena y estar con los tuyos"],
     noteH: "Fechas limitadas en temporada alta",
     note: "Las noches de julio y agosto se reservan con antelación. Si ya tienes fechas, escríbeme hoy y te las aseguro.",
-    barOne: "Quiero coctelero", comboK: "La noche completa", comboP: "El chef en la cocina y un coctelero en la barra: del aperitivo a la sobremesa, todo coordinado con un solo mensaje.", barKick: "Coctelero privado", barH: "La noche empieza con el primer cóctel.", barP: "Mientras el chef cocina, la fiesta ya ha empezado. Un coctelero privado llega antes que tus invitados, monta su barra en la villa o a bordo y sirve cócteles hechos al momento, pensados para vuestra noche y para el menú del chef.", barPts: ["Cócteles de autor y clásicos, también sin alcohol", "Carta creada para vosotros y para el menú del chef", "Llega con su barra y lo deja todo recogido"], barTag: "Perfecto para abrir la cena o alargar la sobremesa", barCombo: "Quiero chef + coctelero", barSolo: "Solo el coctelero", msg3: "Hola Mey Society, quiero reservar un coctelero privado", msg4: "Hola Mey Society, quiero reservar el chef privado con coctelero", barAlt1: "Cóctel de autor violeta en cristal tallado, con flor comestible, naranja deshidratada y humo aromático", barAlt2: "Cóctel de maracuyá con espuma decorada y flor de piña deshidratada",
+    barOne: "Quiero coctelero", comboK: "La noche completa", comboP: "El chef en la cocina y un coctelero en la barra: del aperitivo a la sobremesa, todo coordinado con un solo mensaje.", barKick: "Coctelero privado", barH: "La noche empieza con el primer cóctel.", barP: "Mientras el chef cocina, la fiesta ya ha empezado. Un coctelero privado llega antes que tus invitados, monta su barra en tu casa o a bordo y sirve cócteles hechos al momento, pensados para vuestra noche y para el menú del chef.", barPts: ["Cócteles de autor y clásicos, también sin alcohol", "Carta creada para vosotros y para el menú del chef", "Llega con su barra y lo deja todo recogido"], barTag: "Perfecto para abrir la cena o alargar la sobremesa", barCombo: "Quiero chef + coctelero", barSolo: "Solo el coctelero", msg3: "Hola Mey Society, quiero reservar un coctelero privado", msg4: "Hola Mey Society, quiero reservar el chef privado con coctelero", barAlt1: "Cóctel de autor violeta en cristal tallado, con flor comestible, naranja deshidratada y humo aromático", barAlt2: "Cóctel de maracuyá con espuma decorada y flor de piña deshidratada",
     msg: "Hola Mey Society, quiero reservar el chef privado", msg2: "Hola Mey Society, me gustaría una propuesta de menú del chef privado",
   },
   en: {
