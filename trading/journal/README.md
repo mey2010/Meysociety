@@ -36,6 +36,6 @@ Stack: React 19 + TypeScript + Vite, Dexie (IndexedDB) para datos y capturas, Re
 
 ## Publicación
 
-`.github/workflows/journal-pages.yml` prueba, compila y publica en GitHub Pages en cada push a `main` que toque `trading/journal/`. Hay que activarlo una vez: **Settings → Pages → Source: GitHub Actions**.
+La app está en **https://mey2010.github.io/Meysociety/**. GitHub Pages sirve la rama `gh-pages`. En cada push a `main` que toque `trading/journal/`, `.github/workflows/journal-pages.yml` pasa `npm audit`, los tests y el build, y reemplaza esa rama con la versión nueva. No hay que hacer nada a mano.
 
 Si algún día no quieres usar GitHub: `npm run build` y sube la carpeta `dist/` a cualquier hosting estático gratuito (Netlify Drop, Cloudflare Pages). Tus datos no se mueven con el hosting: viven en tu dispositivo; usa la copia de seguridad para pasarlos.
