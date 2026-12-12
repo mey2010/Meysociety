@@ -61,9 +61,15 @@ export default function App() {
     syncRef.current = true; setSyncing(true)
     try {
       const r = await syncAll(setStatus)
-      const added = r.reduce((s, x) => s + x.added, 0)
-      setStatus(`Sincronizado: ${added} operaciones nuevas, ${r.reduce((s, x) => s + x.updated, 0)} actualizadas.`)
-      if (!quiet || added) toast(added ? `${added} operación${added > 1 ? 'es' : ''} nueva${added > 1 ? 's' : ''} de cTrader` : 'Todo al día con cTrader')
+      const ok = r.filter((x) => !x.error), bad = r.filter((x) => x.error)
+      const added = ok.reduce((s, x) => s + x.added, 0)
+      const lines = [
+        ...ok.map((x) => `✓ ${x.account}: ${x.added} nuevas, ${x.updated} actualizadas`),
+        ...bad.map((x) => `✗ ${x.account}: ${x.error}`),
+      ]
+      setStatus((bad.length ? 'Error: ' : 'Sincronizado\n') + lines.join('\n'))
+      if (bad.length) toast(`${ok.length} de ${r.length} cuentas sincronizadas`)
+      else if (!quiet || added) toast(added ? `${added} operación${added > 1 ? 'es' : ''} nueva${added > 1 ? 's' : ''} de cTrader` : 'Todo al día con cTrader')
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       setStatus(`Error: ${msg}`)

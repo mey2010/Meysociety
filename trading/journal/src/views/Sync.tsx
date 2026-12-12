@@ -55,7 +55,9 @@ export function Sync({ onSync, syncing, status }: { onSync: () => void; syncing:
               <input type="checkbox" checked={c.autoSync} onChange={async (e) => { const n = { ...c, autoSync: e.target.checked }; setC(n); await saveCreds(n) }} style={{ width: 18, height: 18, accentColor: 'var(--honey)' }} />
               <span>Sincronizar sola al abrir la app y cada 5 minutos mientras esté abierta</span>
             </label>
-            {status && (status.startsWith('Error') ? <Alert><b>La sincronización falló</b>{status.replace(/^Error: /, '')}</Alert> : <div className="note">{status}</div>)}
+            {status && (status.startsWith('Error')
+              ? <Alert><b>{status.includes('✓') ? 'Algunas cuentas no se sincronizaron' : 'La sincronización falló'}</b><span style={{ whiteSpace: 'pre-line', display: 'block' }}>{status.replace(/^Error: /, '')}</span></Alert>
+              : <div className="note" style={{ whiteSpace: 'pre-line' }}>{status}</div>)}
             <button className="btn primary" disabled={syncing || !linked.length} onClick={onSync}>{I.sync} {syncing ? 'Sincronizando…' : 'Sincronizar ahora'}</button>
           </div>
         </div>

@@ -451,70 +451,114 @@ export function inferStart(brokerBalance: number, netSum: number) {
   return { startBalance: Math.abs(size - start) / size < 0.02 ? size : start, size }
 }
 
-export interface SyncResult { account: string; added: number; updated: number; balance?: number }
+export interface SyncResult { account: string; added: number; updated: number; balance?: number; error?: string }
 
-/** Sincroniza todas las cuentas del journal vinculadas a cTrader. */
+/** cTrader responde esto cuando se pide una cuenta al servidor equivocado (demo/live) o su servidor no está disponible. */
+export const isRouteError = (e: unknown) => e instanceof CTraderError && /CANT_ROUTE|ROUTE|NOT_AUTHORIZED|ACCOUNT_NOT_FOUND|CH_CTID_TRADER_ACCOUNT_NOT_FOUND/i.test(e.code)
+
+/** Mensaje claro para el error de una cuenta. */
+export function friendlySyncError(e: unknown, triedBoth: boolean) {
+  if (isRouteError(e)) {
+    return triedBoth
+      ? 'cTrader no da acceso a los datos de esta cuenta por Open API (pasa con cuentas cerradas, suspendidas o de un servidor que el broker no abre). Si es una cuenta activa, importa su historial con «Importar CSV».'
+      : 'cTrader no encontró la cuenta en este servidor.'
+  }
+  if (e instanceof TradeScopeError) return e.message
+  return e instanceof Error ? e.message : String(e)
+}
+
+/** Sincroniza una cuenta ya autorizada en la conexión `c`. */
+async function syncOne(c: CTraderClient, acc: Account, onStatus: (s: string) => void): Promise<SyncResult> {
+  const id = acc.ctidTraderAccountId!
+  const names = await c.symbolNames(id)
+  const from = syncStart(acc)
+  const deals = await c.deals(id, from, Date.now() + 60000, (p) => onStatus(`Descargando operaciones de ${acc.name}… ${Math.round(p * 100)}%`))
+  const built = buildTrades(deals)
+  const lots = await c.lotSizes(id, [...new Set(built.map((b) => b.symbolId))])
+  onStatus(`Leyendo stop loss y take profit de ${acc.name}…`)
+  let prot = new Map<number, Protection>()
+  try {
+    prot = protections(await c.orders(id, from - 30 * 864e5, Date.now() + 60000), built)
+  } catch (e) {
+    if (!(e instanceof CTraderError)) throw e // si cTrader no da órdenes, se sigue sin SL/TP
+  }
+  const r = await upsertTrades(acc, built, names, lots, prot)
+  const tr = await c.trader(id)
+  const patch: Partial<Account> = { lastSyncAt: Date.now(), brokerBalance: tr.balance, traderLogin: tr.traderLogin ?? acc.traderLogin, isLive: acc.isLive }
+  if (acc.autoSetup) {
+    const all = await db.trades.where('accountId').equals(acc.id).toArray()
+    if (all.length) {
+      const first = Math.min(...all.map((t) => t.openTime))
+      Object.assign(patch, inferStart(tr.balance, all.reduce((s, t) => s + t.net, 0)), { purchaseDate: new Date(first).toISOString().slice(0, 10) })
+      const sz = (patch.size ?? acc.size) / 1000
+      patch.name = `Funded Hive ${sz}K #${tr.traderLogin ?? acc.traderLogin ?? id}`
+      // el riesgo planeado de las operaciones importadas se recalcula con el balance real
+      const risk = ((patch.startBalance ?? acc.startBalance) * acc.riskPerTradePct) / 100
+      await db.trades.where('accountId').equals(acc.id).modify((t) => { if (t.source === 'ctrader' && !t.reviewed) t.riskAmount = risk })
+    }
+    patch.autoSetup = false
+  }
+  await db.accounts.update(acc.id, patch)
+  return { account: patch.name ?? acc.name, ...r, balance: tr.balance }
+}
+
+/**
+ * Sincroniza todas las cuentas vinculadas. Cada cuenta va por separado: si una falla, las demás siguen.
+ * Si cTrader dice que una cuenta no está en ese servidor, se reintenta en el otro (demo ↔ live) y se recuerda.
+ */
 export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult[]> {
   const creds = await loadCreds()
   if (!creds.clientId || !creds.accessToken) throw new Error('Falta configurar la conexión con cTrader')
   const linked = (await db.accounts.toArray()).filter((a) => a.ctidTraderAccountId)
   if (!linked.length) throw new Error('No hay cuentas vinculadas a cTrader')
   const results: SyncResult[] = []
-  for (const live of [false, true]) {
-    const group = linked.filter((a) => !!a.isLive === live)
-    if (!group.length) continue
-    const c = new CTraderClient(live)
-    onStatus(`Conectando con cTrader (${live ? 'live' : 'demo'})…`)
-    await c.connect()
-    try {
-      await c.authApp(creds)
-      // En cada sincronización: el token sigue siendo de solo lectura y sigue dando acceso a la cuenta
-      let allowed: CtAccount[]
-      try { allowed = await c.accounts(creds.accessToken) } catch (e) {
-        if (!isAuthError(e) || !creds.refreshToken) throw e
-        await refreshOnce(c, creds); allowed = await c.accounts(creds.accessToken)
-      }
-      const allowedIds = new Set(allowed.map((a) => a.ctidTraderAccountId))
-      for (const acc of group) {
-        if (!allowedIds.has(acc.ctidTraderAccountId!)) throw new Error(`El token ya no da acceso a ${acc.name}. Vuelve a conectar en «cTrader».`)
-        onStatus(`Autorizando ${acc.name}…`)
-        await authWithRefresh(c, acc.ctidTraderAccountId!, creds)
-        const names = await c.symbolNames(acc.ctidTraderAccountId!)
-        const from = syncStart(acc)
-        const deals = await c.deals(acc.ctidTraderAccountId!, from, Date.now() + 60000, (p) => onStatus(`Descargando operaciones de ${acc.name}… ${Math.round(p * 100)}%`))
-        const built = buildTrades(deals)
-        const lots = await c.lotSizes(acc.ctidTraderAccountId!, [...new Set(built.map((b) => b.symbolId))])
-        onStatus(`Leyendo stop loss y take profit de ${acc.name}…`)
-        let prot = new Map<number, Protection>()
-        try {
-          prot = protections(await c.orders(acc.ctidTraderAccountId!, from - 30 * 864e5, Date.now() + 60000), built)
-        } catch (e) {
-          if (!(e instanceof CTraderError)) throw e // si cTrader no da órdenes, se sigue sin SL/TP
+  const pending = new Map<boolean, Account[]>([[false, linked.filter((a) => !a.isLive)], [true, linked.filter((a) => !!a.isLive)]])
+  const tried = new Map<number, Set<boolean>>()
+
+  for (let pass = 0; pass < 3; pass++) {
+    for (const live of [false, true]) {
+      const group = pending.get(live)!
+      if (!group.length) continue
+      pending.set(live, [])
+      const c = new CTraderClient(live)
+      onStatus(`Conectando con cTrader (${live ? 'live' : 'demo'})…`)
+      await c.connect()
+      try {
+        await c.authApp(creds)
+        // En cada sincronización: el token sigue siendo de solo lectura y sigue dando acceso
+        let allowed: CtAccount[]
+        try { allowed = await c.accounts(creds.accessToken) } catch (e) {
+          if (!isAuthError(e) || !creds.refreshToken) throw e
+          await refreshOnce(c, creds); allowed = await c.accounts(creds.accessToken)
         }
-        const r = await upsertTrades(acc, built, names, lots, prot)
-        const tr = await c.trader(acc.ctidTraderAccountId!)
-        const patch: Partial<Account> = { lastSyncAt: Date.now(), brokerBalance: tr.balance, traderLogin: tr.traderLogin ?? acc.traderLogin }
-        if (acc.autoSetup) {
-          const all = await db.trades.where('accountId').equals(acc.id).toArray()
-          if (all.length) {
-            const first = Math.min(...all.map((t) => t.openTime))
-            Object.assign(patch, inferStart(tr.balance, all.reduce((s, t) => s + t.net, 0)), { purchaseDate: new Date(first).toISOString().slice(0, 10) })
-            const sz = (patch.size ?? acc.size) / 1000
-            patch.name = `Funded Hive ${sz}K #${tr.traderLogin ?? acc.traderLogin ?? acc.ctidTraderAccountId}`
-            // el riesgo planeado de las operaciones importadas se recalcula con el balance real
-            const risk = ((patch.startBalance ?? acc.startBalance) * acc.riskPerTradePct) / 100
-            await db.trades.where('accountId').equals(acc.id).modify((t) => { if (t.source === 'ctrader' && !t.reviewed) t.riskAmount = risk })
+        const allowedIds = new Set(allowed.map((a) => a.ctidTraderAccountId))
+        for (const acc of group) {
+          const id = acc.ctidTraderAccountId!
+          if (!tried.has(id)) tried.set(id, new Set())
+          tried.get(id)!.add(live)
+          if (!allowedIds.has(id)) {
+            results.push({ account: acc.name, added: 0, updated: 0, error: 'El token ya no da acceso a esta cuenta. Vuelve a conectar en «cTrader» y marca esta cuenta al autorizar.' })
+            continue
           }
-          patch.autoSetup = false
+          try {
+            onStatus(`Autorizando ${acc.name}…`)
+            await authWithRefresh(c, id, creds)
+            results.push(await syncOne(c, { ...acc, isLive: live }, onStatus))
+          } catch (e) {
+            if (isRouteError(e) && !tried.get(id)!.has(!live)) {
+              pending.get(!live)!.push(acc) // probar en el otro servidor
+            } else {
+              results.push({ account: acc.name, added: 0, updated: 0, error: friendlySyncError(e, tried.get(id)!.size > 1) })
+            }
+          }
         }
-        await db.accounts.update(acc.id, patch)
-        results.push({ account: acc.name, ...r, balance: tr.balance })
+      } finally {
+        c.close()
       }
-    } finally {
-      c.close()
     }
+    if (![...pending.values()].some((g) => g.length)) break
   }
-  await setKV('lastSync', Date.now())
+  if (results.some((r) => !r.error)) await setKV('lastSync', Date.now())
   return results
 }
 
