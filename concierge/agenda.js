@@ -188,7 +188,7 @@ const LINEUPS_URL = "";
 
 const L = {
   es: {
-    eyebrow: "Agenda de clubs 2027", title: "Las fiestas que quieres,", em: "antes que nadie.",
+    eyebrow: "Agenda de clubs 2027", title: "Las fiestas que quieres,", em: "antes\nque nadie.",
     lede: "Dinos tus clubs y tus fechas. Te avisamos en cuanto salga cada line-up y te guardamos mesa o entrada antes de que vuele.",
     status: "Temporada 2027: los clubs anuncian sus line-ups entre enero y marzo. Los publicamos aquí en cuanto son oficiales.",
     pickHint: "Selecciona una o varias opciones", from: "Primera noche", to: "Última noche", nights: "Tus noches", clubs: "Tus clubs", pick: "Toca los clubs que te interesan",
@@ -308,7 +308,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   ];
   const PASTEL = ["#e4defe", "#d9ecfa", "#f1dcfb", "#dcdffe"];   // the logo's violet, cyan, magenta and royal blue, as pastels
   root.innerHTML = `<div class="wrap ag">
-    <header class="sec__head ag__head"><p class="eyebrow ag__eyebrow"></p><h2 class="display display--md"><span class="ag__title"></span><br><em class="ag__em"></em></h2><p class="lede lede--dark ag__lede"></p></header>
+    <header class="sec__head ag__head"><p class="eyebrow ag__eyebrow"></p><h2 class="display display--md"><span class="ag__title"></span> <em class="ag__em"></em></h2><p class="lede lede--dark ag__lede"></p></header>
     <div class="ag__search" role="group" hidden>
       <label><span class="ag__l-from"></span><input type="date" data-f="from"></label>
       <label><span class="ag__l-to"></span><input type="date" data-f="to"></label>
@@ -444,7 +444,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   });
   function paint() {
     const t = tx();
-    $(".ag__eyebrow").textContent = t.eyebrow; $(".ag__title").textContent = t.title; $(".ag__em").textContent = t.em; $(".ag__lede").textContent = t.lede;
+    $(".ag__eyebrow").textContent = t.eyebrow; $(".ag__title").textContent = t.title; $(".ag__em").innerHTML = esc(t.em).replace("\n", "<br>"); $(".ag__lede").textContent = t.lede;
     $(".ag__status span").textContent = t.status; $(".ag__h--nights").textContent = t.clubs; $(".ag__hint").textContent = t.pickHint;
     $(".ag__l-from").textContent = t.from; $(".ag__l-to").textContent = t.to; 
     $('.ag__cta [data-act="alert"]').textContent = t.alert; $('.ag__cta [data-act="table"]').textContent = t.table; $(".ag__fine").textContent = t.fine;
