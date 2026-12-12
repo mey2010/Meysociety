@@ -1,24 +1,20 @@
-# Publica Hive Journal (trading/journal) en GitHub Pages en cada push a main.
-# Requisito único: Settings → Pages → Source: "GitHub Actions".
-name: Hive Journal → GitHub Pages
+# Publica MS Journal (trading/journal) en GitHub Pages en cada push a main.
+# Pages sirve la rama gh-pages: este flujo compila la app (con auditoría y tests)
+# y sustituye el contenido de esa rama por la versión nueva.
+name: MS Journal → GitHub Pages
 on:
   push:
     branches: [main]
     paths: ['trading/journal/**', '.github/workflows/journal-pages.yml']
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     defaults:
       run:
         working-directory: trading/journal
@@ -35,9 +31,17 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npx vitest run
       - run: npm run build
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
-        with:
-          path: trading/journal/dist
-      - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - name: Publicar en la rama gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd dist
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Publicar MS Journal (main ${SHA::7})"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" gh-pages
