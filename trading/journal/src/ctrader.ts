@@ -529,6 +529,7 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
   const results: SyncResult[] = []
   const pending = new Map<boolean, Account[]>([[false, linked.filter((a) => !a.isLive)], [true, linked.filter((a) => !!a.isLive)]])
   const tried = new Map<number, Set<boolean>>()
+  let routeRefreshed = false
 
   for (let pass = 0; pass < 3; pass++) {
     for (const live of [false, true]) {
@@ -555,10 +556,22 @@ export async function syncAll(onStatus: (s: string) => void): Promise<SyncResult
             results.push({ account: acc.name, added: 0, updated: 0, error: 'El token ya no da acceso a esta cuenta. Vuelve a conectar en «cTrader» y marca esta cuenta al autorizar.' })
             continue
           }
-          try {
+          const attempt = async () => {
             onStatus(`Autorizando ${acc.name}…`)
             await step('autorizar la cuenta', () => authWithRefresh(c, id, creds))
             results.push(await syncOne(c, { ...acc, isLive: live }, onStatus))
+          }
+          try {
+            try {
+              await attempt()
+            } catch (e) {
+              // Un token «viejo» también provoca CANT_ROUTE_REQUEST: se renueva una vez y se reintenta aquí mismo
+              if (!(isRouteError(rootCause(e)) && creds.refreshToken && !routeRefreshed)) throw e
+              routeRefreshed = true
+              onStatus('Renovando el acceso a cTrader…')
+              await step('renovar el token', () => refreshOnce(c, creds))
+              await attempt()
+            }
           } catch (e) {
             const why = rootCause(e)
             if (isRouteError(why) && !tried.get(id)!.has(!live)) {
