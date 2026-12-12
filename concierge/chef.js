@@ -199,7 +199,7 @@ export function initChefPage({ onBook } = {}) {
       </header>
       <section class="chef__sec chef__gallery chef__gallery--top">${shots.slice(0, 3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>
       <section class="chef__sec chef__promise">
-        <ul>${t.promise.map(([ic, h, p]) => `<li><i>${svg(ic)}</i><b>${esc(h).replace(/\n/g, "<br>")}</b><span>${esc(p)}</span></li>`).join("")}</ul>
+        <ul>${t.promise.map(([ic, h, p]) => `<li><i>${svg(ic)}</i><b>${esc(h).replace(/\n/g, " <br>")}</b><span>${esc(p)}</span></li>`).join("")}</ul>
       </section>
       <section class="chef__sec chef__open">
         <p class="chef__openTag">${svg("spark")}</p>
