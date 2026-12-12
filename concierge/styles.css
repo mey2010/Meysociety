@@ -4128,3 +4128,5 @@ html.svc-page:not([data-theme="dark"]) .chef__open h3 em { background: linear-gr
 /* chef: more air around "Perfecto para abrir la cena…" (between the list above and the button below) */
 .chef .chef__bartag { margin: 26px 0 30px !important; }
 .fx p.fx__note { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; word-spacing: normal !important; text-wrap: balance; }   /* check-in note: centred, never justified */
+.fx .fx__rows { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }   /* check-in: one centred column */
+.fx .fx__rows :is(dt, dd) { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; }
