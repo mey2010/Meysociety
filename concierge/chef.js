@@ -8,8 +8,9 @@ import { pick } from "./fleet-blob.js";
 
 // dish photos, in order: the first is the cover. [path, caption key]
 const BAR = ["data/services/chef-cocktail.webp", "data/services/chef-cocktail-2.webp"];   // the bartender block: two cocktails, nothing around them
-const PHOTOS = [["data/services/chef-carne.webp", "meat"], ["data/services/chef-paella.webp", "paella"], ["data/services/chef-espana.webp", "spain"],
-  ["data/services/chef-brasil.webp", "brazil"], ["data/services/chef-pescado.webp", "fish"], ["data/services/chef-carrillada.webp", "cheek"]];
+const PHOTOS = [["data/services/chef-brasil.webp", "brazil"], ["data/services/chef-pescado.webp", "fish"], ["data/services/chef-carrillada.webp", "cheek"],
+  ["data/services/chef-carne.webp", "meat"], ["data/services/chef-paella.webp", "paella"], ["data/services/chef-espana.webp", "spain"]];
+const COVER = PHOTOS.find(p => p[1] === "meat");   // the dark page's full-screen cover
 
 const T = {
   es: {
@@ -187,8 +188,8 @@ export function initChefPage({ onBook } = {}) {
   const ctas = t => `<div class="chef__ctas"><button type="button" class="btn btn--lg chef__blue" data-chef="menu">${esc(t.cta2)}</button></div>`;   // one button: ask for a menu proposal
   const build = () => {
     // on the light page (the dotted white background) the cover photo is not shown full-screen, so it joins the gallery
-    const t = tx(), light = document.documentElement.dataset.theme !== "dark", shots = light ? PHOTOS : PHOTOS.slice(1);
-    root.querySelector(".chef__media img").src = pick(PHOTOS[0][0]);
+    const t = tx(), light = document.documentElement.dataset.theme !== "dark", shots = light ? PHOTOS : PHOTOS.filter(p => p !== COVER);
+    root.querySelector(".chef__media img").src = pick(COVER[0]);
     root.querySelector(".chef__content").innerHTML = `
       <header class="chef__hero">
         <p class="chef__kicker">${esc(t.kicker)}</p>
