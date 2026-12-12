@@ -4107,3 +4107,9 @@ html[data-theme="dark"] .signal .ch.on { color: #f7f8ff; text-shadow: 0 0 4px #f
 
 /* chef page: descriptive text in black (titles, kickers, tags and captions keep their colours) */
 html:not([data-theme="dark"]) .chef :is(.chef__lead, .chef__p, .chef__note, .chef__combop, .chef__promise span, .chef__where span, .chef__how span:not(.chef__n), .chef__bartx li span, .chef__bartx li) { color: #000 !important; }
+
+/* chef "Sin carta fija" list: equal-width pills stacked in a column, icon and text left-aligned, no justified gaps */
+.chef .chef__open ul { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: 100%; max-width: 440px; margin-inline: auto; }
+.chef .chef__open li { display: flex; justify-content: flex-start; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 20px; text-align: left !important; text-align-last: auto !important; }
+.chef .chef__open li i { flex: none; }
+.chef .chef__open li span { flex: 1; text-align: left !important; text-align-last: auto !important; hyphens: none; word-spacing: normal; line-height: 1.4; }
