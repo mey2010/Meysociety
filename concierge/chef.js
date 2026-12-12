@@ -204,7 +204,7 @@ export function initChefPage({ onBook } = {}) {
       </section>
       <section class="chef__sec chef__open">
         <p class="chef__openTag">${svg("spark")}</p>
-        <h3>${esc(t.openH)}</h3><p class="chef__p">${esc(t.openP)}</p>
+        <h3>${(([a, ...b]) => b.length ? `${esc(a)}.<br><em>${esc(b.join(". "))}</em>` : esc(a))(t.openH.split(". "))}</h3><p class="chef__p">${esc(t.openP)}</p>
         <ul>${t.openPts.map(v => `<li><i>${svg("check")}</i><span>${esc(v)}</span></li>`).join("")}</ul>
       </section>
       ${shots.length > 3 ? `<section class="chef__sec chef__gallery">${shots.slice(3).map((([src, k]) => `<figure><img src="${esc(pick(src))}" alt="${esc(t.caps[k] || "")}" loading="lazy" decoding="async"><figcaption>${esc(t.caps[k] || "")}</figcaption></figure>`)).join("")}</section>` : ""}
