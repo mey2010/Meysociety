@@ -2,6 +2,7 @@
    or a guestlist in one tap. Only official line-ups go in EVENTS: until a club announces its night, the date shows
    "line-up por anunciar" and the visitor can leave an alert instead. Nothing here is invented. */
 import { getLang } from "./i18n.js";
+import { pick, ONERR } from "./fleet-blob.js";
 
 /* Club cards as "Parallax Ticket" (DesignBookmark Motion Studies): each card tilts toward the pointer with depth
    (the photo and the title move by their own amount), a glare follows the pointer, it floats gently when nobody
@@ -272,7 +273,7 @@ const CLUB_HOURS = {
   "Chinois": ["23:30", "06:30"], "Tantra": ["21:00", ""], "Swag": ["00:00", "06:30"], "Destino Five": ["12:00", ""], "Eden": ["00:00", "06:00"], "Es Paradis": ["00:00", "06:30"],
 };
 const CLUB_CARDS = [
-  { club: "[UNVRS]", img: "data/services/clubs.webp" },
+  { club: "[UNVRS]", img: "data/clubs/unvrs.webp" },
   { club: "Ushuaïa Ibiza", img: "data/clubs/ushuaia.webp" },
   { club: "Hï Ibiza", img: "data/clubs/hi-ibiza.webp" },
   { club: "Pacha", img: "data/clubs/pacha.webp" },
@@ -320,7 +321,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
       <p class="ag__hint"></p>
     <div class="ag__featwrap"><button type="button" class="ag__fnav" data-dir="-1" aria-label="‹" disabled>‹</button>
     <ul class="ag__feat" role="list">${FEAT.map(f => `<li><button type="button" class="ag__fcard" ${f.club ? `data-club="${esc(f.club)}" aria-pressed="false"` : `data-act="${f.act}"`}>
-      <img src="${f.img}" alt="${f.club ? esc(f.club) + " Ibiza" : ""}" loading="lazy" decoding="async"><span class="ag__fname">${f.club ? esc(f.club) : ""}</span><span class="ag__fsub"></span>${f.club ? `<span class="ag__pick" role="checkbox" tabindex="0" aria-checked="false" aria-label="${esc(f.club)}"></span>` : '<span class="ag__arrow" aria-hidden="true"></span>'}</button></li>`).join("")}</ul>
+      <img src="${pick(f.img)}" ${ONERR} alt="${f.club ? esc(f.club) + " Ibiza" : ""}" loading="lazy" decoding="async"><span class="ag__fname">${f.club ? esc(f.club) : ""}</span><span class="ag__fsub"></span>${f.club ? `<span class="ag__pick" role="checkbox" tabindex="0" aria-checked="false" aria-label="${esc(f.club)}"></span>` : '<span class="ag__arrow" aria-hidden="true"></span>'}</button></li>`).join("")}</ul>
     <button type="button" class="ag__fnav" data-dir="1" aria-label="›">›</button></div>
     </div>
     <div class="ag__panel ag__cal">
