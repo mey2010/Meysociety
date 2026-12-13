@@ -973,11 +973,11 @@ const CONFIG = {
    written in the visitor's language, so they only press send. Without a number set, the button falls back to the
    contact form with the same interest filled in. */
 const WA_TXT = {
-  es: { hi: "Hola Mey Society", want: "me interesa", ask: "¿Me pasas disponibilidad y lo que necesitas saber?", stay: "quiero organizar mi estancia en Ibiza. ¿Me ayudas?" },
-  en: { hi: "Hi Mey Society", want: "I'm interested in", ask: "Could you send me availability and what you need from me?", stay: "I'd like to plan my stay in Ibiza. Can you help?" },
-  it: { hi: "Ciao Mey Society", want: "mi interessa", ask: "Mi mandi la disponibilità e cosa ti serve sapere?", stay: "vorrei organizzare il mio soggiorno a Ibiza. Mi aiuti?" },
-  fr: { hi: "Bonjour Mey Society", want: "je suis intéressé(e) par", ask: "Pouvez-vous m'envoyer les disponibilités et ce dont vous avez besoin ?", stay: "je voudrais organiser mon séjour à Ibiza. Vous m'aidez ?" },
-  de: { hi: "Hallo Mey Society", want: "ich interessiere mich für", ask: "Kannst du mir die Verfügbarkeit schicken und sagen, was du brauchst?", stay: "ich möchte meinen Aufenthalt auf Ibiza planen. Hilfst du mir?" },
+  es: { hi: "Hola Mey", want: "me interesa", ask: "¿Me pasas disponibilidad y lo que necesitas saber?", stay: "quiero organizar mi estancia en Ibiza. ¿Me ayudas?" },
+  en: { hi: "Hi Mey", want: "I'm interested in", ask: "Could you send me availability and what you need from me?", stay: "I'd like to plan my stay in Ibiza. Can you help?" },
+  it: { hi: "Ciao Mey", want: "mi interessa", ask: "Mi mandi la disponibilità e cosa ti serve sapere?", stay: "vorrei organizzare il mio soggiorno a Ibiza. Mi aiuti?" },
+  fr: { hi: "Bonjour Mey", want: "je suis intéressé(e) par", ask: "Pouvez-vous m'envoyer les disponibilités et ce dont vous avez besoin ?", stay: "je voudrais organiser mon séjour à Ibiza. Vous m'aidez ?" },
+  de: { hi: "Hallo Mey", want: "ich interessiere mich für", ask: "Kannst du mir die Verfügbarkeit schicken und sagen, was du brauchst?", stay: "ich möchte meinen Aufenthalt auf Ibiza planen. Hilfst du mir?" },
 };
 const waText = product => { const w = WA_TXT[getLang()] || WA_TXT.es, r = typeof refLine === "function" ? refLine() : ""; return (product ? `${w.hi}, ${w.want}: ${product}. ${w.ask}` : `${w.hi}, ${w.stay}`) + (r ? ` (${r})` : ""); };
 // opens the chat (true) or, with no number configured yet, runs the form fallback (false)
@@ -2582,7 +2582,7 @@ Fleet:\n${fleet}\nClubs and their usual music: ${clubs}.`;
   ctasEl.addEventListener("click", e => {
     const k = e.target.closest("[data-cta]")?.dataset.cta; if (!k) return; const q = input.value.trim();
     track("assistant_cta", { action: k });
-    if (k === "ask") { closeSearch(); sendRequest({ text: `${t("Hola Mey Society")}. ${q}${last?.cards?.[0] ? ` (${last.cards[0].title})` : ""}`, services: last?.services || [], place: "asistente" }); return; }
+    if (k === "ask") { closeSearch(); sendRequest({ text: `${t("Hola Mey")}. ${q}${last?.cards?.[0] ? ` (${last.cards[0].title})` : ""}`, services: last?.services || [], place: "asistente" }); return; }
     closeSearch();
     setTimeout(() => { if (k.startsWith("fleet:")) openFleet(k.slice(6)); else if (k === "agenda") scrollToEl(document.getElementById("agenda")); else if (k === "villa") document.querySelector("[data-villa-tour]")?.click(); else if (k === "fx") fxTour.open(); else if (k.startsWith("pack:")) { const c = document.querySelector(`[data-pack="${k.slice(5)}"]`)?.closest(".occ, .pack"); if (c) scrollToEl(c); } }, 60);
   });

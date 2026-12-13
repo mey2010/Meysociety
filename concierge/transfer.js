@@ -28,7 +28,7 @@ const T = {
     sug: n => `Te recomiendo una ${n}`, sugMany: "Para un grupo así coordinamos varios vehículos",
     sizes: { 4: "hasta 4 personas", 7: "hasta 7 personas", 8: "hasta 8 personas", 18: "hasta 18 personas" },
     send: "Enviar solicitud", close: "Cerrar", need: "Indica al menos recogida, destino y día",
-    msg: "Hola Mey Society, quiero un transfer privado", yes: "sí",
+    msg: "Hola Mey, quiero un transfer privado", yes: "sí",
   },
   en: {
     kicker: "Private transfers · Ibiza",
@@ -52,7 +52,7 @@ const T = {
     sug: n => `I recommend a ${n}`, sugMany: "For a group this size we coordinate several vehicles",
     sizes: { 4: "up to 4 people", 7: "up to 7 people", 8: "up to 8 people", 18: "up to 18 people" },
     send: "Send request", close: "Close", need: "Please add at least pick-up, destination and day",
-    msg: "Hi Mey Society, I'd like a private transfer", yes: "yes",
+    msg: "Hi Mey, I'd like a private transfer", yes: "yes",
   },
   it: {
     kicker: "Transfer privati · Ibiza",
@@ -76,7 +76,7 @@ const T = {
     sug: n => `Ti consiglio una ${n}`, sugMany: "Per un gruppo così coordiniamo più veicoli",
     sizes: { 4: "4 persone", 7: "7 persone", 8: "8 persone", 18: "18 persone" },
     send: "Invia richiesta", close: "Chiudi", need: "Indica almeno partenza, destinazione e giorno",
-    msg: "Ciao Mey Society, vorrei un transfer privato", yes: "sì",
+    msg: "Ciao Mey, vorrei un transfer privato", yes: "sì",
   },
   fr: {
     kicker: "Transferts privés · Ibiza",
@@ -100,7 +100,7 @@ const T = {
     sug: n => `Je vous recommande un ${n}`, sugMany: "Pour un groupe de cette taille, nous coordonnons plusieurs véhicules",
     sizes: { 4: "jusqu'à 4 personnes", 7: "jusqu'à 7 personnes", 8: "jusqu'à 8 personnes", 18: "jusqu'à 18 personnes" },
     send: "Envoyer la demande", close: "Fermer", need: "Indiquez au moins la prise en charge, la destination et le jour",
-    msg: "Bonjour Mey Society, je souhaite un transfert privé", yes: "oui",
+    msg: "Bonjour Mey, je souhaite un transfert privé", yes: "oui",
   },
   de: {
     kicker: "Private Transfers · Ibiza",
@@ -124,7 +124,7 @@ const T = {
     sug: n => `Ich empfehle dir einen ${n}`, sugMany: "Für eine so große Gruppe koordinieren wir mehrere Fahrzeuge",
     sizes: { 4: "bis zu 4 Personen", 7: "bis zu 7 Personen", 8: "bis zu 8 Personen", 18: "bis zu 18 Personen" },
     send: "Anfrage senden", close: "Schließen", need: "Bitte mindestens Abholung, Ziel und Tag angeben",
-    msg: "Hallo Mey Society, ich möchte einen privaten Transfer", yes: "ja",
+    msg: "Hallo Mey, ich möchte einen privaten Transfer", yes: "ja",
   },
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

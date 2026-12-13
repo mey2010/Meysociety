@@ -196,7 +196,7 @@ const L = {
     tba: "Line-up por anunciar", soon: "Aviso activado al elegir el club", any: "Elige tus fechas para ver tus noches",
     alert: "Activar mi alerta de line-up", table: "Pedir mesa VIP o guestlist", picked: n => n ? `${n} ${n === 1 ? "club elegido" : "clubs elegidos"}` : "Ningún club elegido",
     fine: "Guestlists de cortesía sujetas a disponibilidad del club. Mayores de 18.", source: "Fuente oficial",
-    msgAlert: "Hola Mey Society, quiero alerta de line-up", msgTable: "Hola Mey Society, quiero mesa VIP o guestlist", msgDates: "Fechas", msgClubs: "Clubs", msgOpen: "abierto a propuestas",
+    msgAlert: "Hola Mey, quiero alerta de line-up", msgTable: "Hola Mey, quiero mesa VIP o guestlist", msgDates: "Fechas", msgClubs: "Clubs", msgOpen: "abierto a propuestas",
   },
   en: {
     eyebrow: "Club agenda 2027", title: "The parties you want,", em: "before anyone else.",
@@ -206,7 +206,7 @@ const L = {
     tba: "Line-up to be announced", soon: "Alert on once you pick the club", any: "Choose your dates to see your nights",
     alert: "Turn on my line-up alert", table: "Ask for a VIP table or guestlist", picked: n => n ? `${n} ${n === 1 ? "club picked" : "clubs picked"}` : "No club picked",
     fine: "Complimentary guestlists subject to club availability. 18+ only.", source: "Official source",
-    msgAlert: "Hi Mey Society, I'd like a line-up alert", msgTable: "Hi Mey Society, I'd like a VIP table or guestlist", msgDates: "Dates", msgClubs: "Clubs", msgOpen: "open to suggestions",
+    msgAlert: "Hi Mey, I'd like a line-up alert", msgTable: "Hi Mey, I'd like a VIP table or guestlist", msgDates: "Dates", msgClubs: "Clubs", msgOpen: "open to suggestions",
   },
   it: {
     eyebrow: "Agenda dei club 2027", title: "Le feste che vuoi,", em: "prima di tutti.",
@@ -216,7 +216,7 @@ const L = {
     tba: "Line-up da annunciare", soon: "Avviso attivo scegliendo il club", any: "Scegli le date per vedere le tue notti",
     alert: "Attiva il mio avviso line-up", table: "Chiedi tavolo VIP o guestlist", picked: n => n ? `${n} ${n === 1 ? "club scelto" : "club scelti"}` : "Nessun club scelto",
     fine: "Guestlist di cortesia soggette a disponibilità del club. Solo maggiorenni.", source: "Fonte ufficiale",
-    msgAlert: "Ciao Mey Society, vorrei l'avviso line-up", msgTable: "Ciao Mey Society, vorrei un tavolo VIP o guestlist", msgDates: "Date", msgClubs: "Club", msgOpen: "aperto a proposte",
+    msgAlert: "Ciao Mey, vorrei l'avviso line-up", msgTable: "Ciao Mey, vorrei un tavolo VIP o guestlist", msgDates: "Date", msgClubs: "Club", msgOpen: "aperto a proposte",
   },
   fr: {
     eyebrow: "Agenda des clubs 2027", title: "Les fêtes que vous voulez,", em: "avant tout le monde.",
@@ -226,7 +226,7 @@ const L = {
     tba: "Line-up à annoncer", soon: "Alerte activée en choisissant le club", any: "Choisissez vos dates pour voir vos nuits",
     alert: "Activer mon alerte line-up", table: "Demander table VIP ou guestlist", picked: n => n ? `${n} ${n === 1 ? "club choisi" : "clubs choisis"}` : "Aucun club choisi",
     fine: "Guestlists offertes selon disponibilité du club. Réservé aux plus de 18 ans.", source: "Source officielle",
-    msgAlert: "Bonjour Mey Society, je veux une alerte line-up", msgTable: "Bonjour Mey Society, je veux une table VIP ou une guestlist", msgDates: "Dates", msgClubs: "Clubs", msgOpen: "ouvert aux propositions",
+    msgAlert: "Bonjour Mey, je veux une alerte line-up", msgTable: "Bonjour Mey, je veux une table VIP ou une guestlist", msgDates: "Dates", msgClubs: "Clubs", msgOpen: "ouvert aux propositions",
   },
   de: {
     eyebrow: "Club-Agenda 2027", title: "Die Partys, die du willst,", em: "vor allen anderen.",
@@ -236,7 +236,7 @@ const L = {
     tba: "Line-up folgt", soon: "Alarm aktiv, sobald du den Club wählst", any: "Wähle deine Daten, um deine Nächte zu sehen",
     alert: "Meinen Line-up-Alarm aktivieren", table: "VIP-Tisch oder Guestlist anfragen", picked: n => n ? `${n} ${n === 1 ? "Club gewählt" : "Clubs gewählt"}` : "Kein Club gewählt",
     fine: "Kostenlose Guestlists je nach Verfügbarkeit des Clubs. Ab 18.", source: "Offizielle Quelle",
-    msgAlert: "Hallo Mey Society, ich möchte einen Line-up-Alarm", msgTable: "Hallo Mey Society, ich möchte einen VIP-Tisch oder eine Guestlist", msgDates: "Daten", msgClubs: "Clubs", msgOpen: "offen für Vorschläge",
+    msgAlert: "Hallo Mey, ich möchte einen Line-up-Alarm", msgTable: "Hallo Mey, ich möchte einen VIP-Tisch oder eine Guestlist", msgDates: "Daten", msgClubs: "Clubs", msgOpen: "offen für Vorschläge",
   },
 };
 const L2 = {
