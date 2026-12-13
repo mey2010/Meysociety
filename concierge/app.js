@@ -1725,7 +1725,7 @@ const JET = "moto-agua", TOY = "juguete", VILLA = "villa", SOLO = [JET, TOY, VIL
 const BOATS = FLEET.filter(b => !SOLO.includes(b.type)), JETS = FLEET.filter(b => b.type === JET);
 const typeIcon = ty => ty === VILLA ? ICONS.villa : ty === JET || ty === TOY ? ICONS.jetski : ty === "coche" ? ICONS.car : ty === "transfer" ? ICONS.van : ICONS.boat;
 let ribbon = null, fleetCat = "all", fleetBase = BOATS, fleetList = BOATS;
-const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche", gloss: b.type === "transfer", pearl: b.type === "coche" || b.type === JET || b.type === TOY }));   // jet skis are cut-outs: shown whole, not cropped
+const fleetItems = () => fleetList.map(b => ({ ...b, src: cardSrc(b), title: t(b.name), tag: t(CAT_LABEL[b.type]), whole: b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche", gloss: b.type === "transfer", pearl: b.type === "coche" || b.type === JET || b.type === TOY || b.type === "transfer" }));   // jet skis are cut-outs: shown whole, not cropped
 /* the back of a fleet card: what it is, the few facts that matter, and the next step */
 function fleetBack(b) {
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1884,7 +1884,7 @@ function closeVillaStack() { if (!villaStack) return; const { box, st, key } = v
 function openBoat(b) {
   if (b?.type === VILLA && window.__villaTours?.[b.id]) { closeFleet(); setTimeout(() => window.__villaTours[b.id](), 120); return; }   // a villa with a tour opens its own page; the others open their sheet with the photos
   if (b?.type === VILLA) return openVillaStack(b);   // the others open their photos as a stack
-  if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche"); sheet.classList.toggle("boat--villa", b.type === VILLA); sheet.classList.toggle("boat--pearl", b.type === "coche" || b.type === JET || b.type === TOY);   /* cars, jet skis and toys: their cut-outs on the page's pearl */
+  if (!b) return; if (b !== boatNow) track("view_item", { item_category: "barco", item_name: b.name || "" }); boatNow = b; shot = 1; sheet.classList.toggle("boat--whole", b.type === "moto-agua" || b.type === TOY || b.type === "transfer" || b.type === "coche"); sheet.classList.toggle("boat--villa", b.type === VILLA); sheet.classList.toggle("boat--pearl", b.type === "coche" || b.type === JET || b.type === TOY || b.type === "transfer");   /* cars, jet skis and toys: their cut-outs on the page's pearl */
   const row = (label, v) => v ? `<div><dt>${t(label)}</dt><dd>${v}</dd></div>` : "";
   sheet.innerHTML = `<div class="boat__card">
     <button class="lightbox__close boat__close" type="button" data-close aria-label="${t("Cerrar")}">${ICONS.close}</button>
@@ -1901,7 +1901,7 @@ function openBoat(b) {
       <h3 id="boatName">${b.name}</h3>
       <p class="boat__note">${t(b.note || TYPE_NOTE[b.type] || "")}</p>
       <dl class="boat__specs">
-        ${row("Eslora", b.len)}${row(b.type === "coche" ? "Plazas" : "Personas de día", b.pax ? String(b.pax) : "")}${row("Para dormir a bordo", b.night ? `${b.night} ${t("personas")}` : "")}
+        ${row("Eslora", b.len)}${row(b.type === "coche" || b.type === "transfer" ? "Plazas" : "Personas de día", b.pax ? String(b.pax) : "")}${row("Para dormir a bordo", b.night ? `${b.night} ${t("personas")}` : "")}
         ${row("Camarotes", b.cabins && t(b.cabins))}${row("Tripulación", b.crew && t(b.crew))}${row("Ubicación", b.port && t(b.port))}${row("Motor", b.extra)}
       </dl>
       ${b.incl ? `<p class="boat__h">${t("Incluye")}</p><ul class="boat__chips">${b.incl.map(x => `<li>${t(x)}</li>`).join("")}</ul>` : ""}
@@ -1951,7 +1951,7 @@ function renderBoatNav(b) {
     <div class="bnav__pill"><button type="button" data-boat="-1" aria-label="${t("Anterior")}">${ICONS.left}</button>
       <span class="bnav__mid"><span class="bnav__count"><b>${i + 1}</b> / ${n}</span><span class="bnav__bar"><i style="width:${((i + 1) / n * 100).toFixed(1)}%"></i></span></span>
       <button type="button" data-boat="1" aria-label="${t("Siguiente")}">${ICONS.right}</button></div>
-    <p class="bnav__hint">${t(b.type === "coche" ? "Desliza la ficha para ver otro coche" : b.type === "moto-agua" ? "Desliza la ficha para ver otra moto" : "Desliza la ficha para ver otro barco")}</p></nav>`);
+    <p class="bnav__hint">${t(b.type === "coche" ? "Desliza la ficha para ver otro coche" : b.type === "transfer" ? "Desliza la ficha para ver otro vehículo" : b.type === "moto-agua" ? "Desliza la ficha para ver otra moto" : "Desliza la ficha para ver otro barco")}</p></nav>`);
 }
 // the boats next to the open one get their photos ready beforehand, so stepping to them never shows a photo loading
 const warm = new Set();
