@@ -4136,3 +4136,7 @@ html .tr .tr__sec.tr__formsec > p.tr__p.tr__p { text-align: center !important; t
 html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; text-wrap: balance; margin-inline: auto; }
 
 .trc .trc__burst { display: none !important; }
+
+/* iOS Safari ignores border-radius when clipping the blurred, rotating pearl layer: clip the sheet to its own rounded shape */
+.boat__card { clip-path: inset(0 round 30px); -webkit-clip-path: inset(0 round 30px); }
+@media (max-width: 860px) { .boat__card { clip-path: inset(0 round 24px); -webkit-clip-path: inset(0 round 24px); } }
