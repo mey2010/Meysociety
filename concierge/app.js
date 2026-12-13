@@ -859,6 +859,9 @@ function BranchedMenu(nav, { items, defaultOpen = 0, defaultActive = "", onSelec
 // The services tree inside the main menu.
 const SVC_TREE = [
   { label: "Ver todos los servicios", value: "todos", icon: "star" },
+  { label: "Villas", svc: "villas", children: [
+    { value: "villas-ver", label: "Ver villas", icon: "villa" },
+    { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Tarida", icon: "villa2" }, { value: "villa-20", label: "Villa 20", icon: "villa2" } ] },
   // boats: the same groups as the fleet, each one opens the fleet showing only its boats
   { label: "Barcos", svc: "yates", children: [
     { value: "barcos-all", label: "Toda la flota", icon: "ship" },
@@ -866,27 +869,24 @@ const SVC_TREE = [
     { value: "barcos-open", label: "Open", icon: "boat" }, { value: "barcos-yate", label: "Yates", icon: "ship" },
     { value: "barcos-gran-yate", label: "Grandes yates", icon: "helm" }, { value: "barcos-superyate", label: "Superyate", icon: "crown" },
     { value: "barcos-catamaran", label: "Catamarán", icon: "helm" } ] },
+  { label: "Formentera Experience", value: "formentera", svc: "formentera", icon: "boat" },
   { label: "Motos de agua", svc: "motos", children: [
     { value: "motos-all", label: "Ver toda la flota", icon: "jetski" },
     { value: "motos-seadoo", label: "Sea-Doo", icon: "jetski" }, { value: "motos-yamaha", label: "Yamaha", icon: "jetski" } ] },
-  { label: "Villas", svc: "villas", children: [
-    { value: "villas-ver", label: "Ver villas", icon: "villa" },
-    { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Tarida", icon: "villa2" }, { value: "villa-20", label: "Villa 20", icon: "villa2" } ] },
-  { label: "Coches y motos", svc: "coches", children: [
-    { value: "coches-all", label: "Ver toda la flota", icon: "car" },
-    { value: "motos-scooter", label: "Motos y scooters", icon: "moto" } ] },
   { label: "Juguetes acuáticos", svc: "motos", children: [
     { value: "juguetes-all", label: "Ver todos los juguetes", icon: "jetski" },
     { value: "juguetes-motor", label: "Tablas a motor y eFoil", icon: "boat" }, { value: "juguetes-vuelo", label: "Vuelo sobre el agua", icon: "star" } ] },
+  { label: "Clubs", svc: "noche", children: [
+    { value: "clubs-vip", label: "Mesas VIP", icon: "star" }, { value: "clubs-guestlist", label: "Guestlist", icon: "users" } ] },
+  { label: "Coches y motos", svc: "coches", children: [
+    { value: "coches-all", label: "Ver toda la flota", icon: "car" },
+    { value: "motos-scooter", label: "Motos y scooters", icon: "moto" } ] },
   { label: "Transfers", svc: "transfers", children: [
     { value: "transfer-all", label: "Ver toda la flota", icon: "van" },
     { value: "transfer-4", label: "Up to 4", icon: "car" }, { value: "transfer-7", label: "Up to 7", icon: "users" }, { value: "transfer-8", label: "Up to 8", icon: "van" },
     { value: "transfer-18", label: "Up to 18", icon: "bus" }, { value: "transfer-pedir", label: "Pide tu transfer", icon: "pin" } ] },
-  { label: "Clubs", svc: "noche", children: [
-    { value: "clubs-vip", label: "Mesas VIP", icon: "star" }, { value: "clubs-guestlist", label: "Guestlist", icon: "users" } ] },
-  { label: "Chefs", value: "chefs", svc: "dining", icon: "chef" },
   { label: "DJ", value: "dj", svc: "dj", icon: "dj" },
-  { label: "Formentera Experience", value: "formentera", svc: "formentera", icon: "boat" },
+  { label: "Chefs", value: "chefs", svc: "dining", icon: "chef" },
 ];
 const SVC_OPTS = {
   items: SVC_TREE, defaultOpen: -1, defaultActive: "__none__",
