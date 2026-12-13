@@ -4132,3 +4132,5 @@ html.svc-page:not([data-theme="dark"]) .chef__open h3 em { background: linear-gr
 .fx .fx__rows :is(dt, dd) { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; }
 .fx__zoom--static { cursor: default; pointer-events: none; }   /* chapter banners stay put: no lightbox */
 html .tr .tr__sec.tr__formsec > p.tr__p.tr__p { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; text-wrap: balance; margin-inline: auto; }   /* transfer form intro: centred (owner) */
+
+html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; text-wrap: balance; margin-inline: auto; }
