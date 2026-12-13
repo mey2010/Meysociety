@@ -4134,3 +4134,5 @@ html.svc-page:not([data-theme="dark"]) .chef__open h3 em { background: linear-gr
 html .tr .tr__sec.tr__formsec > p.tr__p.tr__p { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; text-wrap: balance; margin-inline: auto; }   /* transfer form intro: centred (owner) */
 
 html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last: center !important; hyphens: none !important; -webkit-hyphens: none !important; text-wrap: balance; margin-inline: auto; }
+
+.trc .trc__burst { display: none !important; }
