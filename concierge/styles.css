@@ -4143,3 +4143,9 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 
 /* chef "Sin carta fija" ticks: same royal→violet disc as the spark above the title */
 .chef .chef__open li i { color: #fff !important; background: linear-gradient(140deg, var(--royal), var(--violet)) !important; }
+
+/* bartender block: more breathing room between kicker, title, text and list */
+.chef .chef__bartx { gap: clamp(16px, 2.2vw, 22px); }
+.chef .chef__bartx .chef__barkick { margin-bottom: 4px; }
+.chef .chef__bartx h3 { line-height: 1.12; }
+.chef .chef__bartx ul { margin-top: 10px; gap: 12px; }
