@@ -1919,14 +1919,14 @@ function openBoat(b) {
   sheet.hidden = false; showShot(0);
   /* boats: their photos as a stack, the same as the villas' (swipe or tap the top photo for the next one) */
   boatStack?.destroy(); boatStack = null; sheet.classList.remove("boat--stack", "boat--car");
-  const isBoat = !SOLO.includes(b.type) || b.type === TOY || b.type === "coche" || b.type === JET, list = shotsOf(b);   // jet skis too: the same stack as the villas   // boats, water toys and cars: photos as a stack
+  const isBoat = !SOLO.includes(b.type) || b.type === TOY || b.type === "coche" || b.type === JET || b.type === "transfer", list = shotsOf(b);   // jet skis too: the same stack as the villas   // boats, water toys and cars: photos as a stack
   if (isBoat && list.length) {
     const gal = sheet.querySelector(".boat__gallery"); sheet.classList.add("boat--stack");
     gal.innerHTML = `<div class="boat__pile"></div><p class="vstack__count" aria-live="polite">1 / ${list.length}</p>${list.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}`;
     boatStack = createStack(gal.querySelector(".boat__pile"), { images: list.map((k, i) => ({ src: i === 0 ? cardSrc(b) : fullSrc(b, k), alt: `${b.name}, ${t("foto")} ${i + 1}` })), visible: 4, spread: .55, depth: .5, radius: 20, threshold: 50, intro: !boatSwap,
       onChange: i => { gal.querySelector(".vstack__count").textContent = `${i + 1} / ${list.length}`; } });
     sharpenTop(gal, b, list[0]);
-    if (b.type === TOY) gal.querySelector(".stack-card")?.classList.add("is-cut");
+    if (b.type === TOY || b.type === "transfer") gal.querySelector(".stack-card")?.classList.add("is-cut");   // their first photo is a cut-out; a van's cabin photos fill the card
     sheet.classList.toggle("boat--car", b.type === "coche" || b.type === JET);   // cars and jet skis are cut-outs: shown whole on the pearl card   // every car photo is a cut-out: each card shows the whole car on the dark card   // a toy's first photo is a cut-out: shown whole on a sea-blue card
   }
   requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
