@@ -4169,3 +4169,6 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 @keyframes bnav-out-up { from { transform: none; opacity: 1; } to { transform: translateY(-105%); opacity: 0; filter: blur(3px); } }
 @keyframes bnav-in-down { from { transform: translateY(-105%); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; } }
 @keyframes bnav-out-down { from { transform: none; opacity: 1; } to { transform: translateY(105%); opacity: 0; filter: blur(3px); } }
+
+/* bartender paragraph: justified, last line centred (owner) */
+.chef .chef__bar .chef__bartx .chef__p { text-align-last: center !important; }
