@@ -1939,18 +1939,20 @@ function openBoat(b) {
 let boatSwap = false;
 const boatPos = b => (b && b.type !== VILLA ? fleetList.indexOf(b) : -1);
 const escB = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let navPrev = -1, navDir = 0;   // the counter rolls its number up (next) or down (previous)
 function renderBoatNav(b) {
   sheet.querySelector(".bnav")?.remove();
-  const i = boatPos(b), n = fleetList.length; if (i < 0 || n < 2) return;
+  const i = boatPos(b), n = fleetList.length; if (i < 0 || n < 2) { navPrev = -1; return; }
+  const roll = navDir && navPrev >= 0 && navPrev !== i && !matchMedia("(prefers-reduced-motion: reduce)").matches ? navDir : 0;
+  navDir = 0;
   const at = k => fleetList[(i + k + n) % n], side = (k, label) => { const o = at(k);
     return `<button class="bnav__side bnav__side--${k < 0 ? "prev" : "next"}" type="button" data-boat="${k}" aria-label="${t(label)}: ${escB(o.name)}">
       <span class="bnav__peek"><img src="${cardSrc(o)}" alt="" loading="lazy" decoding="async"><span><small>${t(label)}</small><b>${escB(o.name)}</b></span></span>
       <span class="bnav__arrow" aria-hidden="true">${k < 0 ? ICONS.left : ICONS.right}</span></button>`; };
   let first = false; try { first = !sessionStorage.getItem("mey-bnav"); sessionStorage.setItem("mey-bnav", "1"); } catch { first = false; }
+  navPrev = i;
   sheet.insertAdjacentHTML("beforeend", `<nav class="bnav${first ? " is-hint" : ""}" aria-label="${t("Otros barcos")}">${side(-1, "Anterior")}${side(1, "Siguiente")}
-    <div class="bnav__pill"><button type="button" data-boat="-1" aria-label="${t("Anterior")}">${ICONS.left}</button>
-      <span class="bnav__mid"><span class="bnav__count"><b>${i + 1}</b> / ${n}</span><span class="bnav__bar"><i style="width:${((i + 1) / n * 100).toFixed(1)}%"></i></span></span>
-      <button type="button" data-boat="1" aria-label="${t("Siguiente")}">${ICONS.right}</button></div>
+    <div class="bnav__pill" aria-live="polite"><span class="bnav__count"><span class="bnav__roll${roll ? ` is-roll is-${roll > 0 ? "up" : "down"}` : ""}">${roll ? `<b class="bnav__old" aria-hidden="true">${navPrev + 1}</b>` : ""}<b class="bnav__cur">${i + 1}</b></span><span class="bnav__of">/ ${n}</span></span></div>
     <p class="bnav__hint">${t(b.type === "coche" ? "Desliza la ficha para ver otro coche" : b.type === "transfer" ? "Desliza la ficha para ver otro vehículo" : b.type === "moto-agua" ? "Desliza la ficha para ver otra moto" : "Desliza la ficha para ver otro barco")}</p></nav>`);
 }
 // the boats next to the open one get their photos ready beforehand, so stepping to them never shows a photo loading
@@ -1966,6 +1968,7 @@ function goBoat(dir, fromDx = 0) {
   const i = boatPos(boatNow), n = fleetList.length; if (i < 0 || n < 2) return;
   if (boatSwap) { boatQueued = dir; return; }   // a tap during the move is kept and played right after it, never lost
   const j = (i + dir + n) % n, nb = fleetList[j]; if (nb.type === VILLA) return;
+  navDir = dir;
   const old = sheet.querySelector(".boat__card"); old.style.transition = ""; old.style.transform = ""; const r = old.getBoundingClientRect();
   const ghost = old.cloneNode(true); ghost.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
   ghost.removeAttribute("tabindex"); ghost.setAttribute("aria-hidden", "true"); ghost.classList.add("boat__ghost"); ghost.classList.remove("is-dragging");

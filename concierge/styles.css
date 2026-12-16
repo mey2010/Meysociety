@@ -4149,3 +4149,23 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 .chef .chef__bartx .chef__barkick { margin-bottom: 4px; }
 .chef .chef__bartx h3 { line-height: 1.12; }
 .chef .chef__bartx ul { margin-top: 10px; gap: 12px; }
+
+/* fleet sheet counter (phone): just "6 / 11", no arrows or outline; the number rolls up (next) or down (previous) */
+@media (max-width: 760px) {
+  .bnav__pill { gap: 0; padding: 4px 10px; border-radius: 0; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; pointer-events: none; }
+  .bnav__count { display: inline-flex; align-items: baseline; gap: 6px; font: 600 15px/1 var(--sans); letter-spacing: .08em; font-variant-numeric: tabular-nums; color: #12102e;
+    text-shadow: 0 0 10px rgb(255 255 255 / .95), 0 0 2px rgb(255 255 255 / .9); }
+  .bnav__roll { position: relative; display: inline-grid; overflow: hidden; height: 1.2em; padding: .1em 0; margin: -.1em 0; line-height: 1;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent); }
+  .bnav__roll b { grid-area: 1 / 1; justify-self: end; font-weight: 700; text-shadow: none;
+    background: linear-gradient(135deg, #1e24bb, #6e3ed6 45%, #ab50db 75%, #78c7e4); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .bnav__of { color: #6a6f97; font-weight: 500; font-size: 13px; }
+  .bnav__roll.is-roll b { animation: .62s cubic-bezier(.16, 1, .3, 1) both; }
+  .bnav__roll.is-up .bnav__cur { animation-name: bnav-in-up; }   .bnav__roll.is-up .bnav__old { animation-name: bnav-out-up; }
+  .bnav__roll.is-down .bnav__cur { animation-name: bnav-in-down; } .bnav__roll.is-down .bnav__old { animation-name: bnav-out-down; }
+}
+@keyframes bnav-in-up { from { transform: translateY(105%); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; } }
+@keyframes bnav-out-up { from { transform: none; opacity: 1; } to { transform: translateY(-105%); opacity: 0; filter: blur(3px); } }
+@keyframes bnav-in-down { from { transform: translateY(-105%); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; } }
+@keyframes bnav-out-down { from { transform: none; opacity: 1; } to { transform: translateY(105%); opacity: 0; filter: blur(3px); } }
