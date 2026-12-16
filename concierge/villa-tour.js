@@ -71,11 +71,11 @@ export function readingStops(target, { centers, half, pager = false, touch = tru
 }
 
 // ---- copy: [kicker, headline, line, chips] per chapter, in the 5 languages of the site ----
-const ORDER = ["cala", "villa", "gate", "door", "salon", "cocina", "piscina", "suite", "terraza", "suites", "jacuzzi", "fin"];
+const ORDER = ["villa", "gate", "door", "salon", "cocina", "piscina", "suite", "terraza", "suites", "jacuzzi", "cala", "fin"];   // the film opens on the villa itself (owner); the cove comes before the end
 const T = {
   es: {
     ui: { name: "Villa Aura", place: "Recorrido privado", scroll: "Desliza lentamente hacia abajo", close: "Cerrar", loading: "Preparando el recorrido", fail: "Este navegador no puede mostrar el recorrido. Pídenos el dossier de la villa", ask: "Ver disponibilidad", again: "Ver de nuevo", facts: ["5 suites con baño", "6 baños", "Piscina infinita", "Jacuzzi privado", "Acceso directo al mar"], fine: "Precio según fechas: te lo enviamos al pedir disponibilidad.<br>Guestlist de cortesía sujeta a disponibilidad del club." },
-    cala: ["La cala privada", "Antes de la villa, su secreto.", "Agua turquesa a tus pies y acceso directo al mar. Hay quien cruza la isla buscando una cala así; tú te despiertas encima.", ["Acceso directo al mar"]],
+    cala: ["La cala privada", "Bajo la villa, su secreto.", "Agua turquesa a tus pies y acceso directo al mar. Hay quien cruza la isla buscando una cala así; tú te despiertas encima.", ["Acceso directo al mar"]],
     villa: ["La villa", "Arquitectura que mira al mar.", "Líneas blancas sobre el pinar y una piscina suspendida sobre el horizonte. Desde el aire impresiona. Desde dentro, más.", ["Diseño contemporáneo", "Vistas a la bahía"]],
     gate: ["La llegada", "La puerta se abre. Ibiza se queda fuera.", "Entrada privada, sin recepción ni control de acceso. Aquí no se pide pulsera para entrar.", ["Acceso privado", "Aparcamiento"]],
     door: ["Bienvenido", "Hay casas que se alquilan. Esta se descubre.", "Detrás de esta puerta empieza lo que no cabe en una foto. Baja despacio: la casa se abre a tu ritmo.", []],
@@ -90,7 +90,7 @@ const T = {
   },
   en: {
     ui: { name: "Villa Aura", place: "Private tour", scroll: "Scroll down slowly", close: "Close", loading: "Preparing the tour", fail: "This browser cannot show the tour. Ask us for the villa dossier", ask: "See availability", again: "Watch again", facts: ["5 en-suite bedrooms", "6 bathrooms", "Infinity pool", "Private jacuzzi", "Direct access to the sea"], fine: "Price depends on dates: we send it when you ask for availability.<br>Complimentary guestlist subject to club availability." },
-    cala: ["The private cove", "Before the villa, its secret.", "Turquoise water at your feet and direct access to the sea. Some people cross the island looking for a cove like this; you wake up above it.", ["Direct access to the sea"]],
+    cala: ["The private cove", "Below the villa, its secret.", "Turquoise water at your feet and direct access to the sea. Some people cross the island looking for a cove like this; you wake up above it.", ["Direct access to the sea"]],
     villa: ["The villa", "Architecture that faces the sea.", "White lines above the pines and a pool hanging over the horizon. Impressive from the air. Even more from inside.", ["Contemporary design", "Bay views"]],
     gate: ["The arrival", "The gate opens. Ibiza stays outside.", "A private entrance, no front desk and no door check. No wristband needed to get in here.", ["Private access", "Parking"]],
     door: ["Welcome", "Some houses are rented. This one is discovered.", "Behind this door begins what no photo can hold. Scroll slowly: the house opens at your pace.", []],
@@ -105,7 +105,7 @@ const T = {
   },
   it: {
     ui: { name: "Villa Aura", place: "Tour privato", scroll: "Scorri lentamente verso il basso", close: "Chiudi", loading: "Preparazione del tour", fail: "Questo browser non può mostrare il tour. Chiedici il dossier della villa", ask: "Vedi disponibilità", again: "Rivedi", facts: ["5 suite con bagno", "6 bagni", "Piscina a sfioro", "Jacuzzi privata", "Accesso diretto al mare"], fine: "Prezzo in base alle date: te lo inviamo quando chiedi la disponibilità.<br>Guestlist in omaggio secondo disponibilità del club." },
-    cala: ["La caletta privata", "Prima della villa, il suo segreto.", "Acqua turchese ai tuoi piedi e accesso diretto al mare. C'è chi attraversa l'isola per una cala così; tu ti svegli sopra.", ["Accesso diretto al mare"]],
+    cala: ["La caletta privata", "Sotto la villa, il suo segreto.", "Acqua turchese ai tuoi piedi e accesso diretto al mare. C'è chi attraversa l'isola per una cala così; tu ti svegli sopra.", ["Accesso diretto al mare"]],
     villa: ["La villa", "Architettura che guarda il mare.", "Linee bianche sulla pineta e una piscina sospesa sull'orizzonte. Dall'alto colpisce. Da dentro, di più.", ["Design contemporaneo", "Vista sulla baia"]],
     gate: ["L'arrivo", "Il cancello si apre. Ibiza resta fuori.", "Ingresso privato, niente reception né controlli all'ingresso. Qui non serve il braccialetto per entrare.", ["Accesso privato", "Parcheggio"]],
     door: ["Benvenuto", "Ci sono case che si affittano. Questa si scopre.", "Dietro questa porta inizia ciò che una foto non può contenere. Scorri piano: la casa si apre al tuo ritmo.", []],
@@ -120,7 +120,7 @@ const T = {
   },
   fr: {
     ui: { name: "Villa Aura", place: "Visite privée", scroll: "Faites défiler lentement vers le bas", close: "Fermer", loading: "Préparation de la visite", fail: "Ce navigateur ne peut pas afficher la visite. Demandez-nous le dossier de la villa", ask: "Voir la disponibilité", again: "Revoir", facts: ["5 suites avec salle de bain", "6 salles de bain", "Piscine à débordement", "Jacuzzi privé", "Accès direct à la mer"], fine: "Prix selon les dates : nous vous l'envoyons lors de la demande de disponibilité.<br>Guestlist offerte selon disponibilité du club." },
-    cala: ["La crique privée", "Avant la villa, son secret.", "Une eau turquoise à vos pieds et un accès direct à la mer. Certains traversent l'île pour une crique pareille ; vous vous réveillez au-dessus.", ["Accès direct à la mer"]],
+    cala: ["La crique privée", "Sous la villa, son secret.", "Une eau turquoise à vos pieds et un accès direct à la mer. Certains traversent l'île pour une crique pareille ; vous vous réveillez au-dessus.", ["Accès direct à la mer"]],
     villa: ["La villa", "Une architecture tournée vers la mer.", "Des lignes blanches sur la pinède et une piscine suspendue sur l'horizon. Impressionnante vue du ciel. Plus encore de l'intérieur.", ["Design contemporain", "Vue sur la baie"]],
     gate: ["L'arrivée", "Le portail s'ouvre. Ibiza reste dehors.", "Entrée privée, sans réception ni contrôle d'accès. Ici, pas besoin de bracelet pour entrer.", ["Accès privé", "Parking"]],
     door: ["Bienvenue", "Il y a des maisons qu'on loue. Celle-ci se découvre.", "Derrière cette porte commence ce qu'aucune photo ne peut contenir. Descendez lentement : la maison s'ouvre à votre rythme.", []],
@@ -135,7 +135,7 @@ const T = {
   },
   de: {
     ui: { name: "Villa Aura", place: "Private Tour", scroll: "Langsam nach unten scrollen", close: "Schließen", loading: "Tour wird vorbereitet", fail: "Dieser Browser kann die Tour nicht anzeigen. Fragen Sie uns nach dem Exposé der Villa", ask: "Verfügbarkeit ansehen", again: "Noch einmal ansehen", facts: ["5 Suiten mit Bad", "6 Bäder", "Infinity-Pool", "Privater Jacuzzi", "Direkter Zugang zum Meer"], fine: "Preis je nach Datum: Wir senden ihn dir mit der Verfügbarkeitsanfrage.<br>Gästeliste als Geschenk, je nach Verfügbarkeit des Clubs." },
-    cala: ["Die private Bucht", "Vor der Villa: ihr Geheimnis.", "Türkises Wasser zu deinen Füßen und direkter Zugang zum Meer. Manche durchqueren die Insel für so eine Bucht; du wachst darüber auf.", ["Direkter Zugang zum Meer"]],
+    cala: ["Die private Bucht", "Unter der Villa: ihr Geheimnis.", "Türkises Wasser zu deinen Füßen und direkter Zugang zum Meer. Manche durchqueren die Insel für so eine Bucht; du wachst darüber auf.", ["Direkter Zugang zum Meer"]],
     villa: ["Die Villa", "Architektur mit Blick aufs Meer.", "Weiße Linien über dem Pinienwald und ein Pool, der über dem Horizont schwebt. Aus der Luft beeindruckend. Von innen noch mehr.", ["Zeitgenössisches Design", "Blick auf die Bucht"]],
     gate: ["Die Ankunft", "Das Tor öffnet sich. Ibiza bleibt draußen.", "Privater Eingang, keine Rezeption, keine Einlasskontrolle. Hier braucht niemand ein Armband, um reinzukommen.", ["Privater Zugang", "Parkplatz"]],
     door: ["Willkommen", "Manche Häuser mietet man. Dieses entdeckt man.", "Hinter dieser Tür beginnt, was kein Foto fassen kann. Scroll langsam: Das Haus öffnet sich in deinem Tempo.", []],
@@ -320,7 +320,9 @@ export function initVillaTour({ onAsk } = {}) {
       let t = 0, prev = null;
       // the front door is part of the arrival (no chapter or text of its own, owner's choice): after the gate shot,
       // the door shot plays, the door opens on its own and we fly through into the salon
-      const clips = h.clips.map(c => c.ch === "door" ? { ...c, ch: "gate", door: true } : c);
+      const raw = h.clips.filter(c => c.ch !== "cala"), cove = h.clips.filter(c => c.ch === "cala"), fin = raw.findIndex(c => c.ch === "fin");
+      raw.splice(fin < 0 ? raw.length : fin, 0, ...cove);   // first picture: the villa; the cove is shown just before the end
+      const clips = raw.map(c => c.ch === "door" ? { ...c, ch: "gate", door: true } : c);
       clips.forEach((c, i) => {
         const xin = prev && prev.kind === "clip" ? Math.min(.7, .3 * Math.min(prev.len, c.dur)) : 0;   // short, clean dissolves between shots
         const s = { kind: "clip", ch: c.ch, first: c.first, n: c.n, t0: t - xin, len: c.dur, xin }; seg.push(s); t = s.t0 + s.len; prev = s;
@@ -340,7 +342,7 @@ export function initVillaTour({ onAsk } = {}) {
       let acc = 0;
       holds.forEach(h => { const n = document.createElement("i"); n.className = "vt__snap"; n.setAttribute("aria-hidden", "true"); n.style.top = `${((h.at + acc + HOLD / 2) * K).toFixed(2)}vh`; track.appendChild(n); acc += HOLD; });
       rail.innerHTML = chapters.map((c, i) => `<i style="top:${(toS(c.t0) / S * 100).toFixed(2)}%" data-i="${i}"></i>`).join("");
-      for (let i = 0; i < 6; i++) frames.want(i);
+      for (let i = 0; i < 6; i++) frames.want(seg[0].first + i);
       kick();
     };
 
