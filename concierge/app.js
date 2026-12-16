@@ -869,9 +869,6 @@ const SVC_TREE = [
   { label: "Motos de agua", svc: "motos", children: [
     { value: "motos-all", label: "Ver toda la flota", icon: "jetski" },
     { value: "motos-seadoo", label: "Sea-Doo", icon: "jetski" }, { value: "motos-yamaha", label: "Yamaha", icon: "jetski" } ] },
-  { label: "Juguetes acuáticos", svc: "motos", children: [
-    { value: "juguetes-all", label: "Ver todos los juguetes", icon: "jetski" },
-    { value: "juguetes-motor", label: "Tablas a motor y eFoil", icon: "boat" }, { value: "juguetes-vuelo", label: "Vuelo sobre el agua", icon: "star" } ] },
   { label: "Formentera Experience", value: "formentera", svc: "formentera", icon: "boat" },
   { label: "Chefs", value: "chefs", svc: "dining", icon: "chef" },
   { label: "Coches y motos", svc: "coches", children: [
@@ -887,6 +884,9 @@ const SVC_TREE = [
   { label: "Clubs", svc: "noche", children: [
     { value: "clubs-vip", label: "Mesas VIP", icon: "star" }, { value: "clubs-guestlist", label: "Guestlist", icon: "users" } ] },
   { label: "DJ", value: "dj", svc: "dj", icon: "dj" },
+  { label: "Juguetes acuáticos", svc: "motos", children: [
+    { value: "juguetes-all", label: "Ver todos los juguetes", icon: "jetski" },
+    { value: "juguetes-motor", label: "Tablas a motor y eFoil", icon: "boat" }, { value: "juguetes-vuelo", label: "Vuelo sobre el agua", icon: "star" } ] }
 ];
 const SVC_OPTS = {
   items: SVC_TREE, defaultOpen: -1, defaultActive: "__none__",
