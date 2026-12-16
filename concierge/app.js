@@ -1918,8 +1918,8 @@ function openBoat(b) {
       <button class="lightbox__close boat__fsx" type="button" data-full-close aria-label="${t("Cerrar")}">${ICONS.close}</button></div>`;
   sheet.hidden = false; showShot(0);
   /* boats: their photos as a stack, the same as the villas' (swipe or tap the top photo for the next one) */
-  boatStack?.destroy(); boatStack = null; sheet.classList.remove("boat--stack");
-  const isBoat = !SOLO.includes(b.type) || b.type === TOY || b.type === "coche", list = shotsOf(b);   // boats, water toys and cars: photos as a stack
+  boatStack?.destroy(); boatStack = null; sheet.classList.remove("boat--stack", "boat--car");
+  const isBoat = !SOLO.includes(b.type) || b.type === TOY || b.type === "coche" || b.type === JET, list = shotsOf(b);   // jet skis too: the same stack as the villas   // boats, water toys and cars: photos as a stack
   if (isBoat && list.length) {
     const gal = sheet.querySelector(".boat__gallery"); sheet.classList.add("boat--stack");
     gal.innerHTML = `<div class="boat__pile"></div><p class="vstack__count" aria-live="polite">1 / ${list.length}</p>${list.length > 1 ? `<p class="vstack__hint">${t("Desliza o toca la foto para ver la siguiente")}</p>` : ""}`;
@@ -1927,7 +1927,7 @@ function openBoat(b) {
       onChange: i => { gal.querySelector(".vstack__count").textContent = `${i + 1} / ${list.length}`; } });
     sharpenTop(gal, b, list[0]);
     if (b.type === TOY) gal.querySelector(".stack-card")?.classList.add("is-cut");
-    sheet.classList.toggle("boat--car", b.type === "coche");   // every car photo is a cut-out: each card shows the whole car on the dark card   // a toy's first photo is a cut-out: shown whole on a sea-blue card
+    sheet.classList.toggle("boat--car", b.type === "coche" || b.type === JET);   // cars and jet skis are cut-outs: shown whole on the pearl card   // every car photo is a cut-out: each card shows the whole car on the dark card   // a toy's first photo is a cut-out: shown whole on a sea-blue card
   }
   requestAnimationFrame(() => { const c = sheet.querySelector(".boat__card"); c.tabIndex = -1; c.focus({ preventScroll: true }); });   // focus the sheet itself (no ring drawn on the close button)
   renderBoatNav(b); prefetchNeighbours(b);
