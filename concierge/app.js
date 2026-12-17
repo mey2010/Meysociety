@@ -2875,9 +2875,9 @@ if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages 
   }, 250));
 }
 
-// Going back (the phone's back gesture/button or a left → right swipe) plays the menu's own open/close: the logo's
-// violet and royal blue layers and the pearl panel slide in from the right, the page underneath closes while it is
-// covered, and they slide back out to the right. Only transforms move, so it stays on the compositor.
+// Going back (the phone's back gesture/button or a left → right swipe) plays the menu's colour stripes, always moving
+// left → right: the logo's violet and royal blue layers and the pearl panel sweep in from the left, the page underneath
+// closes while it is covered, and they carry on out to the right. Only transforms move, so it stays on the compositor.
 const backWipe = (() => {
   let el = null, busy = false, covered = false; const waiting = [];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -2891,13 +2891,13 @@ const backWipe = (() => {
     if (reduce.matches || !window.gsap) { run(); return; }
     if (!el) make();
     busy = true; const ls = [...el.children];
-    // exactly the menu's motion: the violet and blue layers, then the pearl panel, slide in from the right edge
-    // (power4.out, .05s apart), the page closes underneath, and all three slide back out to the right together
-    gsap.killTweensOf(ls); gsap.set(ls, { x: 0, xPercent: 101 }); el.style.visibility = "visible";
+    // only the stripes sweeping left → right: the violet and blue layers and the pearl panel come in from the left
+    // edge one after another, the page closes underneath, and they carry on out through the right edge
+    gsap.killTweensOf(ls); gsap.set(ls, { x: 0, xPercent: -101 }); el.style.visibility = "visible";
     const tl = gsap.timeline({ onComplete: () => { el.style.visibility = "hidden"; busy = covered = false; } });
-    ls.forEach((l, i) => tl.to(l, { xPercent: 0, duration: i === ls.length - 1 ? .45 : .38, ease: "power4.out" }, i * .05));
+    ls.forEach((l, i) => tl.to(l, { xPercent: 0, duration: .36, ease: "power3.out" }, i * .06));
     tl.add(() => { covered = true; run(); waiting.splice(0).forEach(f => f()); tl.pause(); requestAnimationFrame(() => requestAnimationFrame(() => tl.resume())); });
-    tl.to(ls.slice().reverse(), { xPercent: 101, duration: .32, ease: "power3.in", stagger: .035 }, ">.04");
+    tl.to(ls.slice().reverse(), { xPercent: 101, duration: .4, ease: "power3.inOut", stagger: .06 });
   };
   go.busy = () => busy;
   return go;

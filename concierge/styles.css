@@ -4054,7 +4054,7 @@ html:not([data-theme="dark"]) :is(#transfer, .tr) .tr__form .tr__check.tr__check
 @media (max-width: 640px) { .chef .chef__promise li b br { display: none; } }
 /* the back curtain: the menu's colour layers, full screen, sweeping left → right */
 .bwipe { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; visibility: hidden; overflow: hidden; contain: strict; }
-.bwipe i { position: absolute; inset: 0; transform: translateX(101%); will-change: transform; backface-visibility: hidden; }
+.bwipe i { position: absolute; inset: 0; transform: translateX(-101%); will-change: transform; backface-visibility: hidden; }
 .bwipe__top { background: var(--silver, #e9eaf3); }
 html[data-theme="dark"] .bwipe__top { background: #120e48; }
 
