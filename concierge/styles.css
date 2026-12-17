@@ -4172,3 +4172,7 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 
 /* bartender paragraph: justified, last line centred (owner) */
 .chef .chef__bar .chef__bartx .chef__p { text-align-last: center !important; }
+
+/* fleet sheets: no floating counter at the bottom (owner) */
+.bnav__pill { display: none !important; }
+@media (max-width: 760px) { .boat:has(.bnav) { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); } }
