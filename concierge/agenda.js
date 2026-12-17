@@ -305,7 +305,7 @@ export function initAgenda(root, { venues = [], onSend, onVenue } = {}) {
   // the photo cards on top: the clubs we have real photos of, then two quick ways in (VIP tables, day clubs)
   const FEAT = [
     ...CLUB_CARDS.filter(c => clubs.some(v => v.name === c.club)),
-    { act: "table", img: "data/reviews/unvrs-noche.webp", key: "vip" },
+    { act: "table", img: "data/services/clubs.webp", key: "vip" },
   ];
   const PASTEL = ["#e4defe", "#d9ecfa", "#f1dcfb", "#dcdffe"];   // the logo's violet, cyan, magenta and royal blue, as pastels
   root.innerHTML = `<div class="wrap ag">
