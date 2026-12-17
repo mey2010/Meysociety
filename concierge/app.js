@@ -877,13 +877,13 @@ const SVC_TREE = [
   { label: "Villas", svc: "villas", children: [
     { value: "villas-ver", label: "Ver villas", icon: "villa" },
     { value: "villa-aura", label: "Villa Aura", icon: "villa" }, { value: "villa-moli", label: "Villa Tarida", icon: "villa2" }, { value: "villa-20", label: "Villa 20", icon: "villa2" } ] },
+  { label: "Clubs", svc: "noche", children: [
+    { value: "clubs-vip", label: "Mesas VIP", icon: "star" }, { value: "clubs-guestlist", label: "Guestlist", icon: "users" } ] },
+  { label: "DJ", value: "dj", svc: "dj", icon: "dj" },
   { label: "Transfers", svc: "transfers", children: [
     { value: "transfer-all", label: "Ver toda la flota", icon: "van" },
     { value: "transfer-4", label: "Up to 4", icon: "car" }, { value: "transfer-7", label: "Up to 7", icon: "users" }, { value: "transfer-8", label: "Up to 8", icon: "van" },
     { value: "transfer-18", label: "Up to 18", icon: "bus" }, { value: "transfer-pedir", label: "Pide tu transfer", icon: "pin" } ] },
-  { label: "Clubs", svc: "noche", children: [
-    { value: "clubs-vip", label: "Mesas VIP", icon: "star" }, { value: "clubs-guestlist", label: "Guestlist", icon: "users" } ] },
-  { label: "DJ", value: "dj", svc: "dj", icon: "dj" },
   { label: "Juguetes acuáticos", svc: "motos", children: [
     { value: "juguetes-all", label: "Ver todos los juguetes", icon: "jetski" },
     { value: "juguetes-motor", label: "Tablas a motor y eFoil", icon: "boat" }, { value: "juguetes-vuelo", label: "Vuelo sobre el agua", icon: "star" } ] }
