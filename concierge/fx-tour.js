@@ -12,7 +12,7 @@ const REEL = ["clip1", "slide", "clip2", "group"];
 const CLIP = { clip1: "data/formentera/fx-clip1.mp4", clip2: "data/formentera/fx-clip2.mp4" };
 const isClip = n => n in CLIP;
 const FILM = pick("data/formentera/fx-film.mp4");
-const SEC_IMG = ["catering", "cava", "deck", "illetesB", null, null];       // photo heading each chapter
+const SEC_IMG = ["catering", "cava", "deck", null, null, null];       // photo heading each chapter
 const PLAN_IMG = ["aerial", "espalmador", "illetesB", "shore", "faro", "dj", "party"];   // every photo of the page appears once (Ses Illetes also marks its stop)
 const X = {
   es: { stats: [["12", "h", "de experiencia todo incluido"], ["6", "h", "libres en Formentera"], ["2", "", "paradas de baño en aguas cristalinas"], ["DJ", "", "en directo y open bar todo el día"]],
