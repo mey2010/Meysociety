@@ -2891,13 +2891,14 @@ const backWipe = (() => {
     if (reduce.matches || !window.gsap) { run(); return; }
     if (!el) make();
     busy = true; const ls = [...el.children];
-    // only the stripes sweeping left → right: the violet and blue layers and the pearl panel come in from the left
-    // edge one after another, the page closes underneath, and they carry on out through the right edge
+    // only the stripes sweeping left → right, once: in from the left edge and straight out through the right
     gsap.killTweensOf(ls); gsap.set(ls, { x: 0, xPercent: -101 }); el.style.visibility = "visible";
     const tl = gsap.timeline({ onComplete: () => { el.style.visibility = "hidden"; busy = covered = false; } });
-    ls.forEach((l, i) => tl.to(l, { xPercent: 0, duration: .36, ease: "power3.out" }, i * .06));
-    tl.add(() => { covered = true; run(); waiting.splice(0).forEach(f => f()); tl.pause(); requestAnimationFrame(() => requestAnimationFrame(() => tl.resume())); });
-    tl.to(ls.slice().reverse(), { xPercent: 101, duration: .4, ease: "power3.inOut", stagger: .06 });
+    // one single sweep: each stripe crosses the screen once without stopping; the page underneath swaps the instant
+    // the pearl panel (the top layer) covers it, so the previous page is already there as the stripes leave
+    const D = .56, ST = .05;
+    ls.forEach((l, i) => tl.to(l, { xPercent: 101, duration: D, ease: "power2.inOut" }, i * ST));
+    tl.call(() => { covered = true; run(); waiting.splice(0).forEach(f => f()); }, null, (ls.length - 1) * ST + D / 2);
   };
   go.busy = () => busy;
   return go;
