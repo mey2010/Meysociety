@@ -47,7 +47,9 @@ export const FLEET = [
   // ---- lanchas ----
   { id: "quicksilver-605", type: "lancha", name: "Quicksilver 605", len: "6,12 m", pax: 7, port: SANT_ANTONI, crew: "Patrón opcional", incl: SMALL, photos: 4 },
   { id: "catleya", type: "lancha", name: "Catleya", port: SANT_ANTONI, photos: 4 },
-  { id: "monterey-278", type: "lancha", name: "Monterey 278", len: "9 m", pax: 8, cabins: "Sin camarote, 1 baño", port: BOTAFOCH, incl: SMALL, photos: 4 },
+  { id: "monterey-278", type: "lancha", name: "Monterey 278", len: "9 m", pax: 8, cabins: "Sin camarote, 1 baño", port: "Marina Ibiza", crew: "Patrón opcional", extra: "Mercruiser 350 CV", incl: SMALL, photos: 9 },
+  { id: "monterey-278ss", type: "lancha", name: "Monterey 278SS", len: "9 m", pax: 8, cabins: "Sin camarote, 1 baño", port: BOTAFOCH, crew: "Patrón opcional", extra: "Mercruiser 350 CV", incl: SMALL, photos: 9 },
+  { id: "mer-vista-760", type: "lancha", name: "Mer Vista 760", len: "7,6 m", pax: 11, port: BOTAFOCH, crew: "Patrón opcional", extra: "Yamaha 250 CV", incl: ["Toldo bimini", "Escalera de baño", "Solárium amplio", "Equipo de snorkel", "Ducha", "Audio Bluetooth", "Bebidas de cortesía", "Hielo", "Seguro", "Limpieza"], photos: 4 },
   { id: "quicksilver-875-luz", type: "lancha", name: "Quicksilver 875 · Luz", len: "9 m", pax: 11, cabins: "1 camarote, 1 baño", port: "Marina Ibiza", crew: "Patrón opcional", extra: "2 × Mercury 200", incl: ["Bebidas de cortesía", "Hielo", "Equipo de snorkel", "Toallas", "Seguro", "Limpieza"], photos: 4 },
   { id: "noah-rib-29-django", type: "lancha", name: "Noah RIB 29 · Django", len: "8,6 m", pax: 9, port: "Marina Botafoch", crew: "Patrón", incl: ["Sonido Hi-Fi Bose"], photos: 2, drop: [1] },
   { id: "valiant-750-mojo", type: "lancha", name: "Valiant 750 · Mojo", len: "7,5 m", pax: 11, port: "Marina Ibiza", crew: "Patrón", extra: "225 CV", incl: ["Toldo bimini", "Escalera de baño", "Solárium amplio", "Equipo de snorkel"], toys: ["Seabob", "Paddle surf"], photos: 2, drop: [1] },
