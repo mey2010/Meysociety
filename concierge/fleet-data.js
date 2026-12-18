@@ -148,7 +148,7 @@ export const FLEET = [
   { id: "flyboard", type: "juguete", name: "Flyboard", crew: "Con monitor", incl: ["Vuela sobre el agua impulsado por una moto acuática", "En tu barco, en Ibiza o Formentera", "Sesiones por persona o evento privado"], photos: 4, drop: [2] },
   { id: "hoverboard", type: "juguete", name: "Hoverboard", crew: "Con monitor", incl: ["Tabla voladora de propulsión acuática", "En tu barco, en Ibiza o Formentera", "Sesiones por persona"], photos: 4 },
   { id: "flyride", type: "juguete", name: "Flyride", crew: "Con monitor", incl: ["Asiento volador de propulsión acuática", "Para quien quiere volar sin hacer equilibrios", "En tu barco, en Ibiza o Formentera"], photos: 3 },
-  { id: "wakeboard", type: "juguete", name: "Wakeboard", crew: "Remolcado por tu barco", incl: ["Tabla, fijaciones y cabo", "Entre el snowboard y el esquí acuático", "Para tu día de barco"], photos: 4 },
+  { id: "wakeboard", type: "juguete", name: "Wakeboard", crew: "Remolcado por tu barco", incl: ["Tabla, fijaciones y cabo", "Entre el snowboard y el esquí acuático", "Para tu día de barco"], photos: 4, drop: [3] },
   // ---- villas (their own gallery; tapping one opens its own page) ----
   { id: "villa-aura", type: "villa", name: "Villa Aura", crew: "Tour completo en vídeo", photos: 1 },
   { id: "villa-moli", type: "villa", name: "Villa Tarida", photos: 18, note: "Villa privada en Ibiza. Pídenos más fotos y disponibilidad para tus fechas." },
