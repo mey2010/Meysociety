@@ -140,7 +140,7 @@ export const FLEET = [
   { id: "yamaha-fx-ho", type: "moto-agua", name: "Yamaha FX HO", pax: 3, crew: "Guiada o con titulación", photos: 2 },
   // ---- coches y transfers (each shown on its own from its card; photos from the service cards) ----
   // ---- juguetes acuáticos (their own gallery, like the jet skis): product cut-out first, then real action photos ----
-  { id: "seabob-f5s", type: "juguete", name: "Seabob F5 S", crew: "Con instrucciones o monitor", incl: ["Navega en superficie y bajo el agua", "Para nadar y bucear con el tirón de un motor eléctrico", "Te lo llevamos a tu barco"], photos: 4 },
+  { id: "seabob-f5s", type: "juguete", name: "Seabob F5 S", crew: "Con instrucciones o monitor", incl: ["Navega en superficie y bajo el agua", "Para nadar y bucear con el tirón de un motor eléctrico", "Te lo llevamos a tu barco"], photos: 2 },
   { id: "fliteboard", type: "juguete", name: "Fliteboard", crew: "Con instrucciones o monitor", incl: ["Tabla eléctrica con hidroala (eFoil)", "Vuela sobre el agua en silencio", "Batería extra disponible"], photos: 4 },
   { id: "jetsurf", type: "juguete", name: "Jetsurf", crew: "Con instrucciones o monitor", incl: ["Tabla de surf a motor", "Sin necesidad de olas ni de viento", "Para todos los niveles"], photos: 4 },
   { id: "radinn", type: "juguete", name: "Radinn", crew: "Con instrucciones o monitor", incl: ["Jetboard eléctrica", "Velocidad sin olas ni viento", "Te lo llevamos a tu barco"], photos: 4 },
