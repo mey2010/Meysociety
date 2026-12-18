@@ -627,7 +627,7 @@ const TURN = 1400; window.__logoLoader = logoLoader;
    and the ones underneath shrink and fade away
    ===================================================================== */
 {
-  const TINT = {"data/services/villa-privada.webp": "rgb(109 112 105)", "data/services/yates.webp": "rgb(108 111 111)", "data/services/formentera.webp": "rgb(157 168 171)", "data/services/moto-de-agua.webp": "rgb(89 103 95)", "data/services/juguetes.webp": "rgb(127 158 176)", "data/services/coches.webp": "rgb(113 112 110)", "data/services/transfers.webp": "rgb(91 94 105)", "data/services/dining.webp": "rgb(161 145 135)", "data/services/beach.webp": "rgb(110 100 87)", "data/services/dj.webp": "rgb(29 27 54)", "data/services/clubs.webp": "rgb(33 62 81)"};
+  const TINT = {"data/services/villa-privada.webp": "rgb(109 112 105)", "data/services/yates.webp": "rgb(108 111 111)", "data/services/formentera.webp": "rgb(157 168 171)", "data/services/moto-de-agua.webp": "rgb(89 103 95)", "data/services/juguetes.webp": "rgb(127 158 176)", "data/services/coches.webp": "rgb(113 112 110)", "data/services/transfers.webp": "rgb(91 94 105)", "data/services/dining.webp": "rgb(161 145 135)", "data/services/beach.webp": "rgb(110 100 87)", "data/services/dj.webp": "rgb(76 70 98)", "data/services/clubs.webp": "rgb(33 62 81)"};
   const cards = [...document.querySelectorAll(".stack__card")];
   cards.forEach((c, i) => c.style.setProperty("--i", i));
   // every service photo is fetched and decoded in the background as soon as the first screen has loaded, so
