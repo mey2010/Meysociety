@@ -1645,7 +1645,7 @@ const REVIEWS = [
   { type: "video", src: "data/reviews/cueva-barco.mp4", ringSrc: "data/reviews/cueva-barco-ring.mp4", poster: "data/reviews/cueva-barco.webp", posterThumb: "data/reviews/cueva-barco.webp", title: "En barco hasta la cueva", subtitle: "" },
   { src: "data/reviews/amg-volante.webp", thumb: "data/reviews/amg-volante.webp", title: "Por la autovía con nivel", subtitle: "" },
   { src: "data/reviews/villa-infinity.webp", thumb: "data/reviews/villa-infinity.webp", title: "Piscina infinita en la villa", subtitle: "" },
-  { src: "data/reviews/ushuaia-noche.webp", thumb: "data/reviews/ushuaia-noche.webp", title: "Noche en Ushuaïa", subtitle: "" },
+  { src: "data/reviews/ushuaia-noche.webp", thumb: "data/reviews/ushuaia-noche.webp", title: "Tarde en Ushuaïa", subtitle: "" },
 ];
 const lb = document.getElementById("lightbox"), lbMedia = document.getElementById("lbMedia"), lbCap = document.getElementById("lbCap");
 document.getElementById("lbClose").innerHTML = ICONS.close;

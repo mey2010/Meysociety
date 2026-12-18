@@ -63,7 +63,7 @@ const D = {
   "Show en el pool club": ["Pool club show", "Show al pool club", "Show au pool club", "Show im Pool Club"],
   "Piscina infinita en la villa": ["Infinity pool at the villa", "Piscina a sfioro in villa", "Piscine à débordement de la villa", "Infinity-Pool in der Villa"],
   "Relax a bordo": ["Unwinding on board", "Relax a bordo", "Détente à bord", "Entspannen an Bord"],
-  "Noche en Ushuaïa": ["Night at Ushuaïa", "Serata all'Ushuaïa", "Soirée à l'Ushuaïa", "Abend im Ushuaïa"],
+  "Tarde en Ushuaïa": ["Afternoon at Ushuaïa", "Pomeriggio all'Ushuaïa", "Après-midi à l'Ushuaïa", "Nachmittag im Ushuaïa"],
   "Fondeo en aguas turquesa": ["Anchored in turquoise water", "All'ancora in acque turchesi", "Au mouillage dans une eau turquoise", "Vor Anker in türkisem Wasser"],
   "Snorkel junto a la cueva": ["Snorkelling by the cave", "Snorkeling vicino alla grotta", "Snorkeling près de la grotte", "Schnorcheln an der Höhle"],
   "Noche en [UNVRS]": ["A night at [UNVRS]", "Una notte al [UNVRS]", "Une nuit au [UNVRS]", "Eine Nacht im [UNVRS]"],
