@@ -19,7 +19,8 @@ const load3D = () => import("./map3d.js");
 import { initConsent, track } from "./consent.js";
 import "./drape-core.js"; // shared drawing code for the dot background (fallback path)
 import { LANGS, t, msg, venueInfo, translateTree, setLang, getLang, watchI18n, applyMeta, LIVE_PATHS } from "./i18n.js";
-import { TEMPLATES, fromTemplate, newCode, loadAll, saveAll, findForClient, demoItinerary, timeline } from "./itineraries.js";
+import { TEMPLATES, fromTemplate, newCode, loadAll, saveAll, findForClient, demoItinerary, timeline, setCache } from "./itineraries.js";
+import * as SEC from "./itineraries.js";
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -967,7 +968,10 @@ const CONFIG = {
   whatsapp: "",                       // international digits, no "+" (e.g. "34600111222")
   email: "meysociety@protonmail.com",
   analytics: { plausible: "", ga4: "" }, // plausible: your domain (cookieless); ga4: "G-XXXXXXX" (asks for consent first)
+  // private client area: Supabase project URL + anon (public) key. Empty = local demo mode (this browser only).
+  supabase: { url: "", anonKey: "" },
 };
+const REMOTE = SEC.configure(CONFIG.supabase);
 /* ---------------- WhatsApp Business: every contact button opens a chat with the message already written ----------------
    The message says exactly what the visitor was looking at (the boat, the villa, the club, the service, the plan) and is
    written in the visitor's language, so they only press send. Without a number set, the button falls back to the
@@ -1267,7 +1271,54 @@ let viewing = null, viewingDay = 0, fromAdmin = false;
 
 // ---- login: client (email + booking code) or admin (user + password) ----
 function closeModal() { modal.hidden = true; }
-function openLogin() { modal.hidden = false; setTab("client"); document.getElementById("l-email").focus(); }
+function openLogin() {
+  modal.hidden = false; setTab("client"); otpSent = false; remoteUI(); document.getElementById("l-email").focus();
+  if (REMOTE && SEC.signedIn()) enterRemote(document.getElementById("loginStatus"));
+}
+// ---- secure mode (Supabase): email → 6-digit code sent by email → only verified emails get one ----
+let otpSent = false;
+function remoteUI() {
+  if (!REMOTE) return;
+  document.getElementById("tabClient").parentElement.hidden = true;
+  const inp = document.getElementById("l-code"), lab = inp.closest("label"), btn = document.querySelector("#loginForm button[type=submit]");
+  lab.firstChild.nodeValue = t("Código de 6 cifras del email");
+  inp.placeholder = "123456"; inp.inputMode = "numeric"; inp.autocomplete = "one-time-code"; inp.maxLength = 6;
+  lab.hidden = !otpSent; inp.required = otpSent; document.getElementById("l-email").readOnly = otpSent;
+  btn.textContent = otpSent ? t("Entrar") : t("Enviarme el código");
+}
+async function enterRemote(st) {
+  try {
+    if (await SEC.isAdmin()) {
+      const [list, allowed] = await Promise.all([SEC.fetchItineraries(), SEC.fetchAllowed()]);
+      setCache(list.map(r => ({ ...r, verified: allowed.has((r.email || "").toLowerCase()) })));
+      st.textContent = ""; closeModal(); openAdmin(); return;
+    }
+    const list = await SEC.fetchItineraries();
+    if (!list.length) { SEC.signOut(); otpSent = false; remoteUI(); st.textContent = t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso."); return; }
+    list.forEach(r => { r.verified = true; }); setCache(list);
+    const order = { active: 0, upcoming: 1, finished: 2 };
+    const rec = list.map(r => ({ r, s: order[timeline(r).state] })).sort((x, y) => x.s - y.s)[0].r;
+    st.textContent = ""; closeModal(); fromAdmin = false; openDash(rec);
+  } catch { st.textContent = t("No se pudo conectar. Inténtalo de nuevo."); }
+}
+async function remoteSubmit(st) {
+  const btn = document.querySelector("#loginForm button[type=submit]"), email = document.getElementById("l-email").value.trim();
+  if (!email) return;
+  if (!otpSent) {
+    btn.disabled = true; st.textContent = t("Enviando…");
+    try { await SEC.sendCode(email); otpSent = true; remoteUI(); st.textContent = t("Te hemos enviado un código de 6 cifras a tu email."); document.getElementById("l-code").focus(); }
+    catch { st.textContent = t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso."); }
+    finally { btn.disabled = false; }
+    return;
+  }
+  const f = fails();
+  if (f.until > Date.now()) { st.textContent = t("Demasiados intentos. Vuelve a intentarlo en unos minutos."); return; }
+  btn.disabled = true;
+  try { await SEC.verifyCode(email, document.getElementById("l-code").value); setFails({ n: 0, until: 0 }); document.getElementById("l-code").value = ""; await enterRemote(st); }
+  catch { const n = f.n + 1; setFails(n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3 } : { n, until: 0 }); st.textContent = t("Código incorrecto o caducado. Revisa tu email o pide uno nuevo."); }
+  finally { btn.disabled = false; }
+}
+document.addEventListener("mey-sync-error", () => toast(t("No se pudo guardar el cambio en el servidor. Revisa la conexión.")));
 modal.addEventListener("click", e => { if (e.target === modal || e.target.closest("[data-close]")) closeModal(); });
 function setTab(t) {
   const c = t === "client";
@@ -1282,7 +1333,9 @@ const fails = () => { try { return JSON.parse(localStorage.getItem(LOCK)) || { n
 const setFails = v => { try { localStorage.setItem(LOCK, JSON.stringify(v)); } catch {} };
 document.getElementById("loginForm").addEventListener("submit", e => {
   e.preventDefault();
-  const st = document.getElementById("loginStatus"), f = fails();
+  const st = document.getElementById("loginStatus");
+  if (REMOTE) { remoteSubmit(st); return; }
+  const f = fails();
   if (f.until > Date.now()) { st.textContent = t("Demasiados intentos. Vuelve a intentarlo en unos minutos."); return; }
   const rec = findForClient(document.getElementById("l-email").value, document.getElementById("l-code").value);
   if (!rec) { const n = f.n + 1; setFails(n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3 } : { n, until: 0 }); st.textContent = t("No encontramos ese itinerario. Revisa el email y el código de reserva."); return; }
@@ -1412,7 +1465,7 @@ document.querySelector(".routemap__zoom").addEventListener("click", e => {
 }, true);
 // spotlight + border glow follow the pointer on the bento cards
 document.addEventListener("pointermove", e => { if (dash.hidden) return; document.querySelectorAll(".mb-card").forEach(c => { const r = c.getBoundingClientRect(); c.style.setProperty("--mb-x", (e.clientX - r.left).toFixed(0) + "px"); c.style.setProperty("--mb-y", (e.clientY - r.top).toFixed(0) + "px"); }); }, { passive: true });
-document.getElementById("logout").addEventListener("click", () => { dash.hidden = true; if (fromAdmin) { openAdmin(); return; } document.body.style.overflow = ""; });
+document.getElementById("logout").addEventListener("click", () => { dash.hidden = true; if (fromAdmin) { openAdmin(); return; } if (REMOTE) SEC.signOut(); document.body.style.overflow = ""; });
 document.getElementById("dashBack").addEventListener("click", () => { dash.hidden = true; openAdmin(); });
 setInterval(() => { if (!dash.hidden && viewing) renderDash(false); }, 60000); // statuses follow the clock
 
@@ -1628,7 +1681,7 @@ document.getElementById("exportItin").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(txt); document.getElementById("exportItin").textContent = "Copiado al portapapeles"; } catch { document.getElementById("exportItin").textContent = "No se pudo copiar"; }
   setTimeout(() => { document.getElementById("exportItin").textContent = "Exportar copia"; }, 2500);
 });
-document.getElementById("adminOut").addEventListener("click", () => { try { sessionStorage.removeItem("mey-admin"); } catch {} admin.hidden = true; document.body.style.overflow = ""; });
+document.getElementById("adminOut").addEventListener("click", () => { try { sessionStorage.removeItem("mey-admin"); } catch {} if (REMOTE) SEC.signOut(); admin.hidden = true; document.body.style.overflow = ""; });
 
 /* ---------------- REVIEWS: CircularCarousel of client photos and videos ---------------- */
 // Swap these for real client media: { src, title, subtitle } for a photo, { type: "video", src, poster, title, subtitle } for a video.
@@ -2160,7 +2213,11 @@ function checkChanges() {
   if ("Notification" in window && Notification.permission === "granted") { try { new Notification("Mey Society", { body: `${t("Tu itinerario ha cambiado")}: ${plain(msgTxt)}`, icon: "assets/logo.png", tag: "mey-" + fresh.code }); } catch {} }
 }
 window.addEventListener("storage", e => { if (e.key === "mey-itineraries-v1") checkChanges(); });
-setInterval(checkChanges, 15000);
+setInterval(async () => {
+  // secure mode: pull the latest copy from the server so the client sees the concierge's edits live
+  if (REMOTE && SEC.signedIn() && !dash.hidden && !fromAdmin) { try { const l = await SEC.fetchItineraries(); l.forEach(r => { r.verified = true; }); setCache(l); } catch {} }
+  checkChanges();
+}, 15000);
 // on opening the client area, tell them about anything that changed since their last visit
 const _openDash = openDash;
 openDash = function (rec) {

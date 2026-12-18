@@ -47,12 +47,32 @@ function seed() {
   ];
 }
 
-// ---- storage adapter (swap these two functions for a real backend) ----
+// ---- storage adapter ----
+// Local mode (preview without a backend): this browser's localStorage.
+// Remote mode (Supabase configured): an in-memory copy of what the server let this session see; every save is
+// pushed to the server, which enforces who may read and write (see secure.js and tools/supabase/schema.sql).
+let cache = null;
+export const remote = () => enabled();
+export function setCache(list) { cache = list; }
 export function loadAll() {
+  if (remote()) return structuredClone(cache || []); // a copy, so saveAll can see what changed
   try { const r = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(r) && r.length) return r; } catch {}
   const s = seed(); saveAll(s); return s;
 }
-export function saveAll(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} }
+export function saveAll(list) {
+  if (!remote()) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} return; }
+  const prev = cache || []; cache = list;
+  const byId = new Map(prev.map(r => [r.id, r]));
+  const jobs = [];
+  for (const r of list) {
+    const o = byId.get(r.id);
+    if (!o || JSON.stringify(o) !== JSON.stringify(r)) jobs.push(upsertItinerary(r));
+    if (!o || !!o.verified !== !!r.verified) jobs.push(setAllowed(r.email, !!r.verified));
+    byId.delete(r.id);
+  }
+  for (const id of byId.keys()) jobs.push(deleteItinerary(id));
+  Promise.all(jobs).catch(e => document.dispatchEvent(new CustomEvent("mey-sync-error", { detail: e.message })));
+}
 
 // Client login: exact email + exact booking code, and only for emails Mey Society has verified.
 // The demo itinerary is never reachable from the login form (only from the "ver ejemplo" button).
@@ -84,4 +104,77 @@ export function timeline(rec, now = new Date()) {
 function clampDay(rec, now) {
   const s = new Date(rec.start + "T00:00:00"); const d = Math.floor((now - s) / 864e5);
   return Math.max(0, Math.min(rec.days.length - 1, d));
+}
+
+/* ================= secure backend ================= */
+/* Private client area on Supabase (free tier): passwordless email codes + a database protected server-side.
+   - Only emails the concierge has verified (table allowed_emails) or admins can even receive a code: a database
+     trigger refuses to create an account for any other email.
+   - Row Level Security: a client can only read the itineraries for their own email; only admins can write.
+   No library: plain fetch against Supabase's Auth and REST endpoints. The anon key is public by design. */
+
+let CFG = null, session = null;
+const SKEY = "mey-supa-session";
+
+export function configure(cfg) {
+  if (!cfg || !cfg.url || !cfg.anonKey) return false;
+  CFG = { url: cfg.url.replace(/\/+$/, ""), key: cfg.anonKey };
+  try { session = JSON.parse(sessionStorage.getItem(SKEY)); } catch { session = null; }
+  if (session && session.expires_at * 1000 < Date.now()) signOut();
+  return true;
+}
+export const enabled = () => !!CFG;
+export const userEmail = () => session?.user?.email?.toLowerCase() || "";
+
+async function call(path, { method = "GET", body, auth = true, prefer } = {}) {
+  const h = { apikey: CFG.key, "Content-Type": "application/json" };
+  h.Authorization = "Bearer " + (auth && session ? session.access_token : CFG.key);
+  if (prefer) h.Prefer = prefer;
+  const r = await fetch(CFG.url + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+  const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+  if (!r.ok) { const e = new Error((data && (data.msg || data.message || data.error_description)) || r.statusText); e.status = r.status; throw e; }
+  return data;
+}
+
+// 1) ask for a 6-digit code by email. Refused by the database for emails that are not verified.
+export async function sendCode(email) {
+  await call("/auth/v1/otp", { method: "POST", auth: false, body: { email: email.trim().toLowerCase(), create_user: true } });
+}
+// 2) exchange the code for a session
+export async function verifyCode(email, token) {
+  const s = await call("/auth/v1/verify", { method: "POST", auth: false, body: { type: "email", email: email.trim().toLowerCase(), token: token.trim() } });
+  session = s; try { sessionStorage.setItem(SKEY, JSON.stringify(s)); } catch {}
+  return s;
+}
+export function signOut() {
+  if (session && CFG) fetch(CFG.url + "/auth/v1/logout", { method: "POST", headers: { apikey: CFG.key, Authorization: "Bearer " + session.access_token } }).catch(() => {});
+  session = null; try { sessionStorage.removeItem(SKEY); } catch {}
+}
+export const signedIn = () => !!session;
+
+export async function isAdmin() {
+  const r = await call("/rest/v1/admins?select=email&email=eq." + encodeURIComponent(userEmail()));
+  return Array.isArray(r) && r.length > 0;
+}
+// itineraries visible to this session (RLS decides: own email for clients, all for admins)
+export async function fetchItineraries() {
+  const r = await call("/rest/v1/itineraries?select=id,email,data&order=updated_at.desc");
+  return r.map(x => ({ ...x.data, id: x.id, email: x.email }));
+}
+export async function fetchAllowed() {
+  const r = await call("/rest/v1/allowed_emails?select=email");
+  return new Set(r.map(x => x.email.toLowerCase()));
+}
+export async function upsertItinerary(rec) {
+  const { id, email, verified, ...data } = rec;
+  await call("/rest/v1/itineraries?on_conflict=id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+    body: [{ id, email: (email || "").toLowerCase(), data, updated_at: new Date().toISOString() }] });
+}
+export async function deleteItinerary(id) {
+  await call("/rest/v1/itineraries?id=eq." + encodeURIComponent(id), { method: "DELETE", prefer: "return=minimal" });
+}
+export async function setAllowed(email, on) {
+  email = (email || "").toLowerCase(); if (!email) return;
+  if (on) await call("/rest/v1/allowed_emails?on_conflict=email", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ email }] });
+  else await call("/rest/v1/allowed_emails?email=eq." + encodeURIComponent(email), { method: "DELETE", prefer: "return=minimal" });
 }
