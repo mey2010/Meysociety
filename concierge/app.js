@@ -1643,7 +1643,7 @@ const REVIEWS = [
   { src: "data/reviews/pool-party.webp", thumb: "data/reviews/pool-party.webp", title: "Pool party de día", subtitle: "" },
   { src: "data/reviews/bmw-volante.webp", thumb: "data/reviews/bmw-volante.webp", title: "Al volante por Ibiza", subtitle: "" },
   { type: "video", src: "data/reviews/cueva-barco.mp4", ringSrc: "data/reviews/cueva-barco-ring.mp4", poster: "data/reviews/cueva-barco.webp", posterThumb: "data/reviews/cueva-barco.webp", title: "En barco hasta la cueva", subtitle: "" },
-  { src: "data/reviews/amg-volante.webp", thumb: "data/reviews/amg-volante.webp", title: "Mercedes-AMG por la autovía", subtitle: "" },
+  { src: "data/reviews/amg-volante.webp", thumb: "data/reviews/amg-volante.webp", title: "Por la autovía con nivel", subtitle: "" },
   { src: "data/reviews/villa-infinity.webp", thumb: "data/reviews/villa-infinity.webp", title: "Piscina infinita en la villa", subtitle: "" },
   { src: "data/reviews/ushuaia-noche.webp", thumb: "data/reviews/ushuaia-noche.webp", title: "Noche en Ushuaïa", subtitle: "" },
 ];

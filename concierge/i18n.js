@@ -68,7 +68,7 @@ const D = {
   "Snorkel junto a la cueva": ["Snorkelling by the cave", "Snorkeling vicino alla grotta", "Snorkeling près de la grotte", "Schnorcheln an der Höhle"],
   "Noche en [UNVRS]": ["A night at [UNVRS]", "Una notte al [UNVRS]", "Une nuit au [UNVRS]", "Eine Nacht im [UNVRS]"],
   "En moto por la isla": ["Riding around the island", "In moto per l'isola", "À moto sur l'île", "Mit dem Roller über die Insel"],
-  "Mercedes-AMG por la autovía": ["A Mercedes-AMG on the motorway", "Mercedes-AMG in superstrada", "En Mercedes-AMG sur la voie rapide", "Im Mercedes-AMG auf der Schnellstraße"],
+  "Por la autovía con nivel": ["On the motorway, in style", "In superstrada, con stile", "Sur la voie rapide, avec style", "Stilvoll auf der Schnellstraße"],
   "Aguas cristalinas desde el barco": ["Crystal-clear water from the boat", "Acque cristalline dalla barca", "Eaux cristallines depuis le bateau", "Kristallklares Wasser vom Boot aus"],
   "Pool party entre flotadores": ["Pool party among the floats", "Pool party tra i gonfiabili", "Pool party entre les bouées", "Poolparty zwischen Schwimmringen"],
   "Al volante por Ibiza": ["Behind the wheel in Ibiza", "Al volante per Ibiza", "Au volant à Ibiza", "Am Steuer durch Ibiza"],
