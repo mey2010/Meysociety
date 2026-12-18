@@ -1,7 +1,7 @@
 /* Photos added after the page reached its file limit inside claude.ai live in the page's own asset store. Inside
    claude.ai each path below is served from there; anywhere else (the real site) the normal file path is used. */
 import { assetsReady } from "./hd-assets.js";
-export const FLEET_BLOB = {"data/fleet/card/mangusta-72.webp":"/_blob/dd25876c53e174f2e462327677205dbb",
+export const FLEET_BLOB = {"data/fleet/card/aqua-24-s7.webp":"/_blob/8fca5cb5f6e558ce8918b92ddcab9296","data/fleet/4k/aqua-24-s7-1.webp":"/_blob/98da312616738ed0032b7c7b2f33e285","data/fleet/4k/aqua-24-s7-2.webp":"/_blob/f99c236048f25381fe3577c1ae1c08a1","data/fleet/4k/aqua-24-s7-3.webp":"/_blob/69e4590d8a40adab7a7c16b67ce8a1ff","data/fleet/4k/aqua-24-s7-4.webp":"/_blob/004c8a8e3a5dc1efd91fbb4de1f691d0","data/fleet/card/mareti-585-open-black.webp":"/_blob/48bf88bf979ab71a3ae2b2c98d38e59a","data/fleet/4k/mareti-585-open-black-1.webp":"/_blob/ed1d2f81170c4545743a093e8b1b70f9","data/fleet/card/mangusta-72.webp":"/_blob/dd25876c53e174f2e462327677205dbb",
 "data/fleet/4k/mangusta-72-1.webp":"/_blob/02a7164b5406e1159c3a2fd278e0b2eb",
 "data/fleet/4k/mangusta-72-2.webp":"/_blob/4edb71f45bc0982ef03196c784bc9f0e",
 "data/fleet/4k/mangusta-72-3.webp":"/_blob/d1a1ef4f06d75b86c048b5b7a3917471",
