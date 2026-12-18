@@ -902,7 +902,7 @@ const D = {
   "Aniversario · 2 personas · Sea & Sun": ["Anniversary · 2 guests · Sea & Sun", "Anniversario · 2 persone · Sea & Sun", "Anniversaire de couple · 2 personnes · Sea & Sun", "Jahrestag · 2 Personen · Sea & Sun"],
   "Cumpleaños · 8 personas · Night Edition": ["Birthday · 8 guests · Night Edition", "Compleanno · 8 persone · Night Edition", "Anniversaire · 8 personnes · Night Edition", "Geburtstag · 8 Personen · Night Edition"],
   "Familia · 5 personas · Completo": ["Family · 5 guests · Completo", "Famiglia · 5 persone · Completo", "Famille · 5 personnes · Completo", "Familie · 5 Personen · Completo"],
-  "Grupo de Daniel": ["Daniel's group", "Il gruppo di Daniel", "Le groupe de Daniel", "Daniels Gruppe"],
+  "Grupo de Mateo": ["Mateo's group", "Il gruppo di Mateo", "Le groupe de Mateo", "Mateos Gruppe"],
   "Familia Weber": ["The Weber family", "Famiglia Weber", "Famille Weber", "Familie Weber"],
   "Día 2 · Mar": ["Day 2 · Sea", "Giorno 2 · Mare", "Jour 2 · Mer", "Tag 2 · Meer"],
   "Día 2 · Noche": ["Day 2 · Night", "Giorno 2 · Notte", "Jour 2 · Nuit", "Tag 2 · Nacht"],

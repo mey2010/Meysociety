@@ -1521,7 +1521,7 @@ const EXAMPLES = [
   { name: "Ana & Marc", who: "Aniversario · 2 personas", pack: "Sea & Sun", day: "Día 2 · Mar", glyph: "boat", accent: "200 86 230", ini: "AM",
     touches: [["star", "Champán y flores a bordo"], ["sun", "Mesa frente a Es Vedrà al atardecer"]],
     steps: [["10:30", "Salida en barco", "botafoch", "boat"], ["12:00", "Baño en Cala d'Hort", "hort", "wave"], ["13:30", "Comida a bordo", "savina", "dish"], ["20:00", "Cena frente a Es Vedrà", "hort", "dish"]] },
-  { name: "Grupo de Daniel", who: "Cumpleaños · 8 personas", pack: "Night Edition", day: "Día 2 · Noche", glyph: "star", accent: "171 80 219", ini: "D",
+  { name: "Grupo de Mateo", who: "Cumpleaños · 8 personas", pack: "Night Edition", day: "Día 2 · Noche", glyph: "star", accent: "171 80 219", ini: "M",
     touches: [["users", "Furgoneta de 8 plazas toda la noche"], ["chef", "Tarta sorpresa en la mesa VIP"]],
     steps: [["17:00", "Beach club", "bossa", "sun"], ["20:30", "Chef privado en la villa", "cubells", "dish"], ["23:30", "Mesa VIP", "bossa", "star"], ["04:00", "Chófer de vuelta", "cubells", "car"]] }
 ];
