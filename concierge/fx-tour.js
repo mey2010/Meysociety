@@ -181,7 +181,7 @@ export function initFormenteraTour({ onBook } = {}) {
   const build = () => {
     const tx = T[getLang()] || T.es, x = X[getLang()] || X.es;
     const POS = { illetesB: "50% 16%", catering: "50% 2%", deck: "50% 40%", cava: "50% 55%" };   // where each banner crop sits
-    const banner = (n, h) => n ? `<figure class="fx__ph"${POS[n] ? ` style="--pos:${POS[n]}"` : ""}><div class="fx__zoom fx__zoom--static">${img(n, x.cap[n], "fx__par", "(min-width: 900px) 600px, 100vw")}</div><figcaption>${esc(x.cap[n])}</figcaption></figure>` : "";
+    const banner = (n, h) => n ? `<figure class="fx__ph"${POS[n] ? ` style="--pos:${POS[n]}"` : ""}><div class="fx__zoom fx__zoom--static">${img(n, x.cap[n], "fx__par", "(min-width: 900px) 600px, 100vw")}</div></figure>` : "";
     const sec = (s, i) => `<section class="fx__sec${SEC_IMG[i] ? " fx__sec--ph" : ""}${s.plan ? " fx__sec--plan" : ""}">
         ${banner(SEC_IMG[i])}
         <div class="fx__body">
@@ -189,7 +189,7 @@ export function initFormenteraTour({ onBook } = {}) {
         ${s.groups ? s.groups.map(g => `<p class="fx__sub">${esc(g.t)}</p>${list(g.li)}`).join("") : ""}
         ${s.p ? `<p>${esc(s.p)}</p>` : ""}${s.li ? list(s.li) : ""}
         ${s.p2 ? `<p class="fx__sub">${esc(s.p2)}</p>` : ""}${s.li2 ? list(s.li2) : ""}
-        ${i === 2 ? `<div class="fx__mosaic">${["snorkel", "paddle", "beach"].map(n => zoom(n, x.cap[n], img(n, x.cap[n], "", "(min-width: 900px) 300px, 50vw") + `<span>${esc(x.cap[n])}</span>`)).join("")}</div>` : ""}
+        ${i === 2 ? `<div class="fx__mosaic">${["snorkel", "paddle", "beach"].map(n => zoom(n, x.cap[n], img(n, x.cap[n], "", "(min-width: 900px) 300px, 50vw"))).join("")}</div>` : ""}
         ${s.rows ? `<dl class="fx__rows">${s.rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}
         ${s.note ? `<p class="fx__note">${esc(s.note)}</p>` : ""}
         ${s.plan ? `<ol class="fx__plan">${s.plan.map(([a, b], k) => `<li><i class="fx__dot">${img(PLAN_IMG[k], x.cap[PLAN_IMG[k]], "", "44px")}</i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>` : ""}
