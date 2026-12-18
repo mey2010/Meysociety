@@ -56,8 +56,8 @@ const T = {
     scroll: "Desliza para descubrir el día",
     sections: [
       { h: "Qué incluye", groups: [
-        { t: "Desayuno buffet continental", li: ["Bollería", "Embutidos españoles", "Pan, mermeladas y Nutella", "Fruta fresca", "Café y té", "Chocolate caliente", "Zumos de fruta"] },
-        { t: "Almuerzo", li: ["Paella recién hecha por un catering local", "Opción vegetariana", "Platos alternativos para quien no quiera paella"] }] },
+        { t: "Desayuno buffet continental", li: ["Bollería", "Embutidos españoles", "Fruta fresca", "Chocolate caliente", "Zumos de fruta"] },
+        { t: "Almuerzo", li: ["Paella", "Opción vegetariana", "Platos alternativos para quien no quiera paella"] }] },
       { h: "Open bar ilimitado", p: "Durante toda la experiencia:", li: ["Cerveza", "Sangría", "Refrescos", "Agua", "Cava", "Prosecco"], p2: "Y además:", li2: ["Licor de hierbas ibicenco", "Chupitos de limoncello"] },
       { h: "A bordo", li: ["DJ en directo durante toda la excursión", "Equipo de sonido premium", "Paddle surf", "Equipo de snorkel", "Tobogán acuático", "Colchonetas flotantes", "Baños en aguas cristalinas", "Sunset party de vuelta a Ibiza"] },
       { h: "Explora Formentera", p: "Unas 6 horas libres para descubrir una de las islas más bonitas del Mediterráneo:", li: ["Relájate en sus playas más famosas", "Visita Ses Illetes", "Recorre la isla en bici o en scooter", "Disfruta de sus beach clubs y restaurantes", "Nada en aguas turquesas y cristalinas", "Descubre Formentera a tu ritmo"] },
@@ -80,8 +80,8 @@ const T = {
     scroll: "Scroll to discover the day",
     sections: [
       { h: "What's included", groups: [
-        { t: "Continental breakfast buffet", li: ["Pastries", "Spanish cold cuts", "Bread, jams and Nutella", "Fresh fruit", "Coffee and tea", "Hot chocolate", "Fruit juices"] },
-        { t: "Lunch", li: ["Paella freshly made by a local caterer", "Vegetarian option available", "Alternative meals for anyone who doesn't want paella"] }] },
+        { t: "Continental breakfast buffet", li: ["Pastries", "Spanish cold cuts", "Fresh fruit", "Hot chocolate", "Fruit juices"] },
+        { t: "Lunch", li: ["Paella", "Vegetarian option available", "Alternative meals for anyone who doesn't want paella"] }] },
       { h: "Unlimited open bar", p: "Throughout the whole experience:", li: ["Beer", "Sangria", "Soft drinks", "Water", "Cava", "Prosecco"], p2: "Plus:", li2: ["Traditional Ibizan herb liqueur", "Limoncello shots"] },
       { h: "On board", li: ["Live DJ for the whole trip", "Premium sound system", "Paddle boards", "Snorkelling gear", "Water slide", "Floating mats", "Swims in crystal-clear water", "Sunset party on the way back"] },
       { h: "Explore Formentera", p: "Around 6 hours of free time to discover one of the most beautiful islands in the Mediterranean:", li: ["Relax on its most famous beaches", "Visit Ses Illetes", "Explore the island by bike or scooter", "Enjoy its beach clubs and restaurants", "Swim in turquoise, crystal-clear water", "Discover Formentera at your own pace"] },
@@ -104,8 +104,8 @@ const T = {
     scroll: "Scorri per scoprire la giornata",
     sections: [
       { h: "Cosa è incluso", groups: [
-        { t: "Buffet colazione continentale", li: ["Pasticceria", "Affettati spagnoli", "Pane, marmellate e Nutella", "Frutta fresca", "Caffè e tè", "Cioccolata calda", "Succhi di frutta"] },
-        { t: "Pranzo", li: ["Paella preparata fresca da un catering locale", "Opzione vegetariana disponibile", "Pasti alternativi per chi non desidera la paella"] }] },
+        { t: "Buffet colazione continentale", li: ["Pasticceria", "Affettati spagnoli", "Frutta fresca", "Cioccolata calda", "Succhi di frutta"] },
+        { t: "Pranzo", li: ["Paella", "Opzione vegetariana disponibile", "Pasti alternativi per chi non desidera la paella"] }] },
       { h: "Open bar illimitato", p: "Per tutta la durata dell'esperienza:", li: ["Birra", "Sangria", "Bevande analcoliche", "Acqua", "Cava", "Prosecco"], p2: "Inoltre:", li2: ["Liquore tradizionale alle erbe di Ibiza", "Shot di limoncello"] },
       { h: "Esperienza a bordo", li: ["DJ dal vivo per tutta l'escursione", "Impianto audio premium", "Paddle board", "Attrezzatura per snorkeling", "Scivolo acquatico", "Materassini galleggianti", "Bagni in acque cristalline", "Sunset party durante il ritorno"] },
       { h: "Esplora Formentera", p: "Circa 6 ore di tempo libero per scoprire una delle isole più belle del Mediterraneo:", li: ["Rilassati sulle spiagge più famose", "Visita Ses Illetes", "Esplora l'isola in bici o scooter", "Goditi beach club e ristoranti locali", "Nuota in acque turchesi e cristalline", "Scopri Formentera al tuo ritmo"] },
@@ -128,8 +128,8 @@ const T = {
     scroll: "Faites défiler pour découvrir la journée",
     sections: [
       { h: "Ce qui est inclus", groups: [
-        { t: "Petit-déjeuner buffet continental", li: ["Viennoiseries", "Charcuterie espagnole", "Pain, confitures et Nutella", "Fruits frais", "Café et thé", "Chocolat chaud", "Jus de fruits"] },
-        { t: "Déjeuner", li: ["Paella fraîchement préparée par un traiteur local", "Option végétarienne", "Plats alternatifs pour ceux qui ne veulent pas de paella"] }] },
+        { t: "Petit-déjeuner buffet continental", li: ["Viennoiseries", "Charcuterie espagnole", "Fruits frais", "Chocolat chaud", "Jus de fruits"] },
+        { t: "Déjeuner", li: ["Paella", "Option végétarienne", "Plats alternatifs pour ceux qui ne veulent pas de paella"] }] },
       { h: "Open bar à volonté", p: "Pendant toute l'expérience :", li: ["Bière", "Sangria", "Boissons sans alcool", "Eau", "Cava", "Prosecco"], p2: "Et aussi :", li2: ["Liqueur d'herbes traditionnelle d'Ibiza", "Shots de limoncello"] },
       { h: "À bord", li: ["DJ en live pendant toute l'excursion", "Système son premium", "Paddle", "Équipement de snorkeling", "Toboggan aquatique", "Matelas flottants", "Baignades en eaux cristallines", "Sunset party sur le retour"] },
       { h: "Explorez Formentera", p: "Environ 6 heures de temps libre pour découvrir l'une des plus belles îles de la Méditerranée :", li: ["Détendez-vous sur ses plages les plus célèbres", "Visitez Ses Illetes", "Explorez l'île à vélo ou en scooter", "Profitez des beach clubs et restaurants", "Nagez dans des eaux turquoise et cristallines", "Découvrez Formentera à votre rythme"] },
@@ -152,8 +152,8 @@ const T = {
     scroll: "Scrolle, um den Tag zu entdecken",
     sections: [
       { h: "Inklusive", groups: [
-        { t: "Kontinentales Frühstücksbuffet", li: ["Gebäck", "Spanische Wurstspezialitäten", "Brot, Marmelade und Nutella", "Frisches Obst", "Kaffee und Tee", "Heiße Schokolade", "Fruchtsäfte"] },
-        { t: "Mittagessen", li: ["Frisch zubereitete Paella von einem lokalen Caterer", "Vegetarische Option", "Alternative Gerichte für alle, die keine Paella möchten"] }] },
+        { t: "Kontinentales Frühstücksbuffet", li: ["Gebäck", "Spanische Wurstspezialitäten", "Frisches Obst", "Heiße Schokolade", "Fruchtsäfte"] },
+        { t: "Mittagessen", li: ["Paella", "Vegetarische Option", "Alternative Gerichte für alle, die keine Paella möchten"] }] },
       { h: "Unbegrenzte Open Bar", p: "Während des ganzen Erlebnisses:", li: ["Bier", "Sangria", "Softdrinks", "Wasser", "Cava", "Prosecco"], p2: "Außerdem:", li2: ["Traditioneller Kräuterlikör aus Ibiza", "Limoncello-Shots"] },
       { h: "An Bord", li: ["Live-DJ während des ganzen Ausflugs", "Premium-Soundsystem", "Paddleboards", "Schnorchelausrüstung", "Wasserrutsche", "Schwimmmatten", "Baden in kristallklarem Wasser", "Sunset-Party auf der Rückfahrt"] },
       { h: "Formentera entdecken", p: "Rund 6 Stunden Freizeit, um eine der schönsten Inseln des Mittelmeers zu entdecken:", li: ["Entspann an den berühmtesten Stränden", "Besuch Ses Illetes", "Erkunde die Insel mit Fahrrad oder Roller", "Genieß Beach Clubs und Restaurants", "Schwimm in türkisem, kristallklarem Wasser", "Entdecke Formentera in deinem Tempo"] },
