@@ -176,8 +176,8 @@ export function initFormenteraTour({ onBook } = {}) {
   let root = null, video = null, lastFocus = null, scroller = null, raf = 0;
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const img = (n, alt, cls = "", sz = "100vw") => `<img class="${cls}" src="${PH(n)}" srcset="${PH(n)} 928w, ${PHF(n)} 1856w" sizes="${sz}" alt="${esc(alt)}" loading="lazy" decoding="async" width="928" height="1664" draggable="false">`;
-  const clipEl = n => `<video class="fx__clip" data-src="${pick(CLIP[n])}" poster="${PH(n)}" muted loop playsinline preload="none" width="1080" height="1920" aria-hidden="true"></video><span class="fx__play" aria-hidden="true"></span>`;
-  const zoom = (n, cap, inner, cls = "") => `<button type="button" class="fx__zoom ${cls}" data-fx-full="${n}" aria-label="${esc(cap)}">${inner}</button>`;
+  const clipEl = n => `<video class="fx__clip" data-src="${pick(CLIP[n])}" poster="${PH(n)}" muted loop playsinline preload="none" width="1080" height="1920" aria-hidden="true"></video>`;
+  const zoom = (n, cap, inner, cls = "") => `<div class="fx__zoom fx__zoom--static ${cls}" role="img" aria-label="${esc(cap)}">${inner}</div>`;   // photos and clips stay as they are: nothing opens on tap
   const build = () => {
     const tx = T[getLang()] || T.es, x = X[getLang()] || X.es;
     const POS = { illetesB: "50% 16%", catering: "50% 2%", deck: "50% 40%", cava: "50% 55%" };   // where each banner crop sits
@@ -222,7 +222,7 @@ export function initFormenteraTour({ onBook } = {}) {
   };
 
   /* --- motion: reveal, count-up, parallax, reel focus, timeline progress, booking bar --- */
-  let io = null, reelIo = null, parEls = [], planEl = null;
+  let io = null, reelIo = null, warmIo = null, parEls = [], planEl = null;
   const countUp = b => {
     const n = +b.dataset.n; if (!n || REDUCED) return;
     const t0 = performance.now(), d = 1100;
@@ -230,7 +230,7 @@ export function initFormenteraTour({ onBook } = {}) {
     b.textContent = "0"; requestAnimationFrame(step);
   };
   function wire() {
-    io?.disconnect(); reelIo?.disconnect();
+    io?.disconnect(); reelIo?.disconnect(); warmIo?.disconnect();
     io = new IntersectionObserver(es => es.forEach(en => {
       if (!en.isIntersecting) return;
       const el = en.target; el.classList.add("is-in"); io.unobserve(el);
@@ -241,9 +241,11 @@ export function initFormenteraTour({ onBook } = {}) {
     reelIo = new IntersectionObserver(es => es.forEach(en => {
       const k = cards.indexOf(en.target), on = en.intersectionRatio > .6; en.target.classList.toggle("is-on", on); dots[k]?.classList.toggle("is-on", on);
       const v = en.target.querySelector("video"); if (!v) return;
-      if (en.isIntersecting && !v.src) { v.src = v.dataset.src; v.preload = "auto"; }
-      if (on && !REDUCED) v.play().catch(() => {}); else v.pause();
-    }), { root: reel, threshold: [0, .6, 1] });
+      if (en.isIntersecting && !REDUCED) { warm(); v.play().catch(() => {}); } else v.pause();   // moving as soon as it peeks in
+    }), { root: reel, threshold: [0, .15, .6, 1] });
+    const warm = () => cards.forEach(c => { const v = c.querySelector("video"); if (v && !v.getAttribute("src")) { v.preload = "auto"; v.src = v.dataset.src; v.load(); } });
+    warmIo = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { warm(); warmIo.disconnect(); } }, { root: scroller, rootMargin: "150% 0px" });
+    warmIo.observe(reel);   // clips start downloading well before the reel scrolls into view
     cards.forEach(c => reelIo.observe(c));
     parEls = [...root.querySelectorAll(".fx__par")]; planEl = root.querySelector(".fx__plan");
     onScroll();
