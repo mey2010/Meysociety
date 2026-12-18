@@ -34,13 +34,15 @@ const daysFromToday = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.se
 export function fromTemplate(name, start) {
   return TEMPLATES[name].map(d => ({ title: d.title, events: d.events.map(([time, title, place, icon]) => ({ time, title, place, icon })) }));
 }
-export const newCode = () => "MEY-" + Math.floor(1000 + Math.random() * 9000);
+// 8 random characters from an alphabet without look-alikes (≈ 1 trillion combinations, not guessable)
+const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const newCode = () => { const r = crypto.getRandomValues(new Uint8Array(8)); return "MEY-" + [...r].map((x, i) => (i === 4 ? "-" : "") + ALPH[x % ALPH.length]).join(""); };
 
 function seed() {
   return [
-    { id: "c1", name: "Laura Martín", email: "laura@example.com", code: "MEY-2711", guests: 4, pack: "Completo", start: daysFromToday(-2), days: fromTemplate("Completo"), notes: "Celebración de cumpleaños el día 4." },
-    { id: "c2", name: "James Carter", email: "james@example.com", code: "MEY-2804", guests: 6, pack: "Night Edition", start: daysFromToday(5), days: fromTemplate("Night Edition"), notes: "Grupo de amigos, mesa para 6." },
-    { id: "c3", name: "Sofia Rossi", email: "sofia@example.com", code: "MEY-2620", guests: 2, pack: "Sea & Sun", start: daysFromToday(-12), days: fromTemplate("Sea & Sun"), notes: "" },
+    { id: "c1", verified: true, name: "Laura Martín", email: "laura@example.com", code: "MEY-2711", guests: 4, pack: "Completo", start: daysFromToday(-2), days: fromTemplate("Completo"), notes: "Celebración de cumpleaños el día 4." },
+    { id: "c2", verified: true, name: "James Carter", email: "james@example.com", code: "MEY-2804", guests: 6, pack: "Night Edition", start: daysFromToday(5), days: fromTemplate("Night Edition"), notes: "Grupo de amigos, mesa para 6." },
+    { id: "c3", verified: true, name: "Sofia Rossi", email: "sofia@example.com", code: "MEY-2620", guests: 2, pack: "Sea & Sun", start: daysFromToday(-12), days: fromTemplate("Sea & Sun"), notes: "" },
     { id: "demo", name: "Invitado", email: "", code: "MEY-DEMO", guests: 2, pack: "Completo", start: daysFromToday(-2), days: fromTemplate("Completo"), notes: "Itinerario de demostración.", demo: true },
   ];
 }
@@ -52,10 +54,14 @@ export function loadAll() {
 }
 export function saveAll(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} }
 
+// Client login: exact email + exact booking code, and only for emails Mey Society has verified.
+// The demo itinerary is never reachable from the login form (only from the "ver ejemplo" button).
 export function findForClient(email, code) {
-  const list = loadAll(), c = (code || "").trim().toUpperCase(), e = (email || "").trim().toLowerCase();
-  return list.find(r => r.code.toUpperCase() === c && (r.demo || r.email.toLowerCase() === e)) || null;
+  const c = (code || "").trim().toUpperCase(), e = (email || "").trim().toLowerCase();
+  if (!c || !e) return null;
+  return loadAll().find(r => !r.demo && r.email && r.email.toLowerCase() === e && r.code.toUpperCase() === c) || null;
 }
+export const demoItinerary = () => loadAll().find(r => r.demo) || null;
 
 // ---- live status ----
 // An event's moment is start date + day index + time; times before 06:00 belong to the night of that day.

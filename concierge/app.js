@@ -19,7 +19,7 @@ const load3D = () => import("./map3d.js");
 import { initConsent, track } from "./consent.js";
 import "./drape-core.js"; // shared drawing code for the dot background (fallback path)
 import { LANGS, t, msg, venueInfo, translateTree, setLang, getLang, watchI18n, applyMeta, LIVE_PATHS } from "./i18n.js";
-import { TEMPLATES, fromTemplate, newCode, loadAll, saveAll, findForClient, timeline } from "./itineraries.js";
+import { TEMPLATES, fromTemplate, newCode, loadAll, saveAll, findForClient, demoItinerary, timeline } from "./itineraries.js";
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -1276,12 +1276,19 @@ function setTab(t) {
 }
 document.getElementById("tabClient").addEventListener("click", () => setTab("client"));
 document.getElementById("tabAdmin").addEventListener("click", () => { setTab("admin"); document.getElementById("a-user").focus(); });
+// Brute-force brake: 5 failed tries lock the client login for 15 minutes on this device.
+const LOCK = "mey-login-fails";
+const fails = () => { try { return JSON.parse(localStorage.getItem(LOCK)) || { n: 0, until: 0 }; } catch { return { n: 0, until: 0 }; } };
+const setFails = v => { try { localStorage.setItem(LOCK, JSON.stringify(v)); } catch {} };
 document.getElementById("loginForm").addEventListener("submit", e => {
   e.preventDefault();
+  const st = document.getElementById("loginStatus"), f = fails();
+  if (f.until > Date.now()) { st.textContent = t("Demasiados intentos. Vuelve a intentarlo en unos minutos."); return; }
   const rec = findForClient(document.getElementById("l-email").value, document.getElementById("l-code").value);
-  const st = document.getElementById("loginStatus");
-  if (!rec) { st.textContent = t("No encontramos ese itinerario. Revisa el email y el código de reserva."); return; }
-  st.textContent = ""; closeModal(); fromAdmin = false; openDash(rec);
+  if (!rec) { const n = f.n + 1; setFails(n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3 } : { n, until: 0 }); st.textContent = t("No encontramos ese itinerario. Revisa el email y el código de reserva."); return; }
+  if (!rec.verified) { st.textContent = t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso."); return; }
+  setFails({ n: 0, until: 0 });
+  st.textContent = ""; document.getElementById("l-code").value = ""; closeModal(); fromAdmin = false; openDash(rec);
 });
 // Admin credentials. Only a SHA-256 hash is stored here; change the password before going live.
 const ADMIN = { user: "admin", hash: "d9011c261d3d9fc3833cb64f4ff3178b1995bf6b3fc6bf04c59e3bf95a50f3c4" };
@@ -1566,7 +1573,7 @@ if (!REDUCED) setInterval(() => {
 }, 1200);
 document.addEventListener("langchange", () => exCards.forEach(exPaint));
 document.addEventListener("pointermove", e => { if (!exVisible || !FINE) return; exCards.forEach(({ card }) => { const r = card.getBoundingClientRect(); card.style.setProperty("--mb-x", (e.clientX - r.left).toFixed(0) + "px"); card.style.setProperty("--mb-y", (e.clientY - r.top).toFixed(0) + "px"); }); }, { passive: true });
-document.getElementById("exDemo").addEventListener("click", e => { e.preventDefault(); const rec = findForClient("", "MEY-DEMO"); if (rec) { fromAdmin = false; openDash(rec); } });
+document.getElementById("exDemo").addEventListener("click", e => { e.preventDefault(); const rec = demoItinerary(); if (rec) { fromAdmin = false; openDash(rec); } });
 
 // ---- admin: register of every client's itinerary ----
 let filter = "all";
@@ -1590,7 +1597,7 @@ function renderAdmin() {
     const s = new Date(r.start + "T12:00:00"), e = new Date(s); e.setDate(s.getDate() + r.days.length - 1);
     const focus = tl.current && tl.current.status === "now" ? ["Ahora", tl.current] : tl.next ? ["Siguiente", tl.next] : null;
     return `<div class="arow" role="listitem" data-id="${r.id}">
-      <div class="arow__who"><b>${r.name}</b><small>${r.email} · ${r.code}</small></div>
+      <div class="arow__who"><b>${r.name}</b><small>${r.email} · ${r.code}</small><button type="button" class="vbadge${r.verified ? " is-on" : ""}" data-verify aria-pressed="${!!r.verified}">${r.verified ? "✓ Email verificado" : "Sin verificar · Verificar"}</button></div>
       <div class="arow__pack"><span>${packName(r.pack)}</span><small>${r.guests} pers. · ${fmtDate(s, { day: "numeric", month: "short" })} – ${fmtDate(e, { day: "numeric", month: "short" })}</small></div>
       <div class="arow__prog"><span class="pbar"><i style="width:${tl.pct}%"></i></span><small>${tl.pct}% · ${tl.done}/${tl.total}</small></div>
       <div class="arow__next">${focus ? `<small>${focus[0]}</small><b>${focus[1].time} · ${focus[1].title}</b><small>${t(PLACES[focus[1].place].name)} · ${fmtDate(focus[1].at, { weekday: "short", day: "numeric" })}</small>` : "<small>Estancia completada</small>"}</div>
@@ -1605,6 +1612,7 @@ document.getElementById("adminList").addEventListener("click", e => {
   const row = e.target.closest(".arow"); if (!row) return; const id = row.dataset.id;
   if (e.target.closest("[data-del]")) { const r = loadAll().find(x => x.id === id); if (r && row.classList.contains("is-confirm")) { saveAll(loadAll().filter(x => x.id !== id)); renderAdmin(); } else { row.classList.add("is-confirm"); e.target.closest("[data-del]").textContent = "¿Borrar?"; setTimeout(() => { row.classList.remove("is-confirm"); const d = row.querySelector("[data-del]"); if (d) d.textContent = "×"; }, 3000); } return; }
   if (e.target.closest("[data-view]")) { fromAdmin = true; openDash(loadAll().find(x => x.id === id)); }
+  if (e.target.closest("[data-verify]")) { const all = loadAll(), r = all.find(x => x.id === id); if (r) { r.verified = !r.verified; saveAll(all); renderAdmin(); } }
 });
 const newForm = document.getElementById("newForm");
 document.getElementById("n-pack").innerHTML = Object.keys(TEMPLATES).map(k => `<option value="${k}">${packName(k)}</option>`).join("");
@@ -1612,7 +1620,7 @@ document.getElementById("newItin").addEventListener("click", () => { newForm.hid
 document.getElementById("newCancel").addEventListener("click", () => { newForm.hidden = true; });
 newForm.addEventListener("submit", e => {
   e.preventDefault(); const v = id => document.getElementById(id).value.trim();
-  const rec = { id: "c" + Date.now().toString(36), name: v("n-name"), email: v("n-email").toLowerCase(), code: v("n-code"), guests: +v("n-guests") || 2, pack: v("n-pack"), start: v("n-start"), days: fromTemplate(v("n-pack")), notes: v("n-notes") };
+  const rec = { id: "c" + Date.now().toString(36), name: v("n-name"), email: v("n-email").toLowerCase(), code: v("n-code"), guests: +v("n-guests") || 2, pack: v("n-pack"), start: v("n-start"), days: fromTemplate(v("n-pack")), notes: v("n-notes"), verified: document.getElementById("n-verified").checked };
   saveAll([...loadAll(), rec]); newForm.reset(); newForm.hidden = true; renderAdmin();
 });
 document.getElementById("exportItin").addEventListener("click", async () => {

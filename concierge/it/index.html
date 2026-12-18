@@ -547,11 +547,11 @@
       <button type="button" role="tab" id="tabAdmin" aria-selected="false" aria-controls="adminForm">Admin</button>
     </div>
     <form id="loginForm" role="tabpanel" aria-labelledby="tabClient">
-      <label>Email<input type="email" id="l-email" autocomplete="email" placeholder="tu@email.com"></label>
-      <label>Codice di prenotazione<input type="text" id="l-code" required="" placeholder="MEY-2027" value="MEY-DEMO" autocomplete="off"></label>
+      <label>Email<input type="email" id="l-email" autocomplete="email" placeholder="tu@email.com" required=""></label>
+      <label>Codice di prenotazione<input type="text" id="l-code" required="" placeholder="MEY-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
       <button class="btn btn--glass btn--lg btn--onDark" type="submit">Entra</button>
       <p class="form__status" id="loginStatus" role="status"></p>
-      <p class="fine fine--light">Prova il codice MEY-DEMO per vedere un itinerario di esempio.</p>
+      <p class="fine fine--light">Accesso privato: solo per clienti con email verificata da Mey Society.</p>
     </form>
     <form id="adminForm" role="tabpanel" aria-labelledby="tabAdmin" hidden="">
       <label>Utente<input type="text" id="a-user" autocomplete="username" required=""></label>
@@ -626,6 +626,7 @@
       <label>Codice<input id="n-code" readonly=""></label>
     </div>
     <label>Note<textarea id="n-notes" rows="2"></textarea></label>
+    <label class="vcheck"><input type="checkbox" id="n-verified" checked=""> Email verificata da me (il cliente potrà accedere)</label>
     <div class="form__actions"><button class="btn btn--primary" type="submit">Salva itinerario</button><button class="btn btn--glass btn--onDark" type="button" id="newCancel">Annulla</button></div>
   </form>
   <div class="admin__list" id="adminList" role="list"></div>

@@ -4179,3 +4179,9 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 
 /* Formentera: photos without overlaid captions (owner) */
 .fx__mosaic .fx__zoom::after { content: none; }
+
+/* admin: who may enter the client area */
+.vbadge { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font: 600 11px/1.4 inherit; font-family: inherit; color: #ffb4a8; background: rgb(255 90 70 / .12); border: 1px solid rgb(255 120 100 / .45); cursor: pointer; }
+.vbadge.is-on { color: #9ff0bf; background: rgb(40 200 120 / .12); border-color: rgb(80 220 150 / .45); }
+.vcheck { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; }
+.vcheck input { width: auto !important; }
