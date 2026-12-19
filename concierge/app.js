@@ -1692,6 +1692,7 @@ const REVIEWS = [
   { src: "data/reviews/paella-paseo.webp", thumb: "data/reviews/paella-paseo.webp", title: "Paella frente al mar", subtitle: "" },
   { type: "video", src: "data/reviews/moto-autovia.mp4", ringSrc: "data/reviews/moto-autovia-ring.mp4", poster: "data/reviews/moto-autovia.webp", posterThumb: "data/reviews/moto-autovia.webp", title: "En moto por la isla", subtitle: "" },
   { src: "data/reviews/barco-relax.webp", thumb: "data/reviews/barco-relax.webp", title: "Relax a bordo", subtitle: "" },
+  { src: "data/reviews/amg-volante.webp", thumb: "data/reviews/amg-volante.webp", title: "Por la autovía con nivel", subtitle: "" },
   { type: "video", src: "data/reviews/cala-cristalina.mp4", ringSrc: "data/reviews/cala-cristalina-ring.mp4", poster: "data/reviews/cala-cristalina.webp", posterThumb: "data/reviews/cala-cristalina.webp", title: "Aguas cristalinas desde el barco", subtitle: "" },
   { src: "data/reviews/pool-show.webp", thumb: "data/reviews/pool-show.webp", title: "Show en el pool club", subtitle: "" },
   { src: "data/reviews/ushuaia-escenario.webp", thumb: "data/reviews/ushuaia-escenario.webp", title: "Frente al escenario", subtitle: "" },
@@ -1704,7 +1705,6 @@ const REVIEWS = [
   { src: "data/reviews/pool-party.webp", thumb: "data/reviews/pool-party.webp", title: "Pool party de día", subtitle: "" },
   { src: "data/reviews/bmw-volante.webp", thumb: "data/reviews/bmw-volante.webp", title: "Al volante por Ibiza", subtitle: "" },
   { type: "video", src: "data/reviews/cueva-barco.mp4", ringSrc: "data/reviews/cueva-barco-ring.mp4", poster: "data/reviews/cueva-barco.webp", posterThumb: "data/reviews/cueva-barco.webp", title: "En barco hasta la cueva", subtitle: "" },
-  { src: "data/reviews/amg-volante.webp", thumb: "data/reviews/amg-volante.webp", title: "Por la autovía con nivel", subtitle: "" },
   { src: "data/reviews/villa-infinity.webp", thumb: "data/reviews/villa-infinity.webp", title: "Piscina infinita en la villa", subtitle: "" },
   { src: "data/reviews/ushuaia-noche.webp", thumb: "data/reviews/ushuaia-noche.webp", title: "Tarde en Ushuaïa", subtitle: "" },
 ];
