@@ -4217,3 +4217,6 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 .sig .sig__title { font-size: clamp(26px, 2.9vw, 42px); line-height: 1.08; color: #000; }
 .sig .sig__title > span { color: #000; -webkit-text-fill-color: #000; }
 .sig .sig__title.sig__title--label { grid-column: 1 / -1; text-align: center; font-weight: 700; font-size: clamp(24px, 2.6vw, 36px); color: #000; margin-bottom: 18px; }
+/* menu: room above capitals so accents and the tilde of Ñ are not clipped (owner) */
+.sm-panel-itemWrap { padding-top: .22em; margin-top: -.12em; }
+.sm-panel-item { line-height: 1.12; }
