@@ -963,6 +963,12 @@ document.querySelectorAll('a[href^="#"]').forEach(a => { if (a.closest("#sm")) r
 /* =====================================================================
    CONTACT
    ===================================================================== */
+/* WhatsApp: on a phone go straight to the app in the same tab (Safari and the Instagram/TikTok in-app browsers
+   block or swallow new windows); on a computer open WhatsApp Web in a new tab */
+function goWA(url) {
+  if (matchMedia("(pointer: coarse)").matches) { location.href = url; return; }
+  const w = window.open(url, "_blank"); if (w) w.opener = null; else location.href = url;
+}
 const CONFIG = {
   aiEndpoint: "",   // live site: URL of a small server function that relays the assistant's questions to Claude (leave empty inside claude.ai)
   whatsapp: "34711223048",            // international digits, no "+" (e.g. "34600111222")
@@ -987,7 +993,7 @@ const waText = product => { const w = WA_TXT[getLang()] || WA_TXT.es, r = typeof
 // opens the chat (true) or, with no number configured yet, runs the form fallback (false)
 function openWA(product, place, fallback) {
   if (!CONFIG.whatsapp) { fallback?.(); return false; }
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waText(product))}`, "_blank", "noopener");
+  goWA(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waText(product))}`);
   track("contact_click", { method: "whatsapp", place, item_name: product || "general" });
   return true;
 }
@@ -1241,7 +1247,7 @@ document.getElementById("form").addEventListener("submit", e => {
   // the summary always reaches us in Spanish, whatever language the visitor reads the page in
   const fmt = d => d ? d.split("-").reverse().join("/") : "";
   const lines = [
-    "*Solicitud de presupuesto · Mey Society*",
+    "*Solicitud de propuesta · Mey Society*",
     `Nombre: ${v("f-name")}`,
     `Personas: ${v("f-people") || "por definir"}`,
     `Fechas: ${v("f-from") ? `${fmt(v("f-from"))} – ${fmt(v("f-to")) || "por definir"}` : "por definir"}`,
@@ -1255,7 +1261,7 @@ document.getElementById("form").addEventListener("submit", e => {
     `Idioma del cliente: ${LANGS[getLang()]}`,
   ].filter(Boolean).join("\n");
   const url = CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(lines)}` : `mailto:${CONFIG.email}?subject=${encodeURIComponent("Mi estancia en Ibiza")}&body=${encodeURIComponent(lines)}`;
-  window.open(url, "_blank", "noopener");
+  if (CONFIG.whatsapp) goWA(url); else window.open(url, "_blank", "noopener");
   track("generate_lead", { method: CONFIG.whatsapp ? "whatsapp" : "email", language: getLang() });
   status.textContent = CONFIG.whatsapp ? msg("booked", "Abriendo WhatsApp con tu mensaje.") : msg("mailed", "Abriendo tu correo con el mensaje preparado. Si no se abre, escríbenos a meysociety@protonmail.com.");
 });
@@ -2778,7 +2784,7 @@ const refLine = () => { const r = currentRef(); return r && REF_RX.test(r) ? `${
         refStore.set("mey-myref", { code: `MEY-${slug}-${rnd}`, at: Date.now() }); show(); track("referral_create", {}); return;
       }
       if (!mine) return;
-      if (act === "wa") { window.open(`https://wa.me/?text=${encodeURIComponent(shareText(mine.code))}`, "_blank", "noopener"); track("referral_share", { method: "whatsapp" }); }
+      if (act === "wa") { goWA(`https://wa.me/?text=${encodeURIComponent(shareText(mine.code))}`); track("referral_share", { method: "whatsapp" }); }
       if (act === "ig" || act === "tt") {   // no web share link for DMs: copy the message, then open the app's messages
         try { await navigator.clipboard.writeText(shareText(mine.code)); } catch {}
         ok.textContent = t("Mensaje copiado: pégalo en el chat de tu amigo.");
@@ -2856,7 +2862,7 @@ function sendRequest({ text, from, to, people, services = [], place }) {
   if (refLine() && !text.includes(currentRef())) text += `\n${refLine()}`;
   services.forEach(s => select(s, true));
   if (CONFIG.whatsapp) {
-    window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    goWA(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`);
     track("contact_click", { method: "whatsapp", place, item_name: services.join(",") || "general" }); return;
   }
   const f = id => document.getElementById(id);
