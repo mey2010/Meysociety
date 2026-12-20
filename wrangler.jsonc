@@ -1,10 +1,14 @@
 // Cloudflare Workers: publishes the built site (folder dist, made by the build command) as static files.
+// worker.js runs only for the video folders, to answer the byte-range requests iPhone needs to play video.
 {
   "name": "meysociety",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/data/reviews/*", "/data/formentera/*", "/data/villa/*", "/*/data/reviews/*", "/*/data/formentera/*", "/*/data/villa/*"]
   }
 }
