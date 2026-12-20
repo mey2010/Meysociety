@@ -17,31 +17,31 @@ const PLAN_IMG = ["aerial", "espalmador", "illetesB", "shore", "faro", "dj", "pa
 const X = {
   es: { stats: [["12", "h", "de experiencia todo incluido"], ["6", "h", "libres en Formentera"], ["2", "", "paradas de baño en aguas cristalinas"], ["DJ", "", "en directo y open bar todo el día"]],
     reelH: "Así se vive el día", reelP: "Imágenes de la excursión. Desliza y elige tu momento favorito.",
-    cap: { catering: "Catering a bordo", cava: "Cava y prosecco en cubierta", deck: "Ambiente en cubierta", faro: "Faro de Formentera", illetesB: "Ses Illetes desde el aire", espalmador: "Baño en el fondeo", beach: "Agua cristalina en la orilla", illetesC: "Playa de Ses Illetes", dunes: "Arena blanca y agua turquesa", group: "Fiesta a bordo", clip1: "Rumbo a Formentera: embarque en Ibiza", clip2: "Buceo y paddle surf en el fondeo", slide: "Tobogán acuático en el barco", snorkel: "Snorkel en aguas cristalinas", paddle: "Paddle surf sobre el turquesa", swim: "Baños en aguas transparentes", illetes: "Arena blanca y agua turquesa", shore: "Agua clara hasta la orilla", party: "Ambiente a bordo con DJ en directo", sunset: "Sunset party de vuelta a Ibiza", breakfast: "Desayuno buffet a bordo", aerial: "Fondeo en aguas turquesas", dj: "DJ en directo" },
+    cap: { catering: "Catering a bordo", cava: "Cava y prosecco en cubierta", deck: "Ambiente en cubierta", faro: "Faro de Formentera", illetesB: "Ses Illetes desde el aire", espalmador: "Baño en el fondeo", beach: "Agua cristalina en la orilla", illetesC: "Playa de Ses Illetes", dunes: "Arena blanca y agua turquesa", group: "Fiesta a bordo", clip1: "Rumbo a Formentera: embarque en Ibiza", clip2: "Buceo y paddle surf en el fondeo", slide: "Tobogán acuático en el barco", snorkel: "Snorkel en aguas cristalinas", paddle: "Paddle surf sobre el turquesa", swim: "Baños en aguas transparentes", illetes: "Arena blanca y agua turquesa", shore: "Agua clara hasta la orilla", party: "Ambiente a bordo con DJ en directo", sunset: "Regreso a Ibiza", breakfast: "Desayuno buffet a bordo", aerial: "Fondeo en aguas turquesas", dj: "DJ en directo" },
     waterH: "Al agua", waterP: "Tobogán, paddle surf y equipo de snorkel incluidos: en cada parada el mar es tuyo.",
     sunH: "Sunset Party", sunP: "De vuelta a Ibiza, el sol cae sobre el mar mientras el DJ sube el ritmo. Cava, prosecco y la mejor luz del día.",
     bar: "12 h · todo incluido", book: "Reservar", open: "Ampliar foto" },
   en: { stats: [["12", "h", "all-inclusive experience"], ["6", "h", "free time in Formentera"], ["2", "", "swim stops in crystal-clear water"], ["DJ", "", "live, plus an open bar all day"]],
     reelH: "How the day feels", reelP: "Images from the excursion. Swipe and pick your favourite moment.",
-    cap: { catering: "Catering on board", cava: "Cava and prosecco on deck", deck: "Life on deck", faro: "Formentera lighthouse", illetesB: "Ses Illetes from the air", espalmador: "Swim stop at anchor", beach: "Crystal-clear water at the shore", illetesC: "Ses Illetes beach", dunes: "White sand and turquoise water", group: "Party on board", clip1: "Setting off for Formentera: boarding in Ibiza", clip2: "Diving and paddle boarding at anchor", slide: "Water slide on the boat", snorkel: "Snorkelling in crystal-clear water", paddle: "Paddle boarding on the turquoise", swim: "Swims in see-through water", illetes: "White sand and turquoise water", shore: "Clear water right to the shore", party: "Live DJ vibes on board", sunset: "Sunset party on the way back", breakfast: "Breakfast buffet on board", aerial: "Anchored in turquoise water", dj: "Live DJ" },
+    cap: { catering: "Catering on board", cava: "Cava and prosecco on deck", deck: "Life on deck", faro: "Formentera lighthouse", illetesB: "Ses Illetes from the air", espalmador: "Swim stop at anchor", beach: "Crystal-clear water at the shore", illetesC: "Ses Illetes beach", dunes: "White sand and turquoise water", group: "Party on board", clip1: "Setting off for Formentera: boarding in Ibiza", clip2: "Diving and paddle boarding at anchor", slide: "Water slide on the boat", snorkel: "Snorkelling in crystal-clear water", paddle: "Paddle boarding on the turquoise", swim: "Swims in see-through water", illetes: "White sand and turquoise water", shore: "Clear water right to the shore", party: "Live DJ vibes on board", sunset: "Back to Ibiza", breakfast: "Breakfast buffet on board", aerial: "Anchored in turquoise water", dj: "Live DJ" },
     waterH: "Into the water", waterP: "Water slide, paddle boards and snorkelling gear included: at every stop the sea is yours.",
     sunH: "Sunset Party", sunP: "On the way back to Ibiza the sun sinks into the sea while the DJ lifts the tempo. Cava, prosecco and the best light of the day.",
     bar: "12 h · all inclusive", book: "Book", open: "Enlarge photo" },
   it: { stats: [["12", "h", "di esperienza all-inclusive"], ["6", "h", "di tempo libero a Formentera"], ["2", "", "soste per il bagno in acque cristalline"], ["DJ", "", "dal vivo e open bar tutto il giorno"]],
     reelH: "Come si vive la giornata", reelP: "Immagini dell'escursione. Scorri e scegli il tuo momento preferito.",
-    cap: { catering: "Catering a bordo", cava: "Cava e prosecco in coperta", deck: "Vita in coperta", faro: "Faro di Formentera", illetesB: "Ses Illetes dall'alto", espalmador: "Bagno alla fonda", beach: "Acqua cristallina sulla riva", illetesC: "Spiaggia di Ses Illetes", dunes: "Sabbia bianca e acqua turchese", group: "Festa a bordo", clip1: "Rotta su Formentera: imbarco a Ibiza", clip2: "Immersioni e paddle board alla fonda", slide: "Scivolo acquatico sulla barca", snorkel: "Snorkeling in acque cristalline", paddle: "Paddle board sul turchese", swim: "Bagni in acque trasparenti", illetes: "Sabbia bianca e acqua turchese", shore: "Acqua limpida fino a riva", party: "Atmosfera a bordo con DJ dal vivo", sunset: "Sunset party sulla via del ritorno", breakfast: "Colazione a buffet a bordo", aerial: "All'ancora in acque turchesi", dj: "DJ dal vivo" },
+    cap: { catering: "Catering a bordo", cava: "Cava e prosecco in coperta", deck: "Vita in coperta", faro: "Faro di Formentera", illetesB: "Ses Illetes dall'alto", espalmador: "Bagno alla fonda", beach: "Acqua cristallina sulla riva", illetesC: "Spiaggia di Ses Illetes", dunes: "Sabbia bianca e acqua turchese", group: "Festa a bordo", clip1: "Rotta su Formentera: imbarco a Ibiza", clip2: "Immersioni e paddle board alla fonda", slide: "Scivolo acquatico sulla barca", snorkel: "Snorkeling in acque cristalline", paddle: "Paddle board sul turchese", swim: "Bagni in acque trasparenti", illetes: "Sabbia bianca e acqua turchese", shore: "Acqua limpida fino a riva", party: "Atmosfera a bordo con DJ dal vivo", sunset: "Rientro a Ibiza", breakfast: "Colazione a buffet a bordo", aerial: "All'ancora in acque turchesi", dj: "DJ dal vivo" },
     waterH: "In acqua", waterP: "Scivolo, paddle board e attrezzatura da snorkeling inclusi: a ogni sosta il mare è tuo.",
     sunH: "Sunset Party", sunP: "Sulla via del ritorno a Ibiza il sole cala sul mare mentre il DJ alza il ritmo. Cava, prosecco e la luce più bella del giorno.",
     bar: "12 h · tutto incluso", book: "Prenota", open: "Ingrandisci foto" },
   fr: { stats: [["12", "h", "d'expérience tout compris"], ["6", "h", "de temps libre à Formentera"], ["2", "", "arrêts baignade en eaux cristallines"], ["DJ", "", "en live et open bar toute la journée"]],
     reelH: "La journée en images", reelP: "Images de l'excursion. Faites défiler et choisissez votre moment préféré.",
-    cap: { catering: "Traiteur à bord", cava: "Cava et prosecco sur le pont", deck: "L'ambiance sur le pont", faro: "Phare de Formentera", illetesB: "Ses Illetes vue du ciel", espalmador: "Baignade au mouillage", beach: "Eau cristalline au bord", illetesC: "Plage de Ses Illetes", dunes: "Sable blanc et eau turquoise", group: "La fête à bord", clip1: "Cap sur Formentera : embarquement à Ibiza", clip2: "Plongée et paddle au mouillage", slide: "Toboggan aquatique sur le bateau", snorkel: "Snorkeling en eaux cristallines", paddle: "Paddle sur le turquoise", swim: "Baignades en eaux transparentes", illetes: "Sable blanc et eau turquoise", shore: "Une eau claire jusqu'au rivage", party: "Ambiance à bord avec DJ en live", sunset: "Sunset party sur le retour", breakfast: "Petit-déjeuner buffet à bord", aerial: "Au mouillage en eaux turquoise", dj: "DJ en live" },
+    cap: { catering: "Traiteur à bord", cava: "Cava et prosecco sur le pont", deck: "L'ambiance sur le pont", faro: "Phare de Formentera", illetesB: "Ses Illetes vue du ciel", espalmador: "Baignade au mouillage", beach: "Eau cristalline au bord", illetesC: "Plage de Ses Illetes", dunes: "Sable blanc et eau turquoise", group: "La fête à bord", clip1: "Cap sur Formentera : embarquement à Ibiza", clip2: "Plongée et paddle au mouillage", slide: "Toboggan aquatique sur le bateau", snorkel: "Snorkeling en eaux cristallines", paddle: "Paddle sur le turquoise", swim: "Baignades en eaux transparentes", illetes: "Sable blanc et eau turquoise", shore: "Une eau claire jusqu'au rivage", party: "Ambiance à bord avec DJ en live", sunset: "Retour à Ibiza", breakfast: "Petit-déjeuner buffet à bord", aerial: "Au mouillage en eaux turquoise", dj: "DJ en live" },
     waterH: "À l'eau", waterP: "Toboggan, paddle et équipement de snorkeling inclus : à chaque arrêt, la mer est à vous.",
     sunH: "Sunset Party", sunP: "Sur le retour vers Ibiza, le soleil plonge dans la mer pendant que le DJ monte le rythme. Cava, prosecco et la plus belle lumière de la journée.",
     bar: "12 h · tout compris", book: "Réserver", open: "Agrandir la photo" },
   de: { stats: [["12", "h", "All-inclusive-Erlebnis"], ["6", "h", "Freizeit auf Formentera"], ["2", "", "Badestopps in kristallklarem Wasser"], ["DJ", "", "live und Open Bar den ganzen Tag"]],
     reelH: "So fühlt sich der Tag an", reelP: "Bilder vom Ausflug. Wisch dich durch und finde deinen Lieblingsmoment.",
-    cap: { catering: "Catering an Bord", cava: "Cava und Prosecco an Deck", deck: "Stimmung an Deck", faro: "Leuchtturm von Formentera", illetesB: "Ses Illetes von oben", espalmador: "Badestopp vor Anker", beach: "Kristallklares Wasser am Ufer", illetesC: "Strand Ses Illetes", dunes: "Weißer Sand und türkisfarbenes Wasser", group: "Party an Bord", clip1: "Kurs auf Formentera: Einschiffen auf Ibiza", clip2: "Tauchen und Paddleboarden vor Anker", slide: "Wasserrutsche an Bord", snorkel: "Schnorcheln in kristallklarem Wasser", paddle: "Paddleboarden auf Türkis", swim: "Baden in glasklarem Wasser", illetes: "Weißer Sand und türkises Wasser", shore: "Klares Wasser bis zum Ufer", party: "Stimmung an Bord mit Live-DJ", sunset: "Sunset-Party auf der Rückfahrt", breakfast: "Frühstücksbuffet an Bord", aerial: "Vor Anker in türkisem Wasser", dj: "Live-DJ" },
+    cap: { catering: "Catering an Bord", cava: "Cava und Prosecco an Deck", deck: "Stimmung an Deck", faro: "Leuchtturm von Formentera", illetesB: "Ses Illetes von oben", espalmador: "Badestopp vor Anker", beach: "Kristallklares Wasser am Ufer", illetesC: "Strand Ses Illetes", dunes: "Weißer Sand und türkisfarbenes Wasser", group: "Party an Bord", clip1: "Kurs auf Formentera: Einschiffen auf Ibiza", clip2: "Tauchen und Paddleboarden vor Anker", slide: "Wasserrutsche an Bord", snorkel: "Schnorcheln in kristallklarem Wasser", paddle: "Paddleboarden auf Türkis", swim: "Baden in glasklarem Wasser", illetes: "Weißer Sand und türkises Wasser", shore: "Klares Wasser bis zum Ufer", party: "Stimmung an Bord mit Live-DJ", sunset: "Rückfahrt nach Ibiza", breakfast: "Frühstücksbuffet an Bord", aerial: "Vor Anker in türkisem Wasser", dj: "Live-DJ" },
     waterH: "Ab ins Wasser", waterP: "Wasserrutsche, Paddleboards und Schnorchelausrüstung inklusive: an jedem Stopp gehört das Meer dir.",
     sunH: "Sunset-Party", sunP: "Auf der Rückfahrt nach Ibiza versinkt die Sonne im Meer, während der DJ das Tempo anzieht. Cava, Prosecco und das schönste Licht des Tages.",
     bar: "12 h · alles inklusive", book: "Buchen", open: "Foto vergrößern" },
@@ -52,14 +52,14 @@ const T = {
     kicker: "Experiencia mediterránea todo incluido · 12 horas",
     lead: ["Mucho más que una excursión en barco: un día entero en el Mediterráneo, de Ibiza a la isla paradisíaca de Formentera.",
       "Navega entre aguas cristalinas, disfruta de buena comida, bebida ilimitada, música en directo, actividades acuáticas y unas 6 horas libres para explorar una de las islas más espectaculares de Europa.",
-      "Pasa el día nadando, descansando y descubriendo playas escondidas, y cierra la experiencia con una fiesta al atardecer inolvidable de vuelta a Ibiza."],
+      "Pasa el día nadando, descansando y descubriendo playas escondidas, y vuelve a Ibiza con DJ en directo y open bar."],
     scroll: "Desliza para descubrir el día",
     sections: [
       { h: "Qué incluye", groups: [
         { t: "Desayuno buffet continental", li: ["Bollería", "Embutidos españoles", "Fruta fresca", "Zumos de fruta"] },
         { t: "Almuerzo", li: ["Paella", "Opción vegetariana", "Platos alternativos para quien no quiera paella"] }] },
       { h: "Open bar ilimitado", p: "Durante toda la experiencia:", li: ["Cerveza", "Sangría", "Refrescos", "Agua", "Cava", "Prosecco"], p2: "Y además:", li2: ["Licor de hierbas ibicenco", "Chupitos de limoncello"] },
-      { h: "A bordo", li: ["DJ en directo durante toda la excursión", "Equipo de sonido premium", "Paddle surf", "Equipo de snorkel", "Tobogán acuático", "Colchonetas flotantes", "Baños en aguas cristalinas", "Sunset party de vuelta a Ibiza"] },
+      { h: "A bordo", li: ["DJ en directo durante toda la excursión", "Equipo de sonido premium", "Paddle surf", "Equipo de snorkel", "Tobogán acuático", "Colchonetas flotantes", "Baños en aguas cristalinas"] },
       { h: "Explora Formentera", p: "Unas 6 horas libres para descubrir una de las islas más bonitas del Mediterráneo:", li: ["Relájate en sus playas más famosas", "Visita Ses Illetes", "Recorre la isla en bici o en scooter", "Disfruta de sus beach clubs y restaurantes", "Nada en aguas turquesas y cristalinas", "Descubre Formentera a tu ritmo"] },
       { h: "Check-in (obligatorio)", rows: [["Lugar", "Playa d'en Bossa, Ibiza"], ["Check-in", "08:15"], ["Embarque", "09:00"], ["Salida", "09:15"]], note: "Te recomendamos llegar puntual: quien llegue tarde puede quedarse sin embarcar." },
       { h: "Programa", plan: [
@@ -68,7 +68,7 @@ const T = {
         ["2.ª parada", "Ses Illetes (unos 45 minutos): baño, relax y fotos panorámicas"],
         ["13:00–13:15", "Llegada a La Savina, Formentera"],
         ["Tiempo libre", "Unas 6 horas para explorar la isla"],
-        ["19:15", "Embarque para la Sunset Party: DJ en directo, open bar, cava y prosecco y ambiente al atardecer"],
+        ["19:15", "Embarque de vuelta a Ibiza: DJ en directo, open bar, cava y prosecco"],
         ["≈ 21:00", "Regreso a Ibiza (según la época del año)"]] }],
     cta: "Reservar Formentera Experience", close: "Cerrar", play: "Reproducir vídeo",
   },
@@ -76,14 +76,14 @@ const T = {
     kicker: "All-inclusive Mediterranean experience · 12 hours",
     lead: ["Much more than a boat trip: a whole day on the Mediterranean, from Ibiza to the paradise island of Formentera.",
       "Sail through crystal-clear water and enjoy great food, unlimited drinks, live entertainment, water activities and around 6 hours of free time to explore one of the most spectacular islands in Europe.",
-      "Spend the day swimming, relaxing and finding hidden beaches, and end it with an unforgettable sunset party on the way back to Ibiza."],
+      "Spend the day swimming, relaxing and finding hidden beaches, then head back to Ibiza with a live DJ and open bar."],
     scroll: "Scroll to discover the day",
     sections: [
       { h: "What's included", groups: [
         { t: "Continental breakfast buffet", li: ["Pastries", "Spanish cold cuts", "Fresh fruit", "Fruit juices"] },
         { t: "Lunch", li: ["Paella", "Vegetarian option available", "Alternative meals for anyone who doesn't want paella"] }] },
       { h: "Unlimited open bar", p: "Throughout the whole experience:", li: ["Beer", "Sangria", "Soft drinks", "Water", "Cava", "Prosecco"], p2: "Plus:", li2: ["Traditional Ibizan herb liqueur", "Limoncello shots"] },
-      { h: "On board", li: ["Live DJ for the whole trip", "Premium sound system", "Paddle boards", "Snorkelling gear", "Water slide", "Floating mats", "Swims in crystal-clear water", "Sunset party on the way back"] },
+      { h: "On board", li: ["Live DJ for the whole trip", "Premium sound system", "Paddle boards", "Snorkelling gear", "Water slide", "Floating mats", "Swims in crystal-clear water"] },
       { h: "Explore Formentera", p: "Around 6 hours of free time to discover one of the most beautiful islands in the Mediterranean:", li: ["Relax on its most famous beaches", "Visit Ses Illetes", "Explore the island by bike or scooter", "Enjoy its beach clubs and restaurants", "Swim in turquoise, crystal-clear water", "Discover Formentera at your own pace"] },
       { h: "Check-in (required)", rows: [["Place", "Playa d'en Bossa, Ibiza"], ["Check-in", "08:15"], ["Boarding", "09:00"], ["Departure", "09:15"]], note: "Please be on time: late arrivals may not be allowed on board." },
       { h: "Schedule", plan: [
@@ -92,7 +92,7 @@ const T = {
         ["2nd stop", "Ses Illetes (about 45 minutes): swimming, relaxing and panoramic photos"],
         ["13:00–13:15", "Arrival at La Savina, Formentera"],
         ["Free time", "About 6 hours to explore the island"],
-        ["19:15", "Boarding for the Sunset Party: live DJ, open bar, cava and prosecco, sunset atmosphere"],
+        ["19:15", "Boarding for the trip back to Ibiza: live DJ, open bar, cava and prosecco"],
         ["≈ 21:00", "Back in Ibiza (depending on the time of year)"]] }],
     cta: "Book Formentera Experience", close: "Close", play: "Play video",
   },
@@ -100,14 +100,14 @@ const T = {
     kicker: "Esperienza mediterranea all-inclusive · 12 ore",
     lead: ["Più di una semplice gita in barca: vivi un'intera giornata nel Mediterraneo, da Ibiza fino alla paradisiaca isola di Formentera.",
       "Naviga tra acque cristalline, gusta ottimo cibo, bevande illimitate, intrattenimento dal vivo, attività acquatiche e circa 6 ore di tempo libero per esplorare una delle isole più spettacolari d'Europa.",
-      "Trascorri la giornata nuotando, rilassandoti e scoprendo spiagge nascoste, e concludi l'esperienza con un indimenticabile party al tramonto durante il ritorno a Ibiza."],
+      "Trascorri la giornata nuotando, rilassandoti e scoprendo spiagge nascoste, e rientra a Ibiza con DJ dal vivo e open bar."],
     scroll: "Scorri per scoprire la giornata",
     sections: [
       { h: "Cosa è incluso", groups: [
         { t: "Buffet colazione continentale", li: ["Pasticceria", "Affettati spagnoli", "Frutta fresca", "Succhi di frutta"] },
         { t: "Pranzo", li: ["Paella", "Opzione vegetariana disponibile", "Pasti alternativi per chi non desidera la paella"] }] },
       { h: "Open bar illimitato", p: "Per tutta la durata dell'esperienza:", li: ["Birra", "Sangria", "Bevande analcoliche", "Acqua", "Cava", "Prosecco"], p2: "Inoltre:", li2: ["Liquore tradizionale alle erbe di Ibiza", "Shot di limoncello"] },
-      { h: "Esperienza a bordo", li: ["DJ dal vivo per tutta l'escursione", "Impianto audio premium", "Paddle board", "Attrezzatura per snorkeling", "Scivolo acquatico", "Materassini galleggianti", "Bagni in acque cristalline", "Sunset party durante il ritorno"] },
+      { h: "Esperienza a bordo", li: ["DJ dal vivo per tutta l'escursione", "Impianto audio premium", "Paddle board", "Attrezzatura per snorkeling", "Scivolo acquatico", "Materassini galleggianti", "Bagni in acque cristalline"] },
       { h: "Esplora Formentera", p: "Circa 6 ore di tempo libero per scoprire una delle isole più belle del Mediterraneo:", li: ["Rilassati sulle spiagge più famose", "Visita Ses Illetes", "Esplora l'isola in bici o scooter", "Goditi beach club e ristoranti locali", "Nuota in acque turchesi e cristalline", "Scopri Formentera al tuo ritmo"] },
       { h: "Check-in (obbligatorio)", rows: [["Luogo", "Playa d'en Bossa, Ibiza"], ["Check-in", "08:15"], ["Imbarco", "09:00"], ["Partenza", "09:15"]], note: "Ti consigliamo di arrivare puntuale: i ritardatari potrebbero non essere ammessi a bordo." },
       { h: "Programma", plan: [
@@ -116,7 +116,7 @@ const T = {
         ["2ª fermata", "Ses Illetes (circa 45 minuti): bagno, relax e foto panoramiche"],
         ["13:00–13:15", "Arrivo a La Savina, Formentera"],
         ["Tempo libero", "Circa 6 ore per esplorare l'isola"],
-        ["19:15", "Imbarco per il Sunset Party: DJ dal vivo, open bar, cava e prosecco, atmosfera al tramonto"],
+        ["19:15", "Imbarco per il rientro a Ibiza: DJ dal vivo, open bar, cava e prosecco"],
         ["≈ 21:00", "Rientro a Ibiza (in base al periodo dell'anno)"]] }],
     cta: "Prenota Formentera Experience", close: "Chiudi", play: "Riproduci video",
   },
@@ -124,14 +124,14 @@ const T = {
     kicker: "Expérience méditerranéenne tout compris · 12 heures",
     lead: ["Bien plus qu'une sortie en bateau : une journée entière en Méditerranée, d'Ibiza jusqu'à l'île paradisiaque de Formentera.",
       "Naviguez sur des eaux cristallines et profitez d'une bonne cuisine, de boissons à volonté, d'animations en direct, d'activités nautiques et d'environ 6 heures de temps libre pour explorer l'une des îles les plus spectaculaires d'Europe.",
-      "Passez la journée à nager, vous détendre et découvrir des plages cachées, et terminez par une fête au coucher du soleil inoubliable sur le retour vers Ibiza."],
+      "Passez la journée à nager, vous détendre et découvrir des plages cachées, puis rentrez à Ibiza avec DJ en live et open bar."],
     scroll: "Faites défiler pour découvrir la journée",
     sections: [
       { h: "Ce qui est inclus", groups: [
         { t: "Petit-déjeuner buffet continental", li: ["Viennoiseries", "Charcuterie espagnole", "Fruits frais", "Jus de fruits"] },
         { t: "Déjeuner", li: ["Paella", "Option végétarienne", "Plats alternatifs pour ceux qui ne veulent pas de paella"] }] },
       { h: "Open bar à volonté", p: "Pendant toute l'expérience :", li: ["Bière", "Sangria", "Boissons sans alcool", "Eau", "Cava", "Prosecco"], p2: "Et aussi :", li2: ["Liqueur d'herbes traditionnelle d'Ibiza", "Shots de limoncello"] },
-      { h: "À bord", li: ["DJ en live pendant toute l'excursion", "Système son premium", "Paddle", "Équipement de snorkeling", "Toboggan aquatique", "Matelas flottants", "Baignades en eaux cristallines", "Sunset party sur le retour"] },
+      { h: "À bord", li: ["DJ en live pendant toute l'excursion", "Système son premium", "Paddle", "Équipement de snorkeling", "Toboggan aquatique", "Matelas flottants", "Baignades en eaux cristallines"] },
       { h: "Explorez Formentera", p: "Environ 6 heures de temps libre pour découvrir l'une des plus belles îles de la Méditerranée :", li: ["Détendez-vous sur ses plages les plus célèbres", "Visitez Ses Illetes", "Explorez l'île à vélo ou en scooter", "Profitez des beach clubs et restaurants", "Nagez dans des eaux turquoise et cristallines", "Découvrez Formentera à votre rythme"] },
       { h: "Check-in (obligatoire)", rows: [["Lieu", "Playa d'en Bossa, Ibiza"], ["Check-in", "08:15"], ["Embarquement", "09:00"], ["Départ", "09:15"]], note: "Merci d'arriver à l'heure : les retardataires pourraient ne pas être admis à bord." },
       { h: "Programme", plan: [
@@ -140,7 +140,7 @@ const T = {
         ["2e arrêt", "Ses Illetes (environ 45 minutes) : baignade, détente et photos panoramiques"],
         ["13:00–13:15", "Arrivée à La Savina, Formentera"],
         ["Temps libre", "Environ 6 heures pour explorer l'île"],
-        ["19:15", "Embarquement pour la Sunset Party : DJ en live, open bar, cava et prosecco, ambiance coucher de soleil"],
+        ["19:15", "Embarquement pour le retour à Ibiza : DJ en live, open bar, cava et prosecco"],
         ["≈ 21:00", "Retour à Ibiza (selon la saison)"]] }],
     cta: "Réserver Formentera Experience", close: "Fermer", play: "Lire la vidéo",
   },
@@ -148,14 +148,14 @@ const T = {
     kicker: "All-inclusive-Erlebnis im Mittelmeer · 12 Stunden",
     lead: ["Viel mehr als ein Bootsausflug: ein ganzer Tag auf dem Mittelmeer, von Ibiza zur Trauminsel Formentera.",
       "Fahr durch kristallklares Wasser und genieß gutes Essen, unbegrenzte Getränke, Live-Unterhaltung, Wassersport und rund 6 Stunden Freizeit, um eine der spektakulärsten Inseln Europas zu entdecken.",
-      "Verbring den Tag mit Schwimmen, Entspannen und versteckten Stränden, und lass ihn mit einer unvergesslichen Sunset-Party auf der Rückfahrt nach Ibiza ausklingen."],
+      "Verbring den Tag mit Schwimmen, Entspannen und versteckten Stränden. Zurück nach Ibiza geht es mit Live-DJ und Open Bar."],
     scroll: "Scrolle, um den Tag zu entdecken",
     sections: [
       { h: "Inklusive", groups: [
         { t: "Kontinentales Frühstücksbuffet", li: ["Gebäck", "Spanische Wurstspezialitäten", "Frisches Obst", "Fruchtsäfte"] },
         { t: "Mittagessen", li: ["Paella", "Vegetarische Option", "Alternative Gerichte für alle, die keine Paella möchten"] }] },
       { h: "Unbegrenzte Open Bar", p: "Während des ganzen Erlebnisses:", li: ["Bier", "Sangria", "Softdrinks", "Wasser", "Cava", "Prosecco"], p2: "Außerdem:", li2: ["Traditioneller Kräuterlikör aus Ibiza", "Limoncello-Shots"] },
-      { h: "An Bord", li: ["Live-DJ während des ganzen Ausflugs", "Premium-Soundsystem", "Paddleboards", "Schnorchelausrüstung", "Wasserrutsche", "Schwimmmatten", "Baden in kristallklarem Wasser", "Sunset-Party auf der Rückfahrt"] },
+      { h: "An Bord", li: ["Live-DJ während des ganzen Ausflugs", "Premium-Soundsystem", "Paddleboards", "Schnorchelausrüstung", "Wasserrutsche", "Schwimmmatten", "Baden in kristallklarem Wasser"] },
       { h: "Formentera entdecken", p: "Rund 6 Stunden Freizeit, um eine der schönsten Inseln des Mittelmeers zu entdecken:", li: ["Entspann an den berühmtesten Stränden", "Besuch Ses Illetes", "Erkunde die Insel mit Fahrrad oder Roller", "Genieß Beach Clubs und Restaurants", "Schwimm in türkisem, kristallklarem Wasser", "Entdecke Formentera in deinem Tempo"] },
       { h: "Check-in (Pflicht)", rows: [["Ort", "Playa d'en Bossa, Ibiza"], ["Check-in", "08:15"], ["Einstieg", "09:00"], ["Abfahrt", "09:15"]], note: "Bitte sei pünktlich: Zu spät Kommende werden eventuell nicht mehr an Bord gelassen." },
       { h: "Ablauf", plan: [
@@ -164,7 +164,7 @@ const T = {
         ["2. Stopp", "Ses Illetes (ca. 45 Minuten): Baden, Entspannen und Panoramafotos"],
         ["13:00–13:15", "Ankunft in La Savina, Formentera"],
         ["Freizeit", "Rund 6 Stunden, um die Insel zu entdecken"],
-        ["19:15", "Einstieg zur Sunset-Party: Live-DJ, Open Bar, Cava und Prosecco, Sonnenuntergangsstimmung"],
+        ["19:15", "Einstieg für die Rückfahrt nach Ibiza: Live-DJ, Open Bar, Cava und Prosecco"],
         ["≈ 21:00", "Rückkehr nach Ibiza (je nach Jahreszeit)"]] }],
     cta: "Formentera Experience buchen", close: "Schließen", play: "Video abspielen",
   },
@@ -189,7 +189,6 @@ export function initFormenteraTour({ onBook } = {}) {
         ${s.groups ? s.groups.map(g => `<p class="fx__sub">${esc(g.t)}</p>${list(g.li)}`).join("") : ""}
         ${s.p ? `<p>${esc(s.p)}</p>` : ""}${s.li ? list(s.li) : ""}
         ${s.p2 ? `<p class="fx__sub">${esc(s.p2)}</p>` : ""}${s.li2 ? list(s.li2) : ""}
-        ${i === 2 ? `<div class="fx__mosaic">${["snorkel", "paddle", "beach"].map(n => zoom(n, x.cap[n], img(n, x.cap[n], "", "(min-width: 900px) 300px, 50vw"))).join("")}</div>` : ""}
         ${s.rows ? `<dl class="fx__rows">${s.rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}
         ${s.note ? `<p class="fx__note">${esc(s.note)}</p>` : ""}
         ${s.plan ? `<ol class="fx__plan">${s.plan.map(([a, b], k) => `<li><i class="fx__dot">${img(PLAN_IMG[k], x.cap[PLAN_IMG[k]], "", "44px")}</i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>` : ""}
@@ -200,7 +199,6 @@ export function initFormenteraTour({ onBook } = {}) {
         <div class="fx__reel">${REEL.map((n, k) => zoom(n, x.cap[n], (isClip(n) ? clipEl(n) : img(n, x.cap[n], "", "(min-width: 900px) 250px, 72vw")) + `<span class="fx__cap"><em>${String(k + 1).padStart(2, "0")}</em>${esc(x.cap[n])}</span>`, "fx__card")).join("")}</div>
         <div class="fx__dots" aria-hidden="true">${REEL.map(() => "<i></i>").join("")}</div>
       </section>`;
-    const sunset = `<section class="fx__sun">${zoom("sunset", x.cap.sunset, img("sunset", x.cap.sunset, "fx__par", "(min-width: 900px) 600px, 100vw"))}<div class="fx__suntx"><h3>${esc(x.sunH)}</h3><p>${esc(x.sunP)}</p></div></section>`;
     const water = `<header class="fx__intro"><h3>${esc(x.waterH)}</h3><p>${esc(x.waterP)}</p></header>`;
     const secs = tx.sections.map(sec);
     root.querySelector(".fx__content").innerHTML = `
@@ -212,7 +210,7 @@ export function initFormenteraTour({ onBook } = {}) {
       </header>
       <ul class="fx__stats">${x.stats.map(([n, u, l]) => `<li><b data-n="${/^\d+$/.test(n) ? n : ""}">${esc(n)}</b>${u ? `<small>${esc(u)}</small>` : ""}<span>${esc(l)}</span></li>`).join("")}</ul>
       ${reel}
-      ${secs[0]}${secs[1]}${water}${secs[2]}${secs[3]}${sunset}${secs[5]}${secs[4]}
+      ${secs[0]}${secs[1]}${water}${secs[2]}${secs[3]}${secs[5]}${secs[4]}
       <div class="fx__end"><button type="button" class="btn btn--primary fx__book">${esc(tx.cta)}</button></div>`;
     root.querySelector(".fx__x").setAttribute("aria-label", tx.close);
     root.querySelector(".fx__barbtn").textContent = x.book;
