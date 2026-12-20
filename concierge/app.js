@@ -965,7 +965,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => { if (a.closest("#sm")) r
    ===================================================================== */
 const CONFIG = {
   aiEndpoint: "",   // live site: URL of a small server function that relays the assistant's questions to Claude (leave empty inside claude.ai)
-  whatsapp: "",                       // international digits, no "+" (e.g. "34600111222")
+  whatsapp: "34711223048",            // international digits, no "+" (e.g. "34600111222")
   email: "meysociety@protonmail.com",
   analytics: { plausible: "", ga4: "" }, // plausible: your domain (cookieless); ga4: "G-XXXXXXX" (asks for consent first)
   // private client area: Supabase project URL + anon (public) key. Empty = local demo mode (this browser only).
