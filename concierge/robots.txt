@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /tools/
 
-Sitemap: https://DOMINIO.example/sitemap.xml
+Sitemap: https://www.meysociety.com/sitemap.xml

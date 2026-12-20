@@ -27,7 +27,7 @@ export const TYPE_NOTE = {
   "gran-yate": "Yate de gran eslora con tripulación profesional.",
   "superyate": "Superyate con tripulación completa, para el día o para dormir a bordo.",
   "catamaran": "Catamarán a vela: estable, espacioso y tranquilo.",
-  "villa": "Villa privada con licencia turística: toca la casa para ver su tour completo.",
+  "villa": "Villa privada: toca la casa para ver su tour completo.",
   "juguete": "Juguete acuático: te lo llevamos a tu barco o a la playa, con monitor cuando hace falta.",
   "moto-agua": "Moto de agua: tour guiado con monitor, o alquiler si tienes titulación.",
   "coche": "Coche de alquiler entregado donde estés, por días o por semanas.",
