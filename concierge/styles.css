@@ -4220,3 +4220,41 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 /* menu: room above capitals so accents and the tilde of Ñ are not clipped (owner) */
 .sm-panel-itemWrap { padding-top: .22em; margin-top: -.12em; }
 .sm-panel-item { line-height: 1.12; }
+
+/* ===== Desktop polish (owner): mobile (< 1024px) is left exactly as it is ===== */
+@media (min-width: 1024px) {
+  /* section headers on the same centre axis as the carousels, cards and buttons below them */
+  #servicios .sec__head, #agenda .sec__head, #paquetes .sec__head, #reviews .sec__head, #amigos .sec__head, #faq .sec__head {
+    grid-template-columns: 1fr; justify-items: center; text-align: center; max-width: 900px; margin-inline: auto;
+  }
+  #servicios .sec__head > *, #agenda .sec__head > *, #paquetes .sec__head > *, #reviews .sec__head > *, #amigos .sec__head > *, #faq .sec__head > * { margin-inline: auto; }
+  #servicios .sec__head p, #agenda .sec__head p, #reviews .sec__head p, #amigos .sec__head p, #faq .sec__head p {
+    max-width: 620px; text-align: center; text-align-last: center; hyphens: manual;
+  }
+  /* agenda: every box the same width, so nothing sticks out on one side */
+  #agenda .ag__status, #agenda .ag__cal, #agenda .ag__cta, #agenda .ag__fine { max-width: 980px; margin-inline: auto; }
+  /* occasions: four plans in one row instead of three plus an orphan */
+  .occs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; margin-inline: auto; }
+  #paquetes > .wrap > .fine { text-align: center; margin-inline: auto; }
+  /* "Cada cliente, su propio plan": title and text stacked on the centre axis */
+  #ejemplos .sec__head--split { grid-template-columns: 1fr; justify-items: center; text-align: center; max-width: 820px; margin-inline: auto; gap: 18px; }
+  #ejemplos .sec__head--split > * { margin-inline: auto; }
+  #ejemplos .sec__head--split p { max-width: 640px; text-align: center; text-align-last: center; }
+  /* "Así de sencillo": title centred above the four steps */
+  #como .how { grid-template-columns: 1fr; justify-items: center; gap: clamp(32px, 4vw, 52px); }
+  #como .how > h2 { text-align: center; }
+  #como .how__steps { width: 100%; max-width: 900px; }
+  /* contact: intro centred above the form, form centred under it */
+  #contacto .contact { grid-template-columns: 1fr; justify-items: center; gap: 40px; }
+  #contacto .contact__intro { text-align: center; max-width: 640px; }
+  #contacto .contact__intro > * { margin-inline: auto; }
+  #contacto .contact__intro p { text-align: center; text-align-last: center; }
+  #contacto .contact__form { width: 100%; max-width: 640px; }
+  .contact__form button[type="submit"] { display: flex; margin-inline: auto; }
+  /* footer centred */
+  .foot { justify-content: center; text-align: center; }
+  .foot > *, .foot__legal { justify-content: center; margin-inline: auto; }
+}
+@media (min-width: 1200px) {
+  .occs__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
+}
