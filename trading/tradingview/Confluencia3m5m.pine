@@ -1,0 +1,84 @@
+// Confluencia 3m + 5m
+// Avisa cuando TU indicador (aunque sea por invitación) da la misma señal en 3m y en 5m
+// sobre velas que coinciden en el tiempo. No sabe nada de la lógica del indicador: solo lee
+// lo que dibuja, con "input.source" (Pine no deja leer el código de un indicador privado).
+//
+// Montaje en un gráfico de 3 minutos:
+//   1) Tu indicador, normal (temporalidad del gráfico = 3m).
+//   2) Tu indicador OTRA VEZ, con Temporalidad = 5 minutos y "Esperar al cierre de la temporalidad" activado.
+//   3) Este script: en sus ajustes eliges qué serie de cada copia es la señal de compra y la de venta.
+//   4) Alerta: Crear alerta → Condición "Confluencia 3m + 5m" → "Cualquier llamada a la función alert()",
+//      y marca "Notificar en la app" para recibirla en el móvil.
+//@version=6
+indicator("Confluencia 3m + 5m", overlay = true)
+
+MODO_DIR = "Una serie por dirección (compra y venta separadas)"
+MODO_SIGNO = "Una sola serie con signo (+ compra / − venta)"
+modo = input.string(MODO_DIR, "Cómo marca la señal tu indicador", options = [MODO_DIR, MODO_SIGNO])
+
+c3 = input.source(close, "Compra (o serie con signo)", group = "Copia del indicador en 3m")
+v3 = input.source(close, "Venta (ignorado con serie con signo)", group = "Copia del indicador en 3m")
+c5 = input.source(close, "Compra (o serie con signo)", group = "Copia del indicador en 5m")
+v5 = input.source(close, "Venta (ignorado con serie con signo)", group = "Copia del indicador en 5m")
+
+ventana = input.int(2, "Ventana de coincidencia (velas de 3m)", minval = 1, maxval = 10,
+     tooltip = "2 = la señal de 5m llega en la misma vela de 3m o en la anterior. Las velas de 3m y 5m solo cierran a la vez cada 15 min, por eso hace falta un margen.")
+soloCierre = input.bool(true, "Avisar solo al cierre de la vela (sin repintado)")
+
+// "Hay señal" = la serie tiene valor y no es 0 (así funcionan plotshape, plotchar y plot(cond ? precio : na))
+hay(x) => not na(x) and x != 0
+signo = modo == MODO_SIGNO
+compra3 = signo ? (not na(c3) and c3 > 0) : hay(c3)
+venta3  = signo ? (not na(c3) and c3 < 0) : hay(v3)
+compra5 = signo ? (not na(c5) and c5 > 0) : hay(c5)
+venta5  = signo ? (not na(c5) and c5 < 0) : hay(v5)
+
+// ¿ocurrió en las últimas `ventana` velas (incluida la actual)?
+reciente(bool cond) => nz(ta.barssince(cond), 100000) < ventana
+
+// cada barssince en su propia variable: Pine no siempre evalúa la segunda mitad de un "and"
+rc3 = reciente(compra3)
+rc5 = reciente(compra5)
+rv3 = reciente(venta3)
+rv5 = reciente(venta5)
+
+// una fuente sin configurar vale "close" en TODAS las velas; una señal real tiene velas vacías o distintas
+var bool okC3 = false
+var bool okV3 = false
+var bool okC5 = false
+var bool okV5 = false
+okC3 := okC3 or na(c3) or c3 != close
+okV3 := okV3 or na(v3) or v3 != close
+okC5 := okC5 or na(c5) or c5 != close
+okV5 := okV5 or na(v5) or v5 != close
+configurado = okC3 and okC5 and (signo or (okV3 and okV5))
+
+confCompra = configurado and rc3 and rc5
+confVenta  = configurado and rv3 and rv5
+// solo el primer instante de cada confluencia, para no repetir el aviso
+nuevaCompra = confCompra and not confCompra[1]
+nuevaVenta  = confVenta and not confVenta[1]
+
+plotshape(nuevaCompra, "Confluencia compra", shape.triangleup, location.belowbar, color.new(color.lime, 0), text = "3+5", textcolor = color.lime, size = size.small)
+plotshape(nuevaVenta, "Confluencia venta", shape.triangledown, location.abovebar, color.new(color.red, 0), text = "3+5", textcolor = color.red, size = size.small)
+
+frecuencia = soloCierre ? alert.freq_once_per_bar_close : alert.freq_once_per_bar
+if nuevaCompra
+    alert("🟢 COMPRA 3m+5m en " + syminfo.ticker + " a " + str.tostring(close, format.mintick), frecuencia)
+if nuevaVenta
+    alert("🔴 VENTA 3m+5m en " + syminfo.ticker + " a " + str.tostring(close, format.mintick), frecuencia)
+
+// también como condiciones de alerta clásicas, por si prefieres una alerta por dirección
+alertcondition(nuevaCompra, "Confluencia COMPRA 3m+5m", "🟢 COMPRA 3m+5m en {{ticker}} a {{close}}")
+alertcondition(nuevaVenta, "Confluencia VENTA 3m+5m", "🔴 VENTA 3m+5m en {{ticker}} a {{close}}")
+
+// avisos de montaje en el propio gráfico
+var table aviso = table.new(position.top_right, 1, 1)
+if barstate.islast
+    string msg = ""
+    if timeframe.period != "3"
+        msg := "Pon el gráfico en 3 minutos"
+    else if not configurado
+        msg := "Elige en los ajustes las series de tu indicador (3m y 5m)"
+    if msg != ""
+        table.cell(aviso, 0, 0, "Confluencia 3m+5m: " + msg, bgcolor = color.new(color.orange, 10), text_color = color.black)

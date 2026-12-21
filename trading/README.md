@@ -27,6 +27,7 @@ Las fichas de los setups ganadores están en [`ESTRATEGIAS.md`](ESTRATEGIAS.md).
 | `cbot/HiveGuard/` | **Guardián de riesgo para operar a mano**: cierra operaciones que rompen tus reglas y te bloquea al llegar a tu límite (`GuardCore.cs` + `HiveGuardBot.cs`) |
 | `cbot/HiveGuard/windows/` | `HiveGuardLock.ps1`: cierra cTrader en Windows mientras estés bloqueado |
 | `cbot/HiveGuard.Tests/` | Tests de las reglas del guardián (`dotnet test`) |
+| `tradingview/Confluencia3m5m.pine` | Aviso cuando tu indicador de TradingView (aunque sea por invitación) da la misma señal en 3m y 5m |
 | `journal/` | Hive Journal: app de registro de operaciones con sincronización con cTrader (ver `journal/README.md`) |
 | `data/` | Datos descargados (no se suben; se regeneran con los scripts) |
 
@@ -121,6 +122,33 @@ cTrader Web o la app del móvil, y si detienes el cBot dejas de estar protegido 
 eso te cuesta como mucho 3 minutos). Cierra operaciones **después** de que se abren: entre la
 apertura y el cierre pagas el spread y la comisión. El bloqueo de Windows cierra cualquier cTrader,
 también el de otras cuentas.
+
+## Confluencia 3m + 5m en TradingView
+
+`tradingview/Confluencia3m5m.pine` avisa cuando **tu indicador** da la misma señal (compra o venta)
+en 3m y en 5m sobre velas que coinciden. Sirve con indicadores por invitación porque no lee su
+código, solo lo que dibujan.
+
+**Requisito:** que tu indicador tenga el ajuste **Temporalidad** en su configuración (el engranaje).
+Si no lo tiene, este método no sirve: hace falta la vía de alertas + webhook (ver abajo).
+
+1. Gráfico en **3 minutos**. Añadir tu indicador normal.
+2. Añadirlo **otra vez** con *Temporalidad = 5 minutos* y *Esperar al cierre de la temporalidad* activado.
+3. *Editor Pine* → pegar `Confluencia3m5m.pine` → *Guardar* → *Añadir al gráfico*.
+4. En los ajustes del script, elegir en cada desplegable la serie de señal de cada copia
+   (aparecen con el nombre del indicador, p. ej. "MiIndicador: Buy"). Si tu indicador marca compra
+   y venta en una sola serie (+1 / −1), cambiar *Cómo marca la señal* a "serie con signo".
+   Mientras falte algo, el script lo dice en un cartel naranja arriba a la derecha.
+5. *Crear alerta* → Condición **Confluencia 3m + 5m** → *Cualquier llamada a la función alert()* →
+   *Notificar en la app* (llega al móvil con la app de TradingView) → Crear.
+
+**Qué cuenta como "la misma vela":** las velas de 3m y 5m solo cierran a la vez cada 15 minutos,
+así que la señal de 5m vale si llega en la misma vela de 3m o en la anterior (*Ventana* = 2, ajustable).
+Avisa una sola vez por confluencia y al cierre de la vela, sin repintado.
+
+**Plan B, si el indicador no tiene ajuste de temporalidad:** una alerta del indicador en un gráfico
+de 3m y otra en uno de 5m, las dos por webhook a un pequeño servidor que comprueba que coinciden
+y te avisa por Telegram. Necesita un plan de TradingView con webhooks.
 
 ## Reproducir la investigación
 
