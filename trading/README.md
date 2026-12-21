@@ -24,6 +24,9 @@ Las fichas de los setups ganadores están en [`ESTRATEGIAS.md`](ESTRATEGIAS.md).
 | `cbot/GoldShield.Tests/` | Tests de Shield y de paridad Python ↔ C# (`dotnet test`) |
 | `cbot/EngulfingAlert/` | Asistente que avisa de velas envolventes en XAUUSD (5m, 15m, 1h, 4h); no opera |
 | `cbot/EngulfingAlert.Tests/` | Tests de la regla de la envolvente (`dotnet test`) |
+| `cbot/HiveGuard/` | **Guardián de riesgo para operar a mano**: cierra operaciones que rompen tus reglas y te bloquea al llegar a tu límite (`GuardCore.cs` + `HiveGuardBot.cs`) |
+| `cbot/HiveGuard/windows/` | `HiveGuardLock.ps1`: cierra cTrader en Windows mientras estés bloqueado |
+| `cbot/HiveGuard.Tests/` | Tests de las reglas del guardián (`dotnet test`) |
 | `journal/` | Hive Journal: app de registro de operaciones con sincronización con cTrader (ver `journal/README.md`) |
 | `data/` | Datos descargados (no se suben; se regeneran con los scripts) |
 
@@ -62,6 +65,62 @@ del cierre). Avisa por ventana emergente + sonido en cTrader, por Telegram y, si
 
 El log muestra a qué hora abrió la última vela de 4h: las velas de 4h siguen el horario de tu
 bróker, igual que tu gráfico.
+
+## Guardián de riesgo para operar a mano (HiveGuard)
+
+HiveGuard no abre operaciones. Vigila **toda la cuenta** (todos los símbolos) mientras operas a mano
+y hace cumplir tus reglas aunque en ese momento no quieras cumplirlas.
+
+**Qué hace** (reglas en `cbot/HiveGuard/GuardCore.cs`, testeadas):
+
+| Situación | Reacción |
+|---|---|
+| Abres más lotes que tu máximo por operación o en total | Cierra la operación al instante y te dice qué lotaje te correspondía con ese stop |
+| El stop arriesga más que tu % por operación | Cierra la operación |
+| Si el stop se toca, rompes tu límite del día o el máximo (contando lo que ya arriesgan tus otras posiciones) | Cierra la operación |
+| Abres sin stop loss | Tienes 20 s para ponerlo; si no, la cierra |
+| Pones o alejas el stop después de abrir y el riesgo se pasa | Cierra la operación |
+| Más operaciones en el día, o más posiciones abiertas, de las permitidas | Cierra la nueva |
+| Pérdida cerrada | 30 min de pausa anti-revancha: cierra cualquier operación nueva |
+| 3 pérdidas seguidas | Bloqueo hasta el día siguiente |
+| Consumes el 50 / 75 / 90% del margen del día | Aviso emergente con sonido |
+| Equity toca **tu** límite diario | Cierra todo, cancela pendientes y bloquea hasta el reinicio del día |
+| Equity toca **tu** drawdown máximo | Cierra todo y bloquea **sin fecha**: solo se libera escribiendo `ACEPTO EL RIESGO` en el parámetro *Frase de desbloqueo total* |
+
+Los bloqueos se guardan: reiniciar el cBot o cTrader no los borra. En el gráfico se ve un panel con
+tu estado, cuánto margen te queda y el lotaje máximo para un stop de referencia.
+
+**Instalación (unos 10 minutos):**
+
+1. **cBot:** en cTrader Desktop, *Algo* → *New cBot* → `HiveGuard`. Pegar `GuardCore.cs` y
+   `HiveGuardBot.cs` (como dos archivos del proyecto o uno tras otro) → *Build*.
+2. **Instancia:** agregarla sobre cualquier gráfico de la cuenta (vigila todos los símbolos). Al darle
+   *Start*, cTrader pide permiso de **acceso total**: es solo para escribir `Documentos\HiveGuard\`.
+3. **Parámetros** (los de la firma son orientativos: confírmalos en tu panel de Funded Hive):
+
+   | Parámetro | Valor de partida |
+   |---|---|
+   | Balance inicial de la cuenta | el de tu cuenta (p. ej. 5000) |
+   | Drawdown diario / máximo de la firma % | los de tu programa (Moderate: 3 / 6) |
+   | Mi límite diario % | **por debajo** del de la firma (2,5 con 3%) |
+   | Mi drawdown máximo % | **por debajo** del de la firma (5 con 6%) |
+   | Base del día | *MayorBalanceEquity* (la más estricta) salvo que tu firma use solo balance |
+   | Hora UTC de reinicio del día | la del reinicio diario de tu firma |
+   | Riesgo máx. por operación %, lotes máx., operaciones/día | tu plan; con oro, 1 lote = 100 oz |
+
+   Guardar con clic derecho → *Save parameters* para no reescribirlos.
+4. **Bloqueo de Windows (opcional, recomendado):** copiar la carpeta `cbot/HiveGuard/windows/` al PC y,
+   en PowerShell dentro de ella:
+   `powershell -ExecutionPolicy Bypass -File .\Instalar-HiveGuardLock.ps1 -RequireGuard`.
+   Queda corriendo oculto en cada inicio de sesión. Mientras estés bloqueado, cierra cTrader cada vez
+   que lo abras y te muestra el motivo y hasta cuándo. Con `-RequireGuard`, además, cierra cTrader si
+   lleva 3 minutos abierto sin HiveGuard corriendo. Cerrar cTrader no cierra posiciones.
+
+**Límites honestos:** HiveGuard corre dentro de cTrader Desktop. No protege lo que hagas desde
+cTrader Web o la app del móvil, y si detienes el cBot dejas de estar protegido (con `-RequireGuard`
+eso te cuesta como mucho 3 minutos). Cierra operaciones **después** de que se abren: entre la
+apertura y el cierre pagas el spread y la comisión. El bloqueo de Windows cierra cualquier cTrader,
+también el de otras cuentas.
 
 ## Reproducir la investigación
 
