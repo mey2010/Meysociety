@@ -181,7 +181,15 @@ const USHUAIA_2027 = [
 export const EVENTS = [
   /* DC10, New Year's Day 2027: Circoloco from 16:00 to 06:00, on sale on Resident Advisor (ra.co/events/2302885); line-up to be announced */
   { date: "2027-01-01", club: "DC10", title: "Circoloco New Year's Day", artists: [] },
-  ...USHUAIA_2027.map(date => ({ date, club: "Ushuaïa Ibiza", title: "Calvin Harris", artists: ["Calvin Harris"] }))
+  ...USHUAIA_2027.map(date => ({ date, club: "Ushuaïa Ibiza", title: "Calvin Harris", artists: ["Calvin Harris"] })),
+  /* Ibiza Rocks 2027 pool parties, 13:00-20:00, as listed on ibizarocks.com/events (checked 28 Dec 2026); line-ups "special guests coming soon" */
+  ...["2027-04-24", "2027-05-01", "2027-05-08", "2027-05-15"].map(date => ({ date, club: "Ibiza Rocks", title: "Ibiza Anthems Pool Party", artists: [] })),
+  { date: "2027-04-25", club: "Ibiza Rocks", title: "R&B Affair Pool Party", artists: [] },
+  { date: "2027-04-26", club: "Ibiza Rocks", title: "Reggaeton Pool Party", artists: [] },
+  { date: "2027-04-27", club: "Ibiza Rocks", title: "Pool Days", artists: [] },
+  { date: "2027-04-28", club: "Ibiza Rocks", title: "OLD SKL Pool Party", artists: [] },
+  ...["2027-04-29", "2027-05-06", "2027-05-13", "2027-05-20"].map(date => ({ date, club: "Ibiza Rocks", title: "Ibiza Rocks Pool Party", artists: [] })),
+  { date: "2027-04-30", club: "Ibiza Rocks", title: "Pool Days", artists: [] }
 ];
 /* the line-ups the clubs publish reach the agenda on their own: the mey-lineups Worker (tools/lineups-worker)
    reads the official pages every hour and serves them here. Empty until the Worker is deployed. */
