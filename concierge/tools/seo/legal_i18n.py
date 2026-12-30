@@ -40,7 +40,7 @@ L["en"] = {
 <p>This notice is governed by Spanish law. Any dispute will be submitted to the courts that are competent under consumer protection rules.</p>
 """),
  "privacidad": ("Privacy policy", "How Mey Society, private concierge in Ibiza, processes your personal data and how to exercise your rights.", f"""
-<h1>Privacy policy</h1><p class="upd">Last updated: 9 November 2026</p>
+<h1>Privacy policy</h1><p class="upd">Last updated: 30 December 2026</p>
 <p>This policy explains how we process the personal data you give us when you use this website, in accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018 (LOPDGDD).</p>
 <h2>Data controller</h2>
 <p>Mario Álvarez, owner of the Mey Society project, Ibiza (Balearic Islands, Spain). Contact: {MAIL}.</p>
@@ -53,18 +53,19 @@ L["en"] = {
 <tr><td>Replying to your request and preparing your proposal</td><td>Pre-contractual steps taken at your request (art. 6.1.b GDPR)</td></tr>
 <tr><td>Organising and coordinating the services booked</td><td>Performance of the contract (art. 6.1.b GDPR)</td></tr>
 <tr><td>Meeting accounting and tax obligations</td><td>Legal obligation (art. 6.1.c GDPR)</td></tr>
-<tr><td>Website analytics, only if you accept it</td><td>Consent (art. 6.1.a GDPR)</td></tr></table>
+<tr><td>Website analytics, only if you accept it</td><td>Consent (art. 6.1.a GDPR)</td></tr>
+<tr><td>Visit statistics without cookies (Cloudflare Web Analytics), to know how many people visit the website and whether it loads well</td><td>Legitimate interest (art. 6.1.f GDPR)</td></tr></table>
 <h2>How long we keep it</h2>
 <p>Requests that do not end in a booking are deleted after 12 months. Client data is kept for as long as the relationship lasts and then for the legal periods (up to 6 years for accounting and tax records).</p>
 <h2>Who we share it with</h2>
-<p>Only with the providers that supply the services you ask us for (villa, boat, restaurant, club, transport), and only the data needed for your booking. If you write to us by WhatsApp or email, those services (WhatsApp Ireland Ltd., Proton AG) process the messages under their own policies. We do not sell your data or use it for third-party advertising.</p>
+<p>Only with the providers that supply the services you ask us for (villa, boat, restaurant, club, transport), and only the data needed for your booking. If you write to us by WhatsApp or email, those services (WhatsApp Ireland Ltd., Proton AG) process the messages under their own policies. The website is hosted by Cloudflare, Inc., which acts as data processor and handles technical connection data (such as your IP address) to serve the website, protect it and count visits in aggregate. Cloudflare may process it outside the European Union under the EU-U.S. Data Privacy Framework and standard contractual clauses. We do not sell your data or use it for third-party advertising.</p>
 <h2>Your rights</h2>
 <p>You can ask for access, rectification, erasure, objection, restriction and portability of your data, and withdraw your consent, by writing to {MAIL}. If you think we have not handled your request properly, you can complain to the Spanish Data Protection Agency (<a href="https://www.aepd.es" rel="noopener">www.aepd.es</a>) or to the data protection authority of your country.</p>
 <h2>Minors</h2>
 <p>Nightlife services (VIP tables, guestlists) are for over-18s only. We do not knowingly collect data from children under 14.</p>
 """),
  "cookies": ("Cookie policy", "Which cookies and storage the Mey Society website uses and how to change your choice.", f"""
-<h1>Cookie policy</h1><p class="upd">Last updated: 9 November 2026</p>
+<h1>Cookie policy</h1><p class="upd">Last updated: 30 December 2026</p>
 <p>This website keeps very little data in your browser, and almost all of it is needed for the site to work or to remember your preferences.</p>
 <h2>Own storage (necessary or preference)</h2>
 <table><tr><th>Name</th><th>What it is for</th><th>Duration</th></tr>
@@ -79,6 +80,8 @@ L["en"] = {
 <p>If it is switched on, we use one of these options:</p>
 <ul><li><b>Plausible Analytics</b>: uses no cookies and collects no personal data; it only counts visits in aggregate.</li>
 <li><b>Google Analytics 4</b>: uses the cookies <code>_ga</code> and <code>_ga_*</code> (up to 2 years) to measure visits anonymously. It is only switched on if you tap “Accept” in the notice; if you tap “Reject”, it is not installed.</li></ul>
+<h2>Visit statistics without cookies</h2>
+<p>The provider that hosts the website, Cloudflare, measures visits with <b>Cloudflare Web Analytics</b>. It uses no cookies, stores nothing in your browser and does not identify people: it only counts, in aggregate, visits, pages viewed, country, device type, referring page and loading speed. That is why it does not need your consent.</p>
 <h2>How to change your choice</h2>
 <p>You can delete this site's data from your browser settings; the next time you visit we will ask you again. You can also write to us at {MAIL}.</p>
 """),
@@ -184,7 +187,7 @@ L["it"] = {
 <p>Queste note sono regolate dalla legge spagnola. Per qualsiasi controversia sono competenti i tribunali previsti dalla normativa a tutela dei consumatori.</p>
 """),
  "privacidad": ("Informativa sulla privacy", "Come Mey Society, concierge privato a Ibiza, tratta i tuoi dati personali e come esercitare i tuoi diritti.", f"""
-<h1>Informativa sulla privacy</h1><p class="upd">Ultimo aggiornamento: 9 novembre 2026</p>
+<h1>Informativa sulla privacy</h1><p class="upd">Ultimo aggiornamento: 30 dicembre 2026</p>
 <p>Questa informativa spiega come trattiamo i dati personali che ci fornisci usando questo sito, ai sensi del Regolamento (UE) 2016/679 (GDPR) e della legge organica spagnola 3/2018 (LOPDGDD).</p>
 <h2>Titolare del trattamento</h2>
 <p>Mario Álvarez, titolare del progetto Mey Society, Ibiza (Isole Baleari, Spagna). Contatto: {MAIL}.</p>
@@ -197,18 +200,19 @@ L["it"] = {
 <tr><td>Rispondere alla tua richiesta e preparare la tua proposta</td><td>Misure precontrattuali su tua richiesta (art. 6.1.b GDPR)</td></tr>
 <tr><td>Organizzare e coordinare i servizi prenotati</td><td>Esecuzione del contratto (art. 6.1.b GDPR)</td></tr>
 <tr><td>Adempiere agli obblighi contabili e fiscali</td><td>Obbligo di legge (art. 6.1.c GDPR)</td></tr>
-<tr><td>Statistiche del sito, solo se le accetti</td><td>Consenso (art. 6.1.a GDPR)</td></tr></table>
+<tr><td>Statistiche del sito, solo se le accetti</td><td>Consenso (art. 6.1.a GDPR)</td></tr>
+<tr><td>Statistiche delle visite senza cookie (Cloudflare Web Analytics), per sapere quante persone visitano il sito e se si carica bene</td><td>Legittimo interesse (art. 6.1.f GDPR)</td></tr></table>
 <h2>Per quanto tempo li conserviamo</h2>
 <p>Le richieste che non si concludono con una prenotazione vengono cancellate dopo 12 mesi. I dati dei clienti sono conservati per tutta la durata del rapporto e, successivamente, per i termini di legge (fino a 6 anni per la documentazione contabile e fiscale).</p>
 <h2>A chi li comunichiamo</h2>
-<p>Solo ai fornitori che prestano i servizi che ci chiedi (villa, barca, ristorante, club, trasporto), e solo i dati necessari per la tua prenotazione. Se ci scrivi via WhatsApp o email, questi servizi (WhatsApp Ireland Ltd., Proton AG) trattano i messaggi secondo le proprie politiche. Non vendiamo i tuoi dati né li usiamo per pubblicità di terzi.</p>
+<p>Solo ai fornitori che prestano i servizi che ci chiedi (villa, barca, ristorante, club, trasporto), e solo i dati necessari per la tua prenotazione. Se ci scrivi via WhatsApp o email, questi servizi (WhatsApp Ireland Ltd., Proton AG) trattano i messaggi secondo le proprie politiche. Il sito è ospitato da Cloudflare, Inc., che agisce come responsabile del trattamento e tratta i dati tecnici della connessione (come l'indirizzo IP) per servire il sito, proteggerlo e contare le visite in forma aggregata. Cloudflare può trattarli fuori dall'Unione europea con le garanzie del Data Privacy Framework UE-USA e delle clausole contrattuali tipo. Non vendiamo i tuoi dati né li usiamo per pubblicità di terzi.</p>
 <h2>I tuoi diritti</h2>
 <p>Puoi chiedere l'accesso, la rettifica, la cancellazione, l'opposizione, la limitazione e la portabilità dei tuoi dati, e revocare il consenso, scrivendo a {MAIL}. Se ritieni che non abbiamo gestito correttamente la tua richiesta, puoi presentare reclamo all'Agenzia spagnola per la protezione dei dati (<a href="https://www.aepd.es" rel="noopener">www.aepd.es</a>) o all'autorità del tuo paese.</p>
 <h2>Minori</h2>
 <p>I servizi di vita notturna (tavoli VIP, guestlist) sono riservati ai maggiorenni. Non raccogliamo consapevolmente dati di minori di 14 anni.</p>
 """),
  "cookies": ("Cookie policy", "Quali cookie e quale memoria usa il sito di Mey Society e come cambiare la tua scelta.", f"""
-<h1>Cookie policy</h1><p class="upd">Ultimo aggiornamento: 9 novembre 2026</p>
+<h1>Cookie policy</h1><p class="upd">Ultimo aggiornamento: 30 dicembre 2026</p>
 <p>Questo sito salva pochissimi dati nel tuo browser, e quasi tutti sono necessari per farlo funzionare o per ricordare le tue preferenze.</p>
 <h2>Memoria propria (necessaria o di preferenza)</h2>
 <table><tr><th>Nome</th><th>A cosa serve</th><th>Durata</th></tr>
@@ -223,6 +227,8 @@ L["it"] = {
 <p>Se attivate, usiamo una di queste opzioni:</p>
 <ul><li><b>Plausible Analytics</b>: non usa cookie né raccoglie dati personali; conta solo le visite in forma aggregata.</li>
 <li><b>Google Analytics 4</b>: usa i cookie <code>_ga</code> e <code>_ga_*</code> (fino a 2 anni) per misurare le visite in forma anonima. Si attiva solo se tocchi «Accetta» nell'avviso; se tocchi «Rifiuta», non viene installato.</li></ul>
+<h2>Statistiche delle visite senza cookie</h2>
+<p>Il fornitore che ospita il sito, Cloudflare, misura le visite con <b>Cloudflare Web Analytics</b>. Non usa cookie, non salva nulla nel tuo browser e non identifica le persone: conta solo, in forma aggregata, visite, pagine viste, paese, tipo di dispositivo, pagina di provenienza e velocità di caricamento. Per questo non richiede il tuo consenso.</p>
 <h2>Come cambiare la tua scelta</h2>
 <p>Puoi cancellare i dati di questo sito dalle impostazioni del browser; alla prossima visita te lo chiederemo di nuovo. Puoi anche scriverci a {MAIL}.</p>
 """),
@@ -328,7 +334,7 @@ L["fr"] = {
 <p>Ces mentions sont régies par le droit espagnol. Tout litige sera soumis aux tribunaux compétents selon la réglementation de protection des consommateurs.</p>
 """),
  "privacidad": ("Politique de confidentialité", "Comment Mey Society, concierge privé à Ibiza, traite vos données personnelles et comment exercer vos droits.", f"""
-<h1>Politique de confidentialité</h1><p class="upd">Dernière mise à jour : 9 novembre 2026</p>
+<h1>Politique de confidentialité</h1><p class="upd">Dernière mise à jour : 30 décembre 2026</p>
 <p>Cette politique explique comment nous traitons les données personnelles que vous nous fournissez en utilisant ce site, conformément au Règlement (UE) 2016/679 (RGPD) et à la loi organique espagnole 3/2018 (LOPDGDD).</p>
 <h2>Responsable du traitement</h2>
 <p>Mario Álvarez, titulaire du projet Mey Society, Ibiza (îles Baléares, Espagne). Contact : {MAIL}.</p>
@@ -341,18 +347,19 @@ L["fr"] = {
 <tr><td>Répondre à votre demande et préparer votre proposition</td><td>Mesures précontractuelles prises à votre demande (art. 6.1.b RGPD)</td></tr>
 <tr><td>Organiser et coordonner les services réservés</td><td>Exécution du contrat (art. 6.1.b RGPD)</td></tr>
 <tr><td>Respecter les obligations comptables et fiscales</td><td>Obligation légale (art. 6.1.c RGPD)</td></tr>
-<tr><td>Mesure d'audience du site, seulement si vous l'acceptez</td><td>Consentement (art. 6.1.a RGPD)</td></tr></table>
+<tr><td>Mesure d'audience du site, seulement si vous l'acceptez</td><td>Consentement (art. 6.1.a RGPD)</td></tr>
+<tr><td>Statistiques de visites sans cookies (Cloudflare Web Analytics), pour savoir combien de personnes visitent le site et s'il se charge bien</td><td>Intérêt légitime (art. 6.1.f RGPD)</td></tr></table>
 <h2>Durée de conservation</h2>
 <p>Les demandes qui n'aboutissent pas à une réservation sont supprimées au bout de 12 mois. Les données des clients sont conservées pendant toute la relation puis pendant les délais légaux (jusqu'à 6 ans pour les documents comptables et fiscaux).</p>
 <h2>À qui elles sont communiquées</h2>
-<p>Uniquement aux prestataires qui fournissent les services que vous nous demandez (villa, bateau, restaurant, club, transport), et seulement les données nécessaires à votre réservation. Si vous nous écrivez par WhatsApp ou par email, ces services (WhatsApp Ireland Ltd., Proton AG) traitent les messages selon leurs propres politiques. Nous ne vendons pas vos données et ne les utilisons pas pour la publicité de tiers.</p>
+<p>Uniquement aux prestataires qui fournissent les services que vous nous demandez (villa, bateau, restaurant, club, transport), et seulement les données nécessaires à votre réservation. Si vous nous écrivez par WhatsApp ou par email, ces services (WhatsApp Ireland Ltd., Proton AG) traitent les messages selon leurs propres politiques. Le site est hébergé par Cloudflare, Inc., qui agit en tant que sous-traitant et traite des données techniques de connexion (comme l'adresse IP) pour servir le site, le protéger et compter les visites de façon agrégée. Cloudflare peut les traiter hors de l'Union européenne avec les garanties du cadre de protection des données UE–États-Unis et des clauses contractuelles types. Nous ne vendons pas vos données et ne les utilisons pas pour la publicité de tiers.</p>
 <h2>Vos droits</h2>
 <p>Vous pouvez demander l'accès, la rectification, l'effacement, l'opposition, la limitation et la portabilité de vos données, et retirer votre consentement, en écrivant à {MAIL}. Si vous estimez que nous n'avons pas bien traité votre demande, vous pouvez saisir l'Agence espagnole de protection des données (<a href="https://www.aepd.es" rel="noopener">www.aepd.es</a>) ou l'autorité de votre pays.</p>
 <h2>Mineurs</h2>
 <p>Les services de vie nocturne (tables VIP, guestlists) sont réservés aux plus de 18 ans. Nous ne collectons pas sciemment de données de mineurs de moins de 14 ans.</p>
 """),
  "cookies": ("Politique de cookies", "Quels cookies et quel stockage utilise le site de Mey Society et comment modifier votre choix.", f"""
-<h1>Politique de cookies</h1><p class="upd">Dernière mise à jour : 9 novembre 2026</p>
+<h1>Politique de cookies</h1><p class="upd">Dernière mise à jour : 30 décembre 2026</p>
 <p>Ce site conserve très peu de données dans votre navigateur, et presque toutes sont nécessaires à son fonctionnement ou à la mémorisation de vos préférences.</p>
 <h2>Stockage propre (nécessaire ou de préférence)</h2>
 <table><tr><th>Nom</th><th>À quoi il sert</th><th>Durée</th></tr>
@@ -367,6 +374,8 @@ L["fr"] = {
 <p>Si elle est activée, nous utilisons l'une de ces options :</p>
 <ul><li><b>Plausible Analytics</b> : n'utilise pas de cookies et ne collecte pas de données personnelles ; il compte seulement les visites de façon agrégée.</li>
 <li><b>Google Analytics 4</b> : utilise les cookies <code>_ga</code> et <code>_ga_*</code> (jusqu'à 2 ans) pour mesurer les visites de façon anonyme. Il ne s'active que si vous touchez « Accepter » dans l'avis ; si vous touchez « Refuser », il n'est pas installé.</li></ul>
+<h2>Statistiques de visites sans cookies</h2>
+<p>Le prestataire qui héberge le site, Cloudflare, mesure les visites avec <b>Cloudflare Web Analytics</b>. Il n'utilise pas de cookies, n'enregistre rien dans votre navigateur et n'identifie pas les personnes : il compte seulement, de façon agrégée, les visites, les pages vues, le pays, le type d'appareil, la page de provenance et la vitesse de chargement. C'est pourquoi il ne nécessite pas votre consentement.</p>
 <h2>Comment modifier votre choix</h2>
 <p>Vous pouvez effacer les données de ce site dans les réglages de votre navigateur ; à votre prochaine visite, nous vous redemanderons. Vous pouvez aussi nous écrire à {MAIL}.</p>
 """),
@@ -472,7 +481,7 @@ L["de"] = {
 <p>Dieses Impressum unterliegt spanischem Recht. Für Streitigkeiten sind die nach den Verbraucherschutzvorschriften zuständigen Gerichte zuständig.</p>
 """),
  "privacidad": ("Datenschutzerklärung", "Wie Mey Society, privater Concierge auf Ibiza, deine personenbezogenen Daten verarbeitet und wie du deine Rechte ausübst.", f"""
-<h1>Datenschutzerklärung</h1><p class="upd">Zuletzt aktualisiert: 9. November 2026</p>
+<h1>Datenschutzerklärung</h1><p class="upd">Zuletzt aktualisiert: 30. Dezember 2026</p>
 <p>Diese Erklärung beschreibt, wie wir die personenbezogenen Daten verarbeiten, die du uns bei der Nutzung dieser Website gibst, gemäß der Verordnung (EU) 2016/679 (DSGVO) und dem spanischen Organgesetz 3/2018 (LOPDGDD).</p>
 <h2>Verantwortlicher</h2>
 <p>Mario Álvarez, Inhaber des Projekts Mey Society, Ibiza (Balearen, Spanien). Kontakt: {MAIL}.</p>
@@ -485,18 +494,19 @@ L["de"] = {
 <tr><td>Deine Anfrage beantworten und dein Angebot erstellen</td><td>Vorvertragliche Maßnahmen auf deine Anfrage (Art. 6 Abs. 1 lit. b DSGVO)</td></tr>
 <tr><td>Die gebuchten Leistungen organisieren und koordinieren</td><td>Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO)</td></tr>
 <tr><td>Buchhalterische und steuerliche Pflichten erfüllen</td><td>Rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO)</td></tr>
-<tr><td>Website-Analyse, nur wenn du zustimmst</td><td>Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)</td></tr></table>
+<tr><td>Website-Analyse, nur wenn du zustimmst</td><td>Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)</td></tr>
+<tr><td>Besuchsstatistik ohne Cookies (Cloudflare Web Analytics), um zu wissen, wie viele Menschen die Website besuchen und ob sie gut lädt</td><td>Berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO)</td></tr></table>
 <h2>Wie lange wir sie speichern</h2>
 <p>Anfragen ohne Buchung werden nach 12 Monaten gelöscht. Kundendaten werden für die Dauer der Geschäftsbeziehung und danach für die gesetzlichen Fristen gespeichert (bis zu 6 Jahre für Buchhaltungs- und Steuerunterlagen).</p>
 <h2>An wen wir sie weitergeben</h2>
-<p>Nur an die Anbieter, die die von dir gewünschten Leistungen erbringen (Villa, Boot, Restaurant, Club, Transport), und nur die für deine Buchung nötigen Daten. Wenn du uns per WhatsApp oder E-Mail schreibst, verarbeiten diese Dienste (WhatsApp Ireland Ltd., Proton AG) die Nachrichten nach ihren eigenen Richtlinien. Wir verkaufen deine Daten nicht und nutzen sie nicht für Werbung Dritter.</p>
+<p>Nur an die Anbieter, die die von dir gewünschten Leistungen erbringen (Villa, Boot, Restaurant, Club, Transport), und nur die für deine Buchung nötigen Daten. Wenn du uns per WhatsApp oder E-Mail schreibst, verarbeiten diese Dienste (WhatsApp Ireland Ltd., Proton AG) die Nachrichten nach ihren eigenen Richtlinien. Die Website wird bei Cloudflare, Inc. gehostet, das als Auftragsverarbeiter technische Verbindungsdaten (etwa die IP-Adresse) verarbeitet, um die Website auszuliefern, zu schützen und Besuche zusammengefasst zu zählen. Cloudflare kann sie außerhalb der Europäischen Union verarbeiten, auf Grundlage des EU-US-Datenschutzrahmens und von Standardvertragsklauseln. Wir verkaufen deine Daten nicht und nutzen sie nicht für Werbung Dritter.</p>
 <h2>Deine Rechte</h2>
 <p>Du kannst Auskunft, Berichtigung, Löschung, Widerspruch, Einschränkung und Datenübertragbarkeit verlangen und deine Einwilligung widerrufen, indem du an {MAIL} schreibst. Wenn du meinst, dass wir deine Anfrage nicht richtig bearbeitet haben, kannst du dich bei der spanischen Datenschutzbehörde (<a href="https://www.aepd.es" rel="noopener">www.aepd.es</a>) oder bei der Aufsichtsbehörde deines Landes beschweren.</p>
 <h2>Minderjährige</h2>
 <p>Nightlife-Leistungen (VIP-Tische, Gästelisten) gibt es nur ab 18 Jahren. Wir erheben nicht wissentlich Daten von Kindern unter 14 Jahren.</p>
 """),
  "cookies": ("Cookie-Richtlinie", "Welche Cookies und welchen Speicher die Website von Mey Society nutzt und wie du deine Wahl änderst.", f"""
-<h1>Cookie-Richtlinie</h1><p class="upd">Zuletzt aktualisiert: 9. November 2026</p>
+<h1>Cookie-Richtlinie</h1><p class="upd">Zuletzt aktualisiert: 30. Dezember 2026</p>
 <p>Diese Website speichert nur sehr wenige Daten in deinem Browser, und fast alle sind nötig, damit sie funktioniert oder sich deine Einstellungen merkt.</p>
 <h2>Eigener Speicher (notwendig oder Einstellungen)</h2>
 <table><tr><th>Name</th><th>Wofür</th><th>Dauer</th></tr>
@@ -511,6 +521,8 @@ L["de"] = {
 <p>Wenn sie aktiviert ist, nutzen wir eine dieser Optionen:</p>
 <ul><li><b>Plausible Analytics</b>: nutzt keine Cookies und erhebt keine personenbezogenen Daten; es zählt Besuche nur zusammengefasst.</li>
 <li><b>Google Analytics 4</b>: nutzt die Cookies <code>_ga</code> und <code>_ga_*</code> (bis zu 2 Jahre), um Besuche anonym zu messen. Es wird nur aktiviert, wenn du im Hinweis auf „Akzeptieren“ tippst; tippst du auf „Ablehnen“, wird es nicht installiert.</li></ul>
+<h2>Besuchsstatistik ohne Cookies</h2>
+<p>Der Anbieter, bei dem die Website gehostet ist, Cloudflare, misst die Besuche mit <b>Cloudflare Web Analytics</b>. Es nutzt keine Cookies, speichert nichts in deinem Browser und identifiziert keine Personen: Es zählt nur zusammengefasst Besuche, aufgerufene Seiten, Land, Gerätetyp, verweisende Seite und Ladegeschwindigkeit. Deshalb braucht es keine Einwilligung.</p>
 <h2>So änderst du deine Wahl</h2>
 <p>Du kannst die Daten dieser Website in den Einstellungen deines Browsers löschen; beim nächsten Besuch fragen wir dich erneut. Du kannst uns auch an {MAIL} schreiben.</p>
 """),
