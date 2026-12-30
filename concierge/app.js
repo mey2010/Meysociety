@@ -1321,7 +1321,7 @@ async function remoteSubmit(st) {
   if (!email) return;
   if (!otpSent) {
     btn.disabled = true; st.textContent = t("Enviando…");
-    try { await SEC.sendCode(email); otpSent = true; remoteUI(); st.textContent = t("Te hemos enviado un código de 6 cifras a tu email."); document.getElementById("l-code").focus(); }
+    try { await SEC.sendCode(email); otpSent = true; remoteUI(); st.textContent = t("Te hemos enviado un email: abre el enlace en este dispositivo o escribe aquí el código si lo trae."); document.getElementById("l-code").focus(); }
     catch { st.textContent = t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso."); }
     finally { btn.disabled = false; }
     return;
@@ -1332,6 +1332,15 @@ async function remoteSubmit(st) {
   try { await SEC.verifyCode(email, document.getElementById("l-code").value); setFails({ n: 0, until: 0 }); document.getElementById("l-code").value = ""; await enterRemote(st); }
   catch { const n = f.n + 1; setFails(n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3 } : { n, until: 0 }); st.textContent = t("Código incorrecto o caducado. Revisa tu email o pide uno nuevo."); }
   finally { btn.disabled = false; }
+}
+// back from the sign-in link of the email: open the client area (or the admin panel) straight away
+if (REMOTE && SEC.linkInUrl()) {
+  const st = document.getElementById("loginStatus");
+  (window.__afterSplash || Promise.resolve()).then(async () => {
+    modal.hidden = false; setTab("client"); remoteUI(); st.textContent = t("Entrando…");
+    try { await SEC.fromLink(); await enterRemote(st); }
+    catch { st.textContent = t("El enlace no es válido o ha caducado. Pide uno nuevo."); }
+  });
 }
 document.addEventListener("mey-sync-error", () => toast(t("No se pudo guardar el cambio en el servidor. Revisa la conexión.")));
 modal.addEventListener("click", e => { if (e.target === modal || e.target.closest("[data-close]")) closeModal(); });

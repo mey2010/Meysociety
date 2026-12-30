@@ -153,6 +153,21 @@ export function signOut() {
   session = null; try { sessionStorage.removeItem(SKEY); } catch {}
 }
 export const signedIn = () => !!session;
+/* The email Supabase sends by default (no own mail server yet) carries a sign-in link instead of a code: it comes back to
+   the website as #access_token=…&refresh_token=…&expires_in=…  Read it, ask Supabase who this is, keep the session. */
+export const linkInUrl = () => /(^#|&)(access_token|error_description)=/.test(location.hash);
+export async function fromLink() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch {}
+  if (q.get("error_description") || !q.get("access_token")) throw new Error(q.get("error_description") || "no token");
+  const tok = q.get("access_token");
+  const r = await fetch(CFG.url + "/auth/v1/user", { headers: { apikey: CFG.key, Authorization: "Bearer " + tok } });
+  if (!r.ok) throw new Error("invalid link");
+  const user = await r.json();
+  session = { access_token: tok, refresh_token: q.get("refresh_token"), expires_at: +q.get("expires_at") || Math.floor(Date.now() / 1000) + (+q.get("expires_in") || 3600), user };
+  try { sessionStorage.setItem(SKEY, JSON.stringify(session)); } catch {}
+  return session;
+}
 
 export async function isAdmin() {
   const r = await call("/rest/v1/admins?select=email&email=eq." + encodeURIComponent(userEmail()));
