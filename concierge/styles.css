@@ -4277,7 +4277,7 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 }
 
 /* form fine print: aligned, not justified (a short line with a link left wide gaps between the words) */
-.fine.fine--light { text-align: left !important; text-align-last: auto !important; word-spacing: normal !important; hyphens: manual !important; -webkit-hyphens: manual !important; }
+.fine.fine--light { text-align: center !important; margin-inline: auto; text-align-last: auto !important; word-spacing: normal !important; hyphens: manual !important; -webkit-hyphens: manual !important; }
 /* footer, compact: the services fold into "Nuestros servicios ▾", legal links on one small line, credits last */
 .foot { gap: 12px 18px; }
 .foot__more { width: 100%; font-size: 13px; }
