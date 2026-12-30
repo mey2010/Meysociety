@@ -659,7 +659,7 @@ const TURN = 1400; window.__logoLoader = logoLoader;
       const btns = c.querySelector(".stack__btns")?.innerHTML || [...c.querySelectorAll(".stack__body > .btn")].map(b => b.outerHTML).join("");
       // the spiral shows each photo at most ~300 px wide: it gets the 960 px copy (data/services/sm/), a third of the
       // decoded memory of the full photo, which a phone needs during a fast scroll (the full one stays for large views)
-      const full = im?.dataset.src || im?.getAttribute("src") || "", sm = /^data\/services\/[^/]+\.webp$/.test(full) ? full.replace("data/services/", "data/services/sm/") : full;
+      const full = im?.dataset.src || im?.getAttribute("src") || "", sm = LIVE_PATHS && /^data\/services\/[^/]+\.webp$/.test(full) ? full.replace("data/services/", "data/services/sm/") : full;
       return { src: sm, title: h, whole: !!c.querySelector(".stack__media--product"),
         info: `<h3 class="svc-ribbon__h">${esc(h)}</h3><p class="svc-ribbon__p">${p.replace(/&(?!amp;|lt;|gt;|quot;|#)/g, "&amp;")}</p><div class="svc-ribbon__btns">${btns}</div>` };
     });
