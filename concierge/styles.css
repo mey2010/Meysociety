@@ -4300,3 +4300,10 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 .foot__legal .foot__credits[open] { width: 100%; }
 .foot__legal .foot__credits[open] .credits { font-size: 11.5px; opacity: .6; text-align: left; }
 .foot > nav.foot__law a::after { content: "·"; display: inline-block; margin: 0 9px; opacity: .6; }
+/* footer centred on every screen (owner) */
+.foot { justify-content: center; text-align: center; }
+.foot > *, .foot__legal, .foot__law { justify-content: center; margin-inline: auto; }
+.foot__more summary { margin-inline: auto; }
+.foot__more { text-align: center; }
+.foot__more .foot__svc { justify-content: center; }
+.foot__legal .foot__credits[open] .credits { text-align: center; }
