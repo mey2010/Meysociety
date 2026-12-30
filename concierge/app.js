@@ -657,7 +657,10 @@ const TURN = 1400; window.__logoLoader = logoLoader;
       const im = c.querySelector(".stack__media > img:not(.stack__media-bg)") || c.querySelector("img");
       const h = c.querySelector("h3")?.textContent.trim() || "", p = (c.querySelector(".stack__body > p:not(.stack__place)")?.innerHTML || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
       const btns = c.querySelector(".stack__btns")?.innerHTML || [...c.querySelectorAll(".stack__body > .btn")].map(b => b.outerHTML).join("");
-      return { src: im?.getAttribute("src") || "", title: h, whole: !!c.querySelector(".stack__media--product"),
+      // the spiral shows each photo at most ~300 px wide: it gets the 960 px copy (data/services/sm/), a third of the
+      // decoded memory of the full photo, which a phone needs during a fast scroll (the full one stays for large views)
+      const full = im?.dataset.src || im?.getAttribute("src") || "", sm = /^data\/services\/[^/]+\.webp$/.test(full) ? full.replace("data/services/", "data/services/sm/") : full;
+      return { src: sm, title: h, whole: !!c.querySelector(".stack__media--product"),
         info: `<h3 class="svc-ribbon__h">${esc(h)}</h3><p class="svc-ribbon__p">${p.replace(/&(?!amp;|lt;|gt;|quot;|#)/g, "&amp;")}</p><div class="svc-ribbon__btns">${btns}</div>` };
     });
     /* the title and buttons are a flat block under the spiral (not inside a moving 3D card): a tap always lands. */
@@ -666,6 +669,9 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     const show = i => { if (i === shown) return; shown = i; const it = list[i]; if (!it) return;
       over.innerHTML = `<div class="svc-ribbon__info">${it.info}</div>`; };
     let list = items();
+    /* the hidden source cards keep their text but not their photos: their full-size pictures were being downloaded and
+       decoded too (~80 MB of bitmaps on top of the spiral's), and that is memory a phone runs out of on a fast scroll */
+    cards.forEach(c => c.querySelectorAll("img").forEach(im => { const u = im.getAttribute("src"); if (u) { im.dataset.src = u; im.removeAttribute("src"); im.removeAttribute("srcset"); } }));
     /* the services climb an infinite spiral (React Bits' InfiniteSpiral): the page scroll and a sideways swipe turn it,
        and the title, line and buttons below always belong to the card in front, swapped in the very frame it arrives */
     const rib = createInfiniteSpiral(host, { items: list, autoplay: 2.8, scroll: true, home: Math.max(0, cards.findIndex(c => c.dataset.svc === "yates")), onFront: i => show(i),
@@ -692,7 +698,7 @@ const TURN = 1400; window.__logoLoader = logoLoader;
        very fast flick, what shows for that instant is the photo's own tone, never a dark flash */
     cards.forEach(c => { const im = c.querySelector(".stack__media > img:not(.stack__media-bg)") || c.querySelector("img"); if (!im) return;
       // the average colours are measured once, offline (sampling them in the browser decoded every full photo at start-up)
-      const tone = TINT[im.getAttribute("src")]; if (tone) { c.style.backgroundColor = tone; c.querySelector(".stack__media")?.style.setProperty("background-color", tone); } });
+      const tone = TINT[im.dataset.src || im.getAttribute("src")]; if (tone) { c.style.backgroundColor = tone; c.querySelector(".stack__media")?.style.setProperty("background-color", tone); } });
     const veils = cards.map(c => { const v = document.createElement("span"); v.className = "stack__veil"; v.setAttribute("aria-hidden", "true"); c.appendChild(v); return v; });
     const last = cards.map(() => ({ s: "1", o: "", v: "" }));
     // one transform per card: the stack's scale plus the 3D tilt of the paused card (written straight to
@@ -2853,7 +2859,9 @@ document.addEventListener("click", e => { if (e.target.closest("[data-chef-page]
   }
   /* the Formentera film is fetched quietly right after the page has loaded (once the map has had its head start),
      so the excursion opens with its film already playing */
-  if (!navigator.connection?.saveData) window.__afterSplash.then(() => setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => fxTour.warm(), { timeout: 2000 }), 2500)); }
+  /* (not on a phone: 20 MB of film held in memory while the page is flicked through was enough for iOS to reload
+     the tab; there it starts the moment a finger lands on the card, as above) */
+  if (!navigator.connection?.saveData && !matchMedia("(pointer: coarse)").matches) window.__afterSplash.then(() => setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => fxTour.warm(), { timeout: 2000 }), 2500)); }
 document.addEventListener("click", e => { if (e.target.closest("[data-fx-tour]")) { e.preventDefault(); track("formentera_open", {}); fxTour.open(); } });
 
 /* the plan or the agenda request goes to the concierge: straight into WhatsApp when the number is set, otherwise the
@@ -2949,6 +2957,8 @@ if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages 
 // Going back (the phone's back gesture/button or a left → right swipe) plays the menu's colour stripes, always moving
 // left → right: the logo's violet and royal blue layers and the pearl panel sweep in from the left, the page underneath
 // closes while it is covered, and they carry on out to the right. Only transforms move, so it stays on the compositor.
+const LAYERS = ".fleet, .boat, .lightbox, .chef, .fx, .vt, .dp, .qs, .logo-note, .modal, .dash, .admin";
+const layersOpen = () => /\b(sm|dp|qs|fx)-open\b/.test(document.documentElement.className) || [...document.querySelectorAll(LAYERS + ", .vstack")].some(e => !e.hidden && e.getClientRects().length);
 const backWipe = (() => {
   let el = null, busy = false, covered = false; const waiting = [];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -2982,17 +2992,21 @@ const backWipe = (() => {
     if (n.matches?.("input[type=range], textarea, select, canvas, .lightbox, .fx__lb, .boat__fs")) return true;
     const cs = getComputedStyle(n); if (!/^(auto|manipulation)$/.test(cs.touchAction)) return true;
     if (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 4) return true; } return false; };
+  // only remembered here; the costly checks (styles of every ancestor) wait for the end of a swipe that looks like a
+  // "back": run at the start of every touch they forced a style pass right as each fast scroll began
   addEventListener("touchstart", e => { const t = e.touches[0];
-    s = e.touches.length === 1 && (t.clientX < 36 || !own(e.target)) ? { x: t.clientX, y: t.clientY, t: performance.now() } : null; }, { passive: true, capture: true });
+    s = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, t: performance.now(), el: e.target } : null; }, { passive: true, capture: true });
   addEventListener("touchmove", e => { if (s && e.touches.length > 1) s = null; }, { passive: true, capture: true });
   addEventListener("touchend", e => { const d = s; s = null; if (!d) return; const t = e.changedTouches[0], dx = t.clientX - d.x, dy = t.clientY - d.y;
-    if (dx > 70 && Math.abs(dy) < dx * .5 && performance.now() - d.t < 800 && !getSelection()?.toString())
+    // only with a service page or sheet open: on the home page itself there is nothing to go back to, and a quick
+    // sideways flick while scrolling played the full-screen curtain (it looked as if the page had restarted)
+    if (dx > 70 && Math.abs(dy) < dx * .5 && performance.now() - d.t < 800 && layersOpen() && (d.x < 36 || !own(d.el)) && !getSelection()?.toString())
       backWipe(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))); }, { passive: true, capture: true });
 }
 
 // The phone's own "back" (the iPhone edge swipe, Android's back gesture or button) closes the page or sheet that is
 // open and returns to where you were, instead of leaving the site: each open layer adds one step to the history.
-{ const OV = ".fleet, .boat, .lightbox, .chef, .fx, .vt, .dp, .qs, .logo-note, .modal, .dash, .admin";
+{ const OV = LAYERS;
   const depth = () => [...document.querySelectorAll(OV)].filter(e => !e.hidden && e.getClientRects().length).length;
   let pushed = 0, ignore = 0, queued = false;
   // stepping back through these layers must never move the page: the browser would otherwise put back the scroll of

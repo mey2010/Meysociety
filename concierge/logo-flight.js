@@ -174,7 +174,8 @@ export function logoFlight({ slot, headerImg, headerLink, src, menu, letters }) 
     }
   }
 
-  addEventListener("scroll", () => wake(), { passive: true });
+  // far below the header with the coin already docked there is nothing to move: a fast scroll down the page costs nothing here
+  addEventListener("scroll", () => { if (S.docked && !fT0 && !hovered && !S.trail.length && scrollY > travel * 1.5 + innerHeight) return; wake(); }, { passive: true });
   // opening the menu tosses the logo to its corner too; closing it lets it return to where the scroll had it
   function force(to) { fFrom = forced; fTo = to; fT0 = performance.now(); wake(); }
   if (menu) new MutationObserver(() => force(menu.hasAttribute("data-open") ? 1 : 0)).observe(menu, { attributes: true, attributeFilter: ["data-open"] });
