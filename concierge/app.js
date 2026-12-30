@@ -680,6 +680,8 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     over.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") rib.hold(true); }); over.addEventListener("pointerleave", () => rib.hold(false));
     over.addEventListener("pointerdown", () => { rib.hold(true); clearTimeout(over._h); over._h = setTimeout(() => rib.hold(false), 5000); });
     host.after(over);
+    // /?abrir=dj (a service with no page of its own): bring that card to the front of the spiral
+    window.__svcGo = svc => { const i = cards.findIndex(c => c.dataset.svc === svc); if (i >= 0) { rib.goTo(i); show(i); } };
     // a booking button works as on the original card
     over.addEventListener("click", e => { const b = e.target.closest("[data-svc]"); if (!b) return;
       select(b.dataset.svc, true); if (openWA(list[shown]?.title, "tarjeta_" + b.dataset.svc)) e.preventDefault(); });
@@ -2946,6 +2948,7 @@ if (!LIVE_PATHS) (document.querySelector(".foot__more") || document.querySelecto
     coches: '[data-fleet="coche"]', transfer: "[data-transfer-page]", chef: "[data-chef-page]", clubs: "[data-goto-clubs]" };
   const go = (open, svc) => {
     if (open && OPEN[open] && document.querySelector(OPEN[open])) return document.querySelector(OPEN[open]).click();
+    if (open === "dj") { document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" }); return setTimeout(() => window.__svcGo?.("dj"), 700); }
     if (!svc) return;
     if (svc === "transfers") return document.querySelector("[data-transfer-page]")?.click();
     const a = document.querySelector(`.stack__card a[href="#contacto"][data-svc="${CSS.escape(svc)}"]`);

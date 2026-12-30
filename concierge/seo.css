@@ -93,3 +93,68 @@ h2 { margin: 0 0 12px; font-size: clamp(23px, 2.6vw, 30px); line-height: 1.15; l
 .foot a { text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
 .card--cut img { object-fit: contain; padding: 10px; background: radial-gradient(80% 80% at 50% 40%, #fff, #eeedf6); }
+
+/* ---- Dec 2026: strategic links into the main website, WhatsApp, trust line, steps, photo cards, mobile dock ---- */
+.btn svg { flex: none; }
+.btn--primary svg { transition: transform .25s; } .btn:hover svg { transform: translateX(2px); }
+.btn--wa { color: #fff; background: linear-gradient(135deg, #25d366, #128c7e); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .45), 0 14px 28px -14px rgb(18 140 126 / .8); }
+.btn--light { color: var(--midnight); background: #fff; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .45); }
+.hero__text { min-width: 0; }
+.trust { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14.5px; color: var(--soft); }
+.trust li { display: flex; align-items: center; gap: 9px; }
+.trust svg { color: #fff; background: linear-gradient(135deg, var(--royal), var(--violet)); border-radius: 50%; padding: 3px; width: 20px; height: 20px; flex: none; }
+.hero__media { position: relative; display: block; isolation: isolate; }
+.hero__media img { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.hero__media:hover img { transform: scale(1.04); }
+.hero__media::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(13 10 56 / .55)); pointer-events: none; }
+.hero__tag { position: absolute; z-index: 1; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  color: #fff; background: rgb(255 255 255 / .16); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); }
+.panel { position: relative; }
+.panel__n { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--violet); }
+.fleet__all { margin: 22px 0 0; text-align: center; }
+.card { transition: transform .35s, box-shadow .35s; } .card:hover { transform: translateY(-3px); }
+/* showcase: the big tile that leads into the main website */
+.show { position: relative; display: grid; overflow: hidden; border-radius: 30px; min-height: 420px; text-decoration: none; color: #fff; isolation: isolate; background: var(--midnight);
+  box-shadow: 0 30px 60px -30px rgb(13 10 56 / .6); }
+.show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); }
+.show:hover img { transform: scale(1.05); }
+.show::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(13 10 56 / .15) 20%, rgb(13 10 56 / .88)), radial-gradient(70% 60% at 0% 100%, rgb(171 80 219 / .45), transparent 70%); }
+.show__txt { align-self: end; padding: clamp(24px, 5vw, 52px); max-width: 640px; }
+.show .eyebrow { color: #e3c4f5; }
+.show h2 { color: #fff; font-size: clamp(28px, 4vw, 42px); }
+.show p { margin: 0 0 22px; color: #e4e5f5; }
+/* steps */
+.steps h2 { text-align: center; margin-bottom: 26px; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+@media (min-width: 860px) { .steps ol { grid-template-columns: repeat(3, 1fr); } }
+.steps li { background: #fff; border-radius: 22px; padding: 24px; box-shadow: inset 0 0 0 1px rgb(13 10 56 / .07), 0 14px 34px -24px rgb(13 10 56 / .45); }
+.steps li span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; font-weight: 600; background: linear-gradient(135deg, var(--royal), var(--violet)); margin-bottom: 14px; }
+.steps h3 { margin: 0 0 6px; font-size: 18px; color: var(--midnight); }
+.steps p { margin: 0; color: var(--soft); font-size: 15.5px; }
+.cta__btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+/* other services as photo tiles */
+.more ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 12px; }
+.more a { position: relative; padding: 0; overflow: hidden; aspect-ratio: 4 / 3; display: grid; align-items: end; color: #fff; background: var(--midnight); isolation: isolate; }
+.more a img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.more a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 35%, rgb(13 10 56 / .82)); }
+.more a span { padding: 12px 14px; font-weight: 600; font-size: 15px; line-height: 1.2; }
+.more a:hover img { transform: scale(1.06); }
+.foot { text-align: center; } .foot nav { justify-content: center; } .foot p { margin: 6px 0 0; }
+.foot__back { display: inline-block; margin-bottom: 6px; font-weight: 600; color: var(--midnight); }
+/* mobile: a fixed dock with the two actions that matter */
+.dock { display: none; }
+@media (max-width: 759px) {
+  .dock { display: flex; gap: 8px; position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 8px; border-radius: 999px;
+    background: rgb(250 249 254 / .78); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), 0 18px 40px -16px rgb(13 10 56 / .45); }
+  .dock .btn--primary { flex: 1; }
+  .dock__wa { width: 48px; padding: 0; flex: none; }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .hero__btns .btn { flex: 1 1 100%; }
+  .show { min-height: 460px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero__media img, .show img, .more a img, .card { transition: none !important; } }
+/* the dock slides in once the hero's own buttons have scrolled away */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 759px) { .dock { animation: dockIn linear both; animation-timeline: scroll(root); animation-range: 380px 520px; } }
+  @keyframes dockIn { from { opacity: 0; transform: translateY(140%); pointer-events: none; } to { opacity: 1; transform: none; } }
+}

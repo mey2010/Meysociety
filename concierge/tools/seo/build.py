@@ -21,12 +21,12 @@ LANG_NAME = {"es": "Español", "en": "English", "it": "Italiano", "fr": "França
 ORDER = ["villas", "yates", "formentera", "motos", "juguetes", "coches", "transfer", "chef", "dj", "clubs"]
 # per service: hero photo, home deep link (?abrir=) and contact-form service (?svc=)
 META = {
-    "villas": ("data/services/villa-privada.webp", "villas", "villas", (1050, 1400)),
+    "villas": ("data/services/villa-privada.webp", "villas", "villas", (1600, 1600)),
     "yates": ("data/services/yates.webp", "yates", "yates", (1193, 1400)),
     "formentera": ("data/services/formentera.webp", "formentera", "formentera", (1280, 1280)),
     "motos": ("data/services/moto-de-agua.webp", "motos", "motos", (916, 568)),
-    "juguetes": ("data/services/juguetes.webp", "juguetes", "motos", (1000, 569)),
-    "coches": ("data/services/coches.webp", "coches", "coches", (1160, 1340)),
+    "juguetes": ("data/services/juguetes.webp", "juguetes", "motos", (1600, 1600)),
+    "coches": ("data/services/coches.webp", "coches", "coches", (1200, 1200)),
     "transfer": ("data/services/transfers.webp", "transfer", "transfers", (1236, 1284)),
     "chef": ("data/services/dining.webp", "chef", "dining", (1280, 1280)),
     "dj": ("data/services/dj.webp", "", "dj", (740, 494)),
@@ -113,23 +113,86 @@ def jsonld(key, l, p, ui):
     return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
 
 
+# extra page texts (strategic buttons, steps, trust line), one block per language
+X = {
+    "es": {"see": "Verlo en la web", "wa": "Escríbeme por WhatsApp", "waT": "Hola Mey, me interesa: {nav}",
+           "trust": ["Un solo contacto para toda la isla", "Te responde una persona, no un bot", "Condiciones por escrito antes de reservar"],
+           "showE": "En la web principal", "showH": "Míralo antes de decidir", "showP": "{nav} en nuestra web: fotos a pantalla completa, cada opción en detalle y todo lo que incluye. Cuando lo tengas claro, me escribes y lo organizo.",
+           "stepsH": "Así de fácil", "steps": [["Escríbeme", "Cuéntame fechas, cuántos sois y qué os apetece."], ["Recibe tu propuesta", "Te respondo personalmente con disponibilidad y condiciones por escrito."], ["Disfruta Ibiza", "Confirmas y lo dejo todo listo para cuando llegues."]],
+           "fleetAll": "Ver todas las opciones en la web", "back": "Volver a la web"},
+    "en": {"see": "See it on the website", "wa": "Message me on WhatsApp", "waT": "Hi Mey, I'm interested in: {nav}",
+           "trust": ["One contact for the whole island", "A real person replies, not a bot", "Terms in writing before you book"],
+           "showE": "On the main website", "showH": "See it before you decide", "showP": "{nav} on our website: full-screen photos, every option in detail and everything included. When you're ready, message me and I'll arrange it.",
+           "stepsH": "As easy as this", "steps": [["Message me", "Tell me your dates, how many of you and what you fancy."], ["Get your proposal", "I reply personally with availability and terms in writing."], ["Enjoy Ibiza", "You confirm and I have everything ready for when you arrive."]],
+           "fleetAll": "See every option on the website", "back": "Back to the website"},
+    "it": {"see": "Guardalo sul sito", "wa": "Scrivimi su WhatsApp", "waT": "Ciao Mey, mi interessa: {nav}",
+           "trust": ["Un solo contatto per tutta l'isola", "Ti risponde una persona, non un bot", "Condizioni per iscritto prima di prenotare"],
+           "showE": "Sul sito principale", "showH": "Guardalo prima di decidere", "showP": "{nav} sul nostro sito: foto a tutto schermo, ogni opzione nel dettaglio e tutto ciò che è incluso. Quando hai le idee chiare, scrivimi e organizzo tutto.",
+           "stepsH": "Semplicissimo", "steps": [["Scrivimi", "Raccontami date, quanti siete e cosa vi va."], ["Ricevi la tua proposta", "Ti rispondo personalmente con disponibilità e condizioni per iscritto."], ["Goditi Ibiza", "Confermi e preparo tutto per il tuo arrivo."]],
+           "fleetAll": "Vedi tutte le opzioni sul sito", "back": "Torna al sito"},
+    "fr": {"see": "Le voir sur le site", "wa": "Écrivez-moi sur WhatsApp", "waT": "Bonjour Mey, je suis intéressé(e) par : {nav}",
+           "trust": ["Un seul contact pour toute l'île", "Une vraie personne vous répond, pas un robot", "Conditions par écrit avant de réserver"],
+           "showE": "Sur le site principal", "showH": "Voyez-le avant de décider", "showP": "{nav} sur notre site : photos plein écran, chaque option en détail et tout ce qui est inclus. Quand c'est clair pour vous, écrivez-moi et j'organise tout.",
+           "stepsH": "Aussi simple que ça", "steps": [["Écrivez-moi", "Dites-moi vos dates, combien vous êtes et vos envies."], ["Recevez votre proposition", "Je vous réponds personnellement avec disponibilités et conditions par écrit."], ["Profitez d'Ibiza", "Vous confirmez et je prépare tout pour votre arrivée."]],
+           "fleetAll": "Voir toutes les options sur le site", "back": "Retour au site"},
+    "de": {"see": "Auf der Website ansehen", "wa": "Schreib mir auf WhatsApp", "waT": "Hallo Mey, ich interessiere mich für: {nav}",
+           "trust": ["Ein Kontakt für die ganze Insel", "Dir antwortet ein Mensch, kein Bot", "Bedingungen schriftlich vor der Buchung"],
+           "showE": "Auf der Hauptwebsite", "showH": "Sieh es dir an, bevor du entscheidest", "showP": "{nav} auf unserer Website: Fotos im Vollbild, jede Option im Detail und alles, was dazugehört. Wenn du dir sicher bist, schreib mir und ich organisiere alles.",
+           "stepsH": "So einfach geht's", "steps": [["Schreib mir", "Erzähl mir Daten, wie viele ihr seid und worauf ihr Lust habt."], ["Erhalte dein Angebot", "Ich antworte persönlich mit Verfügbarkeit und Bedingungen schriftlich."], ["Genieß Ibiza", "Du bestätigst und ich bereite alles für deine Ankunft vor."]],
+           "fleetAll": "Alle Optionen auf der Website ansehen", "back": "Zurück zur Website"},
+}
+WA = "34711223048"
+POS = {"juguetes": "50% 12%"}  # hero photo focus where the centre crop would cut the subject
+
+
+def img_size(rel):
+    try:
+        from PIL import Image
+        with Image.open(os.path.join(ROOT, rel)) as im: return im.size
+    except Exception: return None
+
+
+def thumb(rel):
+    sm = rel.replace("data/services/", "data/services/sm/")
+    return sm if os.path.exists(os.path.join(ROOT, sm)) else rel
+
+
+ICON = {
+    "arrow": '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "wa": '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg>',
+    "check": '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+}
+
+
 def render(key, l):
-    ui, p = C[l].UI, C[l].PAGES[key]
+    ui, p, x = C[l].UI, C[l].PAGES[key], X[l]
     img, opn, svc, (w, hgt) = META[key]
+    w, hgt = img_size(img) or (w, hgt)
     home = home_url(l)
     url = DOMAIN + page_path(key, l)
-    alts = "".join(f'<link rel="alternate" hreflang="{x}" href="{DOMAIN + page_path(key, x)}">' for x in LANGS)
+    alts = "".join(f'<link rel="alternate" hreflang="{x_}" href="{DOMAIN + page_path(key, x_)}">' for x_ in LANGS)
     alts += f'<link rel="alternate" hreflang="x-default" href="{DOMAIN + page_path(key, "es")}">'
-    langs = "".join(f'<a href="{page_path(key, x)}" hreflang="{x}" lang="{x}"{" aria-current=\"page\"" if x == l else ""} title="{LANG_NAME[x]}">{x}</a>' for x in LANGS)
+    langs = "".join(f'<a href="{page_path(key, x_)}" hreflang="{x_}" lang="{x_}"{" aria-current=\"page\"" if x_ == l else ""} title="{LANG_NAME[x_]}">{x_}</a>' for x_ in LANGS)
     contact = f"{home}?svc={svc}#contacto"
-    btn2 = f'<a class="btn btn--ghost" href="{home}?abrir={opn}">{esc(p["open"])}</a>' if opn and p.get("open") else ""
+    # the strategic link: the service's own rich page inside the main website (the same one its card opens)
+    rich = f"{home}?abrir={opn or key}"
+    see = p.get("open") or x["see"]
+    wa = f"https://wa.me/{WA}?text=" + __import__("urllib.parse").parse.quote(x["waT"].format(nav=p["nav"]))
+    btn_rich = f'<a class="btn btn--primary" href="{rich}">{esc(see)}{ICON["arrow"]}</a>'
+    btn_wa = f'<a class="btn btn--wa" href="{wa}" target="_blank" rel="noopener">{ICON["wa"]}{esc(x["wa"])}</a>'
+    btn_contact = f'<a class="btn btn--ghost" href="{contact}">{esc(ui["contact"])}</a>'
     secs = "".join(
-        f'<article class="panel"><h2>{esc(s["h"])}</h2><p>{esc(s["p"].replace("{boats}", str(BOATS)))}</p>'
-        + (f'<ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in s["li"])}</ul>' if s.get("li") else "") + "</article>"
-        for s in p["secs"])
+        f'<article class="panel"><span class="panel__n">{i:02d}</span><h2>{esc(s["h"])}</h2><p>{esc(s["p"].replace("{boats}", str(BOATS)))}</p>'
+        + (f'<ul class="ticks">{"".join(f"<li>{esc(t)}</li>" for t in s["li"])}</ul>' if s.get("li") else "") + "</article>"
+        for i, s in enumerate(p["secs"], 1))
     faq = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in p["faq"])
-    more = "".join(f'<li><a href="{page_path(k, l)}">{esc(C[l].PAGES[k]["nav"])}</a></li>' for k in ORDER if k != key)
+    more = "".join(f'<li><a href="{page_path(k, l)}"><img src="/{thumb(META[k][0])}" alt="" loading="lazy" decoding="async" width="320" height="240"><span>{esc(C[l].PAGES[k]["nav"])}</span></a></li>' for k in ORDER if k != key)
     legal = "".join(f'<a href="/{h}">{esc(t)}</a>' for h, t in ui["legal"])
+    trust = "".join(f"<li>{ICON['check']}{esc(t)}</li>" for t in x["trust"])
+    steps = "".join(f'<li><span>{i}</span><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for i, (a, b) in enumerate(x["steps"], 1))
+    fleet = fleet_block(p["fleet"], ui) if p.get("fleet") else ""
+    if fleet: fleet = fleet.replace("</div></section>", f'<p class="fleet__all"><a class="btn btn--ghost" href="{rich}">{esc(x["fleetAll"])}{ICON["arrow"]}</a></p></div></section>', 1) if fleet.endswith("</div></section>") else fleet
+    pos = f' style="object-position: {POS[key]}"' if key in POS else ""
     desc = p["desc"]
     return f"""<!doctype html>
 <html lang="{l}">
@@ -156,26 +219,33 @@ def render(key, l):
 <header class="top"><div class="wrap">
   <a class="top__logo" href="{home}"><img src="/assets/apple-touch-icon.png" alt="" width="38" height="38">Mey Society</a>
   <nav class="top__langs" aria-label="{esc(ui["lang"])}">{langs}</nav>
-  <a class="btn btn--primary top__cta" href="{contact}">{esc(ui["contact"])}</a>
+  <a class="btn btn--primary top__cta" href="{rich}">{esc(see)}</a>
 </div></header>
 <main>
   <nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="{home}">{esc(ui["home"])}</a></li><li aria-current="page">{esc(p["nav"])}</li></ol></nav>
   <section class="hero wrap">
-    <div>
+    <div class="hero__text">
       <p class="eyebrow">Mey Society · Ibiza</p>
       <h1>{esc(p["h1"])}</h1>
       <p class="lead">{esc(p["lead"])}</p>
-      <div class="hero__btns"><a class="btn btn--primary" href="{contact}">{esc(ui["contact"])}</a>{btn2}</div>
+      <div class="hero__btns">{btn_rich}{btn_wa}</div>
+      <ul class="trust">{trust}</ul>
     </div>
-    <div class="hero__media"><img src="/{img}" alt="{esc(p["alt"])}" width="{w}" height="{hgt}" fetchpriority="high"></div>
+    <a class="hero__media" href="{rich}" aria-label="{esc(see)}"><img src="/{img}" alt="{esc(p["alt"])}" width="{w}" height="{hgt}" fetchpriority="high"{pos}><span class="hero__tag">{esc(see)}{ICON["arrow"]}</span></a>
   </section>
   <section class="sec"><div class="wrap panels">{secs}</div></section>
-  {fleet_block(p["fleet"], ui) if p.get("fleet") else ""}
+  {fleet}
+  <section class="sec"><div class="wrap"><a class="show" href="{rich}">
+    <img src="/{img}" alt="" loading="lazy" decoding="async" width="{w}" height="{hgt}"{pos}>
+    <div class="show__txt"><p class="eyebrow">{esc(x["showE"])}</p><h2>{esc(x["showH"])}</h2><p>{esc(x["showP"].format(nav=p["nav"]))}</p><span class="btn btn--light">{esc(see)}{ICON["arrow"]}</span></div>
+  </a></div></section>
+  <section class="sec steps"><div class="wrap"><h2>{esc(x["stepsH"])}</h2><ol>{steps}</ol></div></section>
   <section class="sec faq"><div class="wrap"><h2>{esc(ui["faq"])}</h2>{faq}</div></section>
-  <section class="sec"><div class="wrap"><div class="cta"><h2>{esc(ui["ctaH"])}</h2><p>{esc(ui["reply"])}</p><a class="btn btn--primary" href="{contact}">{esc(ui["contact"])}</a></div></div></section>
+  <section class="sec"><div class="wrap"><div class="cta"><h2>{esc(ui["ctaH"])}</h2><p>{esc(ui["reply"])}</p><div class="cta__btns">{btn_wa}{btn_contact.replace("btn--ghost", "btn--light")}</div></div></div></section>
   <section class="sec more"><div class="wrap"><h2>{esc(ui["others"])}</h2><ul>{more}</ul></div></section>
 </main>
-<footer class="foot"><div class="wrap">{esc(ui["foot"])}<nav aria-label="Legal">{legal}</nav></div></footer>
+<footer class="foot"><div class="wrap"><a class="foot__back" href="{home}">← {esc(x["back"])}</a><p>{esc(ui["foot"])}</p><nav aria-label="Legal">{legal}</nav></div></footer>
+<div class="dock">{btn_rich}<a class="btn btn--wa dock__wa" href="{wa}" target="_blank" rel="noopener" aria-label="WhatsApp">{ICON["wa"]}</a></div>
 </body>
 </html>
 """
