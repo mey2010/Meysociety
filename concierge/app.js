@@ -983,9 +983,10 @@ const CONFIG = {
   email: "meysociety@protonmail.com",
   analytics: { plausible: "", ga4: "" }, // plausible: your domain (cookieless); ga4: "G-XXXXXXX" (asks for consent first)
   // private client area: Supabase project URL + anon (public) key. Empty = local demo mode (this browser only).
-  supabase: { url: "", anonKey: "" },
+  supabase: { url: "https://afvdbwowdqyixrzgekxn.supabase.co", anonKey: "sb_publishable_kGzeqcT1VuNnLY8qoiK9Dg_nH3iVze2" },
 };
-const REMOTE = SEC.configure(CONFIG.supabase);
+// only on the real website: inside claude.ai the page cannot reach Supabase, so the preview keeps the local demo mode
+const REMOTE = LIVE_PATHS && SEC.configure(CONFIG.supabase);
 /* ---------------- WhatsApp Business: every contact button opens a chat with the message already written ----------------
    The message says exactly what the visitor was looking at (the boat, the villa, the club, the service, the plan) and is
    written in the visitor's language, so they only press send. Without a number set, the button falls back to the

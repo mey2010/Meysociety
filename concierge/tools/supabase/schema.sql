@@ -40,6 +40,12 @@ create policy itin_client_read on public.itineraries for select to authenticated
 drop policy if exists itin_admin on public.itineraries;
 create policy itin_admin on public.itineraries for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- table permissions for signed-in users (newer Supabase projects grant none by default); RLS above still decides which rows
+grant usage on schema public to authenticated;
+grant select on public.admins to authenticated;
+grant select, insert, update, delete on public.allowed_emails to authenticated;
+grant select, insert, update, delete on public.itineraries to authenticated;
+
 -- Nobody outside the verified list (or the admins) can even get an account, so no login code is ever sent to them.
 create or replace function public.only_verified_emails() returns trigger language plpgsql security definer set search_path = public
 as $$

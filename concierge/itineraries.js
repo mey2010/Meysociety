@@ -128,7 +128,9 @@ export const userEmail = () => session?.user?.email?.toLowerCase() || "";
 
 async function call(path, { method = "GET", body, auth = true, prefer } = {}) {
   const h = { apikey: CFG.key, "Content-Type": "application/json" };
-  h.Authorization = "Bearer " + (auth && session ? session.access_token : CFG.key);
+  // the new publishable keys (sb_publishable_…) are not JWTs: they go only in "apikey"; a signed-in user adds their token.
+  // An old-style anon key (a JWT) is still sent as the bearer too, as Supabase expects for it.
+  if (auth && session) h.Authorization = "Bearer " + session.access_token; else if (CFG.key.startsWith("eyJ")) h.Authorization = "Bearer " + CFG.key;
   if (prefer) h.Prefer = prefer;
   const r = await fetch(CFG.url + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
