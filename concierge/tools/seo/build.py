@@ -184,8 +184,11 @@ def render(key, l):
 def svc_nav(l):
     """The service links in the home page footer (crawlable internal links), one block per language."""
     ui = C[l].UI
-    links = "".join(f'<a href="{page_path(k, l)}">{esc(C[l].PAGES[k]["nav"])}</a>' for k in ORDER)
-    return f'<!--seo-svc--><nav class="foot__legal foot__svc" aria-label="{esc(ui["services"])}" data-no-i18n>{links}</nav><!--/seo-svc-->'
+    # data-abrir / data-svc: on the home page a tap opens the same page as the service's card (the href stays for Google)
+    links = "".join(f'<a href="{page_path(k, l)}" data-abrir="{META[k][1]}" data-svc="{META[k][2]}">{esc(C[l].PAGES[k]["nav"])}</a>' for k in ORDER)
+    label = {"es": "Nuestros servicios", "en": "Our services", "it": "I nostri servizi", "fr": "Nos services", "de": "Unsere Leistungen"}[l]
+    return (f'<!--seo-svc--><details class="foot__more" data-no-i18n><summary>{esc(label)}</summary>'
+            f'<nav class="foot__legal foot__svc" aria-label="{esc(ui["services"])}">{links}</nav></details><!--/seo-svc-->')
 
 
 def home_head(htmltext, l):

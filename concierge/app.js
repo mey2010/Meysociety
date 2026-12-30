@@ -2940,18 +2940,25 @@ document.querySelectorAll("main > section.sec").forEach(s => s.classList.add("ov
 
 /* ---------------- links from the service pages (/alquiler-yates-ibiza/ …) ----------------
    /?abrir=yates opens that service's own page or fleet once the splash is gone; /?svc=yates#contacto picks it in the form. */
-if (!LIVE_PATHS) document.querySelector(".foot__svc")?.remove(); // those pages exist on the live site only
+if (!LIVE_PATHS) (document.querySelector(".foot__more") || document.querySelector(".foot__svc"))?.remove(); // those pages exist on the live site only
 { const q = new URLSearchParams(location.search), open = q.get("abrir"), svc = q.get("svc");
   const OPEN = { villas: '[data-fleet="villa"]', yates: '[data-fleet="open"]', formentera: "[data-fx-tour]", motos: '[data-fleet="moto-agua"]', juguetes: '[data-fleet="juguete"]',
     coches: '[data-fleet="coche"]', transfer: "[data-transfer-page]", chef: "[data-chef-page]", clubs: "[data-goto-clubs]" };
-  if (open || svc) (window.__afterSplash || Promise.resolve()).then(() => setTimeout(() => {
-    try { const u = new URL(location.href); u.searchParams.delete("abrir"); u.searchParams.delete("svc"); history.replaceState(history.state, "", u); } catch {}
-    if (open && OPEN[open]) return document.querySelector(OPEN[open])?.click();
+  const go = (open, svc) => {
+    if (open && OPEN[open] && document.querySelector(OPEN[open])) return document.querySelector(OPEN[open]).click();
     if (!svc) return;
     if (svc === "transfers") return document.querySelector("[data-transfer-page]")?.click();
     const a = document.querySelector(`.stack__card a[href="#contacto"][data-svc="${CSS.escape(svc)}"]`);
     if (a) a.click(); else document.getElementById("contacto")?.scrollIntoView();
+  };
+  if (open || svc) (window.__afterSplash || Promise.resolve()).then(() => setTimeout(() => {
+    try { const u = new URL(location.href); u.searchParams.delete("abrir"); u.searchParams.delete("svc"); history.replaceState(history.state, "", u); } catch {}
+    go(open, svc);
   }, 250));
+  /* the footer's service links: on the home page a tap opens the very page the service's card opens (the same design);
+     the link itself stays a normal link to the service's page for Google */
+  document.addEventListener("click", e => { const a = e.target.closest(".foot__svc a[data-svc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); go(a.dataset.abrir, a.dataset.svc); });
 }
 
 // Going back (the phone's back gesture/button or a left → right swipe) plays the menu's colour stripes, always moving
