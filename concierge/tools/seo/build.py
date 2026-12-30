@@ -228,7 +228,7 @@ def render(key, l):
       <p class="eyebrow">Mey Society · Ibiza</p>
       <h1>{esc(p["h1"])}</h1>
       <p class="lead">{esc(p["lead"])}</p>
-      <div class="hero__btns">{btn_rich}{btn_wa}</div>
+      <div class="hero__btns">{btn_rich}{btn_contact}</div>
       <ul class="trust">{trust}</ul>
     </div>
     <a class="hero__media" href="{rich}" aria-label="{esc(see)}"><img src="/{img}" alt="{esc(p["alt"])}" width="{w}" height="{hgt}" fetchpriority="high"{pos}><span class="hero__tag">{esc(see)}{ICON["arrow"]}</span></a>
@@ -241,11 +241,11 @@ def render(key, l):
   </a></div></section>
   <section class="sec steps"><div class="wrap"><h2>{esc(x["stepsH"])}</h2><ol>{steps}</ol></div></section>
   <section class="sec faq"><div class="wrap"><h2>{esc(ui["faq"])}</h2>{faq}</div></section>
-  <section class="sec"><div class="wrap"><div class="cta"><h2>{esc(ui["ctaH"])}</h2><p>{esc(ui["reply"])}</p><div class="cta__btns">{btn_wa}{btn_contact.replace("btn--ghost", "btn--light")}</div></div></div></section>
+  <section class="sec"><div class="wrap"><div class="cta"><h2>{esc(ui["ctaH"])}</h2><p>{esc(ui["reply"])}</p><div class="cta__btns">{btn_contact.replace("btn--ghost", "btn--light")}</div></div></div></section>
   <section class="sec more"><div class="wrap"><h2>{esc(ui["others"])}</h2><ul>{more}</ul></div></section>
 </main>
 <footer class="foot"><div class="wrap"><a class="foot__back" href="{home}">← {esc(x["back"])}</a><p>{esc(ui["foot"])}</p><nav aria-label="Legal">{legal}</nav></div></footer>
-<div class="dock">{btn_rich}<a class="btn btn--wa dock__wa" href="{wa}" target="_blank" rel="noopener" aria-label="WhatsApp">{ICON["wa"]}</a></div>
+<div class="dock">{btn_rich}</div>
 </body>
 </html>
 """
