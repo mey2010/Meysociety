@@ -411,9 +411,14 @@ export async function initMap3D(el, { venues, onPick, onList, onEmpty, onProgres
     const R2 = 46 * 46, groups = []; // markers closer than 46 px share one bubble: two 44 px tap targets never overlap
     for (const q of pts) { const g = groups.find(g => (g.x - q.x) ** 2 + (g.y - q.y) ** 2 < R2); if (g) { g.items.push(q); g.x = (g.x * (g.items.length - 1) + q.x) / g.items.length; g.y = (g.y * (g.items.length - 1) + q.y) / g.items.length; } else groups.push({ x: q.x, y: q.y, items: [q] }); }
     const near = camera.position.distanceTo(controls.target) < 12;
-    let ci = 0; const placed = []; // label boxes already on screen: a name never overlaps another
+    let ci = 0; const placed = [], dots = groups.map(g => ({ x0: g.x - 11, x1: g.x + 11, y0: g.y - 11, y1: g.y + 11, g })); // label boxes already on screen: a name never overlaps another name or another place's dot
+    const hits = (box, own) => box.x1 > W - 6 || box.x0 < 6 || box.y0 < 4 || box.y1 > Hh - 4 || placed.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)
+      || dots.some(d => d.g !== own && box.x0 < d.x1 && box.x1 > d.x0 && box.y0 < d.y1 && box.y1 > d.y0);
     for (const g of groups) {
-      if (g.items.length === 1) { const { p, x, y } = g.items[0]; p.btn.hidden = false; p.btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; p.btn.classList.toggle("is-named", near); continue; }
+      if (g.items.length === 1) { const { p, x, y } = g.items[0]; p.btn.hidden = false; p.btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        let named = near;
+        if (named) { const box = { x0: x + 10, x1: x + 36 + p.v.name.length * 7.2, y0: y - 10, y1: y + 10 }; named = !hits(box, g); if (named) placed.push(box); }
+        p.btn.classList.toggle("is-named", named); continue; }
       g.items.forEach(q => { q.p.btn.hidden = true; });
       let c = clusterEls[ci]; if (!c) { c = document.createElement("button"); c.type = "button"; c.className = "map3d__cluster"; layer.append(c); clusterEls.push(c);
         c.addEventListener("click", e => { e.stopPropagation(); const items = c._items, target = new THREE.Vector3(); items.forEach(q => target.add(q.pos)); target.divideScalar(items.length);
@@ -426,9 +431,9 @@ export async function initMap3D(el, { venues, onPick, onList, onEmpty, onProgres
       const lbl = `${g.items.length}: ${g.items.map(q => q.p.v.name).join(", ")}`; if (c.getAttribute("aria-label") !== lbl) c.setAttribute("aria-label", lbl);
       const kinds = new Set(g.items.map(q => q.p.v.type)); c.dataset.kind = kinds.size === 1 ? [...kinds][0] : "mix";
       c.style.transform = `translate(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px)`; ci++;
-      const box = { x0: g.x - 14, x1: g.x + 26 + (lead.length + 6) * 7.4, y0: g.y - 12, y1: g.y + 12 };
-      const clash = box.x1 > W - 6 || placed.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0);
-      c.classList.toggle("no-label", clash); placed.push(clash ? { x0: g.x - 14, x1: g.x + 14, y0: g.y - 12, y1: g.y + 12 } : box);
+      const box = { x0: g.x + 10, x1: g.x + 26 + (lead.length + 6) * 7.4, y0: g.y - 11, y1: g.y + 11 };
+      const clash = hits(box, g);
+      c.classList.toggle("no-label", clash); if (!clash) placed.push(box);
     }
     for (; ci < clusterEls.length; ci++) clusterEls[ci].hidden = true;
   }

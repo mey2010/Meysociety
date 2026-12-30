@@ -4258,3 +4258,20 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 @media (min-width: 1200px) {
   .occs__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
 }
+
+/* touch screens: every button gets a finger-sized hit area (≥44 px, Apple HIG) without changing how it looks */
+@media (pointer: coarse) {
+  [data-zoom], [data-rz], [data-area], .filter, .chip, .lang__btn, .mf__fine a, .fine a, .contact .fine a { position: relative; }
+  [data-zoom]::before, [data-rz]::before, [data-area]::before, .filter::before, .chip::before, .lang__btn::before, .sm-toggle::before,
+  .sm-panel-item::before, .mf__fine a::before, .fine a::before, .map3d__cluster::before {
+    content: ""; position: absolute; inset: var(--hit, -4px); border-radius: inherit;
+  }
+  [data-zoom], [data-rz] { --hit: -3px; }
+  [data-area] { --hit: -5px -2px; }
+  .filter { --hit: -4px -2px; }
+  .chip { --hit: -2px; }
+  .lang__btn, .sm-toggle { --hit: -3px; }
+  .sm-panel-item { --hit: -8px -6px; }
+  .mf__fine a, .fine a { --hit: -14px -6px; }
+  .map3d__cluster { --hit: 0 -7px; }
+}

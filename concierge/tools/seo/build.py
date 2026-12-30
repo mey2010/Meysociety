@@ -3,6 +3,9 @@
 
 Run from anywhere:  python3 tools/seo/build.py            (everything)
                     python3 tools/seo/build.py --pages    (service pages + sitemap only, no browser)
+WARNING (Dec 2026): the generated pages were later edited by hand (tourist-licence wording removed, new alt texts,
+reviews title, legal links per language). content_*.py still has the old texts: update them before running this again,
+or it will bring them back.
 When the domain is bought, change DOMAIN below (or run with --domain https://example.com) and run it again.
 """
 import html, json, os, re, subprocess, sys, tempfile, importlib.util
@@ -245,6 +248,7 @@ def build_homes():
             out = open(os.path.join(d, l + ".html"), encoding="utf-8").read()
             out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/">', 1)
             out = re.sub(r'href="#', f'href="/{l}/#', out)
+            out = re.sub(r'href="legal/', f'href="{l}/legal/', out)  # each language links to its own legal pages
             out = home_head(out, l)
             out = re.sub(r'<meta property="og:locale" content="[^"]*">', f'<meta property="og:locale" content="{LOCALE[l]}">', out, count=1)
             out = put_nav(out, l)

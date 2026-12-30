@@ -2,7 +2,7 @@
    - Plausible is cookieless and anonymous: it loads without asking.
    - Google Analytics 4 sets cookies: it only loads after the visitor accepts.
    With nothing configured, nothing loads and no banner is shown. */
-import { t } from "./i18n.js";
+import { t, getLang } from "./i18n.js";
 
 const KEY = "mey-consent";
 const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
@@ -27,7 +27,7 @@ export function initConsent({ plausible = "", ga4 = "" } = {}) {
   if (choice === "yes") return loadGA(ga4);
   if (choice === "no") return;
   const bar = document.createElement("div"); bar.className = "consent"; bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", t("Cookies"));
-  bar.innerHTML = `<p>${t("Usamos cookies de analítica para entender qué te interesa y mejorar la web. Solo se activan si aceptas.")} <a href="legal/cookies.html">${t("Más información")}</a></p>
+  bar.innerHTML = `<p>${t("Usamos cookies de analítica para entender qué te interesa y mejorar la web. Solo se activan si aceptas.")} <a href="${getLang() === "es" ? "" : getLang() + "/"}legal/cookies.html">${t("Más información")}</a></p>
     <div class="consent__btns"><button type="button" class="btn btn--ghost btn--sm" data-c="no">${t("Rechazar")}</button><button type="button" class="btn btn--primary btn--sm" data-c="yes">${t("Aceptar")}</button></div>`;
   bar.addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; save(b.dataset.c); bar.remove(); if (b.dataset.c === "yes") loadGA(ga4); });
   document.body.appendChild(bar);

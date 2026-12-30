@@ -3,7 +3,7 @@ UI = {
     "others": "Weitere Services auf Ibiza", "reply": "Ein Kontakt für die ganze Insel. Wir antworten persönlich, mit Verfügbarkeit und Bedingungen schriftlich.",
     "ctaH": "Sollen wir das für dich organisieren?", "pax": "Pers.", "fleetH": "Einige Optionen aus der Flotte", "fleetP": "Verfügbarkeit und Bedingungen werden für dein Datum bestätigt.",
     "foot": "Mey Society · Privater Concierge · Ibiza, Balearen", "lang": "Sprache",
-    "legal": [["legal/aviso-legal.html", "Impressum"], ["legal/privacidad.html", "Datenschutz"], ["legal/cookies.html", "Cookies"]],
+    "legal": [["de/legal/aviso-legal.html", "Impressum"], ["de/legal/privacidad.html", "Datenschutz"], ["de/legal/cookies.html", "Cookies"]],
     "types": {"sin-licencia": "Ohne Führerschein", "lancha": "Motorboote", "open": "Open-Boote", "yate": "Yachten", "gran-yate": "Große Yachten", "superyate": "Superyachten",
               "catamaran": "Katamarane", "moto-agua": "Jetskis", "juguete": "Wasserspielzeug", "transfer": "Transferfahrzeuge"},
 }
