@@ -1358,7 +1358,7 @@ document.getElementById("loginForm").addEventListener("submit", e => {
   st.textContent = ""; document.getElementById("l-code").value = ""; closeModal(); fromAdmin = false; openDash(rec);
 });
 // Admin credentials. Only a SHA-256 hash is stored here; change the password before going live.
-const ADMIN = { user: "admin", hash: "d9011c261d3d9fc3833cb64f4ff3178b1995bf6b3fc6bf04c59e3bf95a50f3c4" };
+const ADMIN = { user: "admin", hash: "2a04b500a77b966d3657870059c6f2575bcfc5d3fc584e9006fa232ed3b2d711" };
 const sha256 = async txt => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)))].map(b => b.toString(16).padStart(2, "0")).join("");
 document.getElementById("adminForm").addEventListener("submit", async e => {
   e.preventDefault(); const st = document.getElementById("adminStatus");
