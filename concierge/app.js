@@ -1294,11 +1294,10 @@ function openLogin() {
 let otpSent = false;
 function remoteUI() {
   if (!REMOTE) return;
+  /* with the database, clients sign in with the link the email brings: no code to type */
   const inp = document.getElementById("l-code"), lab = inp.closest("label"), btn = document.querySelector("#loginForm button[type=submit]");
-  lab.firstChild.nodeValue = t("Código de 6 cifras del email");
-  inp.placeholder = "123456"; inp.inputMode = "numeric"; inp.autocomplete = "one-time-code"; inp.maxLength = 6;
-  lab.hidden = !otpSent; inp.required = otpSent; document.getElementById("l-email").readOnly = otpSent;
-  btn.textContent = otpSent ? t("Entrar") : t("Enviarme el código");
+  lab.hidden = true; lab.style.display = "none"; inp.required = false;
+  btn.textContent = otpSent ? t("Reenviar el enlace") : t("Enviarme el enlace");
 }
 async function enterRemote(st) {
   try {
@@ -1318,18 +1317,9 @@ async function enterRemote(st) {
 async function remoteSubmit(st) {
   const btn = document.querySelector("#loginForm button[type=submit]"), email = document.getElementById("l-email").value.trim();
   if (!email) return;
-  if (!otpSent) {
-    btn.disabled = true; st.textContent = t("Enviando…");
-    try { await SEC.sendCode(email); otpSent = true; remoteUI(); st.textContent = t("Te hemos enviado un email: abre el enlace en este dispositivo o escribe aquí el código si lo trae."); document.getElementById("l-code").focus(); }
-    catch { st.textContent = t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso."); }
-    finally { btn.disabled = false; }
-    return;
-  }
-  const f = fails();
-  if (f.until > Date.now()) { st.textContent = t("Demasiados intentos. Vuelve a intentarlo en unos minutos."); return; }
-  btn.disabled = true;
-  try { await SEC.verifyCode(email, document.getElementById("l-code").value); setFails({ n: 0, until: 0 }); document.getElementById("l-code").value = ""; await enterRemote(st); }
-  catch { const n = f.n + 1; setFails(n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3 } : { n, until: 0 }); st.textContent = t("Código incorrecto o caducado. Revisa tu email o pide uno nuevo."); }
+  btn.disabled = true; st.textContent = t("Enviando…");
+  try { await SEC.sendCode(email); otpSent = true; remoteUI(); st.textContent = t("Listo. Te hemos enviado un enlace a tu email: ábrelo en este mismo dispositivo para entrar."); }
+  catch { st.textContent = t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso."); }
   finally { btn.disabled = false; }
 }
 // back from the sign-in link of the email: open the client area (or the admin panel) straight away
