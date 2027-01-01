@@ -41,6 +41,8 @@ def get(url, data=None, referer=None):
 def fetch(period):
     page_url = BASE + period
     page = get(page_url).decode("utf-8", "ignore")
+    if 'id="file_down"' not in page:
+        return None  # todavía no publicado (p. ej. el año recién cerrado)
     form = page[page.index('id="file_down"'):]
     form = form[:form.index("</form>")]
     fields = dict(re.findall(r'name="(\w+)" id="\w+" value="([^"]*)"', form))
@@ -71,6 +73,11 @@ def main(y0, y1, out):
         if f.exists():
             continue
         df = fetch(p)
+        if df is None and "/" not in p:
+            # año cerrado sin archivo anual todavía: mes a mes
+            parts = [fetch(f"{p}/{m}") for m in range(1, 13)]
+            parts = [x for x in parts if x is not None and len(x)]
+            df = pd.concat(parts, ignore_index=True) if parts else None
         if df is None or not len(df):
             print(f"{p}: sin datos", flush=True)
             continue
