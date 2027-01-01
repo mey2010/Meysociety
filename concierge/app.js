@@ -1658,6 +1658,7 @@ document.getElementById("exDemo").addEventListener("click", e => { e.preventDefa
 let filter = "all";
 const STATE = { active: "En curso", upcoming: "Próximo", finished: "Finalizado" };
 function openAdmin() {
+  if (REMOTE) { const n = document.getElementById("adminNote"); if (n) n.textContent = "Los itinerarios se guardan en tu base de datos segura. Cada cliente verificado solo ve el suyo desde su móvil, y solo tú puedes crearlos, editarlos o borrarlos."; }
   admin.hidden = false; dash.hidden = true; document.body.style.overflow = "hidden"; renderAdmin();
 }
 function renderAdmin() {

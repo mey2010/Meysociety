@@ -4307,3 +4307,110 @@ html .sig p.sig__fine.sig__fine { text-align: center !important; text-align-last
 .foot__more { text-align: center; }
 .foot__more .foot__svc { justify-content: center; }
 .foot__legal .foot__credits[open] .credits { text-align: center; }
+
+/* ---- admin panel fixes ----
+   1) the outlined buttons (Exportar copia, Salir, Ver itinerario) keep white text on the navy panel, like the dashboard
+   2) phones: the three top buttons share one row, and the four filters fit the width (no chip cut off at the edge) */
+html:not([data-theme="dark"]) .admin .btn.btn--glass { color: #fff !important; box-shadow: inset 0 0 0 1.5px #5b86ff, 0 10px 22px -14px rgb(0 0 0 / .5) !important; }
+@media (max-width: 759px) {
+  .admin__top > div:first-child { width: 100%; }
+  .admin__actions { width: 100%; display: grid; grid-template-columns: 1.25fr 1.1fr .8fr; gap: 8px; }
+  .admin__actions .btn { width: 100%; justify-content: center; padding-inline: 8px; white-space: nowrap; }
+  .admin__bar { flex-direction: column; align-items: stretch; }
+  .admin__filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+  .admin__filters > * { min-width: 0; padding-inline: 4px; font-size: 13px; text-align: center; justify-content: center; }
+  .admin__search, .admin__search input { width: 100%; }
+}
+
+/* ==== private area in light "liquid glass" (owner's request): admin panel, client sign-in and the client's itinerary ====
+   Airy pearl background with soft lilac/sky light; every surface is frosted glass (translucent white, blur, bright rim,
+   soft shadow). Only these three screens change; the public site keeps its own look. */
+:is(#admin, #dash, #login) { --on-dark: #12102e; --on-dark-soft: #5a5f8f; --cyan: #2a8fbf;
+  --glass: linear-gradient(135deg, rgb(255 255 255 / .78), rgb(255 255 255 / .46));
+  --glass-fx: blur(22px) saturate(180%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / .98), inset 0 -1px 0 rgb(255 255 255 / .35), inset 0 0 0 1px rgb(255 255 255 / .55), 0 0 0 1px rgb(81 92 159 / .10);
+  --glass-drop: 0 22px 44px -26px rgb(40 44 130 / .38), 0 6px 14px -10px rgb(40 44 130 / .22); }
+html #admin, html #dash {
+  background:
+    radial-gradient(55% 45% at 88% 2%, rgb(171 80 219 / .22), transparent 70%),
+    radial-gradient(60% 55% at 4% 96%, rgb(120 199 228 / .34), transparent 70%),
+    radial-gradient(45% 40% at 40% 45%, rgb(232 150 214 / .14), transparent 70%),
+    linear-gradient(165deg, #f8f9ff 0%, #eef1fb 55%, #f5f0fc 100%) fixed;
+  color: #12102e; }
+html #login { background: rgb(230 234 250 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html #login .modal__card { color: #12102e;
+  background: linear-gradient(140deg, rgb(255 255 255 / .9), rgb(246 244 255 / .72)), radial-gradient(80% 60% at 100% 0%, rgb(171 80 219 / .2), transparent 70%);
+  -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: var(--glass-edge), 0 40px 80px -30px rgb(40 44 130 / .45); }
+html #login .modal__x { background: rgb(81 92 159 / .1); color: #12102e; }
+:is(#admin, #dash, #login) :is(h2, h3, .display) { color: #12102e; }
+:is(#admin, #dash, #login) .eyebrow--light { color: #3b46c9; }
+html :is(#admin, #dash, #login) .display em { background: var(--grad-ink); -webkit-background-clip: text; background-clip: text; }
+
+/* glass surfaces */
+html :is(#admin, #dash) :is(.mb-card:not(.mb-card--map):not(#flowCard), .arow, .admin__new, .ev__card, .dash__map),
+html #dash .day, html #dash #flowCard {
+  background: var(--glass) !important; -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx);
+  box-shadow: var(--glass-edge), var(--glass-drop) !important; color: #12102e; }
+html :is(#admin, #dash) .mb-card :is(.mb-rim, .mb-light) { opacity: .5; }
+html #admin .arow:hover { background: linear-gradient(135deg, rgb(255 255 255 / .92), rgb(255 255 255 / .62)) !important; }
+html #admin .stat__v { color: #12102e; }
+html #dash .day[aria-current="true"] { box-shadow: var(--glass-edge), inset 0 0 0 2px #ab50db, 0 16px 34px -18px rgb(171 80 219 / .55) !important; }
+html #dash .day.is-today { box-shadow: var(--glass-edge), inset 0 0 0 2px #78c7e4, var(--glass-drop) !important; }
+html #dash #flowCard .mb-tile { background: linear-gradient(160deg, rgb(255 255 255 / .9), rgb(246 243 253 / .75)); }
+html :is(#admin, #dash) .mb-tile { background: linear-gradient(160deg, rgb(255 255 255 / .9), rgb(244 242 253 / .7)); box-shadow: inset 0 0 0 1px rgb(81 92 159 / .14), 0 6px 14px -10px rgb(40 44 130 / .3); }
+html :is(#admin, #dash) .mb-flow-name, html :is(#admin, #dash) .mb-step--now :is(.mb-step-time, .mb-step-icon) { color: #12102e; }
+
+/* inputs, chips, tabs */
+html :is(#admin, #dash, #login) :is(input, textarea, select) { color: #12102e; color-scheme: light;
+  background: rgb(255 255 255 / .7); border: 1px solid rgb(81 92 159 / .2); box-shadow: inset 0 1px 2px rgb(40 44 130 / .06); }
+html :is(#admin, #dash, #login) :is(input, textarea, select):focus { border-color: #5b86ff; background: #fff; box-shadow: 0 0 0 3px rgb(91 134 255 / .18); }
+html :is(#admin, #dash, #login) ::placeholder { color: #8a8fb5; }
+html :is(#admin, #dash, #login) label { color: #4a4f7d; }
+html #admin .chip { color: #12102e; border-color: rgb(255 255 255 / .8); background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: 0 0 0 1px rgb(81 92 159 / .14), 0 6px 14px -10px rgb(40 44 130 / .3); }
+html #admin .chip[aria-pressed="true"] { color: #fff; background: linear-gradient(140deg, #2f6bff, #ab50db); box-shadow: 0 10px 22px -12px rgb(91 60 230 / .6); }
+html #login .tabs { background: rgb(81 92 159 / .08); box-shadow: inset 0 0 0 1px rgb(81 92 159 / .12); }
+html #login .tabs button { color: #5a5f8f; }
+html #login .tabs button[aria-selected="true"] { color: #fff; }
+
+/* buttons: filled ones stay blue; the outlined ones are frosted glass with blue text */
+html:not([data-theme="dark"]) :is(#admin, #dash, #login) .btn.btn--glass:not([type="submit"]) {
+  color: #1e24bb !important; background: var(--glass) !important; -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1.5px rgb(91 134 255 / .55), 0 10px 22px -14px rgb(40 44 130 / .45) !important; }
+html:not([data-theme="dark"]) :is(#admin, #dash, #login) .btn.btn--glass:not([type="submit"]):hover { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1.5px #5b86ff, 0 14px 26px -14px rgb(40 44 130 / .55) !important; }
+
+/* list details */
+html #admin .pbar, html #dash .pbar { background: rgb(81 92 159 / .14); }
+html #admin .pill--active { background: rgb(171 80 219 / .14); color: #8a2fb8; }
+html #admin .pill--upcoming { background: rgb(42 143 191 / .14); color: #146f96; }
+html #admin .pill--finished { background: rgb(81 92 159 / .1); color: #5a5f8f; }
+html #admin .arow__del { background: rgb(81 92 159 / .1); color: #4a4f7d; }
+html #admin .vbadge { color: #c0392b; background: rgb(231 76 60 / .08); border-color: rgb(231 76 60 / .35); }
+html #admin .vbadge.is-on { color: #148a4b; background: rgb(39 174 96 / .1); border-color: rgb(39 174 96 / .4); }
+html #admin select option { color: #12102e; }
+
+/* client itinerary: ring, timeline and map on light */
+html #dash .ring-bg { stroke: rgb(81 92 159 / .14); }
+html #dash .ring { stroke: #ab50db; }
+html #dash .dash__ring { border-radius: 50%; background: var(--glass); -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: var(--glass-edge), var(--glass-drop); }
+html #dash .dash__events::before { background: rgb(81 92 159 / .18); }
+html #dash .ev__dot { background: #fff; border-color: rgb(81 92 159 / .25); color: #4a4f7d; }
+html #dash .ev--done .ev__dot { background: #2a8fbf; border-color: #2a8fbf; color: #fff; }
+html #dash .ev__state { background: rgb(81 92 159 / .1); }
+html #dash .ev--done .ev__state { background: rgb(42 143 191 / .14); color: #146f96; }
+html #dash .ev--now .ev__state { background: rgb(171 80 219 / .14); color: #8a2fb8; }
+html #dash .demo { background: rgb(171 80 219 / .14); color: #8a2fb8; }
+html #dash .routemap { background: radial-gradient(80% 70% at 50% 45%, #eef4ff, #dfe7fb 80%); box-shadow: inset 0 0 0 1px rgb(81 92 159 / .12); }
+html #dash .routemap .land { fill: rgb(255 255 255 / .85); stroke: rgb(81 92 159 / .45); }
+html #dash .routemap .stop__label { fill: #12102e; stroke: #fff; }
+html #dash .routemap .leg--next { stroke: rgb(81 92 159 / .5); }
+html #dash .lg-next { background: repeating-linear-gradient(90deg, #8a8fb5 0 4px, transparent 4px 7px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html :is(#admin, #dash) :is(.mb-card, .arow, .admin__new, .ev__card, .dash__map, .day) { background: rgb(255 255 255 / .9) !important; }
+}
+html #dash .routemap__zoom button { color: #1e24bb !important; background: var(--glass) !important; -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx);
+  box-shadow: var(--glass-edge), 0 8px 18px -10px rgb(40 44 130 / .45) !important; }
+/* the client's route map on light: each place name sits on a small frosted pill with dark text, always legible */
+html #dash .route3d__label { color: #12102e; text-shadow: none; opacity: .9; padding: 2px 7px; border-radius: 99px;
+  background: rgb(255 255 255 / .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(81 92 159 / .14), 0 4px 10px -6px rgb(40 44 130 / .4); }
+html #dash :is(.route3d__stop.is-today, .route3d__stop--now, .route3d__stop--start) .route3d__label { opacity: 1; }
