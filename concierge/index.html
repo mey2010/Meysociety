@@ -554,7 +554,7 @@
       <p class="fine fine--light">Acceso privado: solo para clientes con email verificado por Mey Society.</p>
     </form>
     <form id="adminForm" role="tabpanel" aria-labelledby="tabAdmin" hidden>
-      <label>Usuario<input type="text" id="a-user" autocomplete="username" required></label>
+      <label>Email<input type="email" id="a-user" autocomplete="username" inputmode="email" required></label>
       <label>Contraseña<input type="password" id="a-pass" autocomplete="current-password" required></label>
       <button class="btn btn--glass btn--lg btn--onDark" type="submit">Entrar como admin</button>
       <p class="form__status" id="adminStatus" role="status"></p>
@@ -630,6 +630,15 @@
     <div class="form__actions"><button class="btn btn--primary" type="submit">Guardar itinerario</button><button class="btn btn--glass btn--onDark" type="button" id="newCancel">Cancelar</button></div>
   </form>
   <div class="admin__list" id="adminList" role="list"></div>
+  <form class="admin__pw lg lg--panel" id="pwForm" hidden>
+    <h3>Cambiar contraseña</h3>
+    <div class="grid2">
+      <label>Nueva contraseña<input type="password" id="pw1" autocomplete="new-password" minlength="8" required></label>
+      <label>Repítela<input type="password" id="pw2" autocomplete="new-password" minlength="8" required></label>
+    </div>
+    <div class="form__actions"><button class="btn btn--primary" type="submit">Guardar contraseña</button><button class="btn btn--glass btn--onDark" type="button" id="pwCancel">Cancelar</button><p class="form__status" id="pwStatus" role="status"></p></div>
+  </form>
+  <div class="admin__foot"><button class="btn btn--glass btn--sm btn--onDark" type="button" id="pwOpen">Cambiar contraseña</button></div>
   <p class="fine fine--light admin__note" id="adminNote">Los itinerarios se guardan en este navegador. Para que tus clientes los vean desde su móvil hace falta conectar una base de datos; el panel ya está preparado para ello.</p>
 </div>
 

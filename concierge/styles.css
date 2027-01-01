@@ -4414,3 +4414,10 @@ html #dash .routemap__zoom button { color: #1e24bb !important; background: var(-
 html #dash .route3d__label { color: #12102e; text-shadow: none; opacity: .9; padding: 2px 7px; border-radius: 99px;
   background: rgb(255 255 255 / .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(81 92 159 / .14), 0 4px 10px -6px rgb(40 44 130 / .4); }
 html #dash :is(.route3d__stop.is-today, .route3d__stop--now, .route3d__stop--start) .route3d__label { opacity: 1; }
+/* admin: change-password card and its button at the foot of the panel */
+.admin__pw { padding: 20px; margin-top: 18px; display: grid; gap: 14px; }
+.admin__pw[hidden] { display: none; }
+.admin__pw h3 { margin: 0; font: 600 22px var(--sans); letter-spacing: -.02em; }
+.admin__foot { display: flex; justify-content: center; margin-top: 22px; }
+html #admin .admin__pw { background: var(--glass) !important; -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: var(--glass-edge), var(--glass-drop) !important; }
+@media (max-width: 759px) { .admin__pw .grid2 { grid-template-columns: 1fr; } }

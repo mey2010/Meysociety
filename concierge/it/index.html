@@ -555,7 +555,7 @@
       <p class="fine fine--light">Accesso privato: solo per clienti con email verificata da Mey Society.</p>
     </form>
     <form id="adminForm" role="tabpanel" aria-labelledby="tabAdmin" hidden="">
-      <label>Utente<input type="text" id="a-user" autocomplete="username" required=""></label>
+      <label>Email<input type="email" id="a-user" autocomplete="username" inputmode="email" required></label>
       <label>Password<input type="password" id="a-pass" autocomplete="current-password" required=""></label>
       <button class="btn btn--glass btn--lg btn--onDark" type="submit">Accedi come admin</button>
       <p class="form__status" id="adminStatus" role="status"></p>
@@ -631,7 +631,16 @@
     <div class="form__actions"><button class="btn btn--primary" type="submit">Salva itinerario</button><button class="btn btn--glass btn--onDark" type="button" id="newCancel">Annulla</button></div>
   </form>
   <div class="admin__list" id="adminList" role="list"></div>
-  <p class="fine fine--light admin__note">Gli itinerari vengono salvati in questo browser. Perché i clienti li vedano dal cellulare serve collegare un database; il pannello è già predisposto.</p>
+  <form class="admin__pw lg lg--panel" id="pwForm" hidden>
+    <h3>Cambiar contraseña</h3>
+    <div class="grid2">
+      <label>Nueva contraseña<input type="password" id="pw1" autocomplete="new-password" minlength="8" required></label>
+      <label>Repítela<input type="password" id="pw2" autocomplete="new-password" minlength="8" required></label>
+    </div>
+    <div class="form__actions"><button class="btn btn--primary" type="submit">Guardar contraseña</button><button class="btn btn--glass btn--onDark" type="button" id="pwCancel">Cancelar</button><p class="form__status" id="pwStatus" role="status"></p></div>
+  </form>
+  <div class="admin__foot"><button class="btn btn--glass btn--sm btn--onDark" type="button" id="pwOpen">Cambiar contraseña</button></div>
+  <p class="fine fine--light admin__note" id="adminNote">Gli itinerari vengono salvati in questo browser. Perché i clienti li vedano dal cellulare serve collegare un database; il pannello è già predisposto.</p>
 </div>
 
 <div class="fleet" id="fleet" hidden="" role="dialog" aria-modal="true" aria-labelledby="fleetTitle">

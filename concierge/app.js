@@ -1294,7 +1294,6 @@ function openLogin() {
 let otpSent = false;
 function remoteUI() {
   if (!REMOTE) return;
-  document.getElementById("tabClient").parentElement.hidden = true;
   const inp = document.getElementById("l-code"), lab = inp.closest("label"), btn = document.querySelector("#loginForm button[type=submit]");
   lab.firstChild.nodeValue = t("Código de 6 cifras del email");
   inp.placeholder = "123456"; inp.inputMode = "numeric"; inp.autocomplete = "one-time-code"; inp.maxLength = 6;
@@ -1369,15 +1368,27 @@ document.getElementById("loginForm").addEventListener("submit", e => {
   setFails({ n: 0, until: 0 });
   st.textContent = ""; document.getElementById("l-code").value = ""; closeModal(); fromAdmin = false; openDash(rec);
 });
-// Admin credentials. Only a SHA-256 hash is stored here; change the password before going live.
-const ADMIN = { user: "admin", hash: "2a04b500a77b966d3657870059c6f2575bcfc5d3fc584e9006fa232ed3b2d711" };
-const sha256 = async txt => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)))].map(b => b.toString(16).padStart(2, "0")).join("");
+/* Admin sign-in: email + password checked by Supabase (the password is never in this code).
+   Only emails listed as admins in the database open the panel. 5 failed tries lock this form for 15 minutes on this device.
+   Without the database (the claude.ai preview) there is no admin access at all. */
+const ALOCK = "mey-admin-fails";
+const afails = () => { try { return JSON.parse(localStorage.getItem(ALOCK)) || { n: 0, until: 0 }; } catch { return { n: 0, until: 0 }; } };
+const setAfails = v => { try { localStorage.setItem(ALOCK, JSON.stringify(v)); } catch {} };
 document.getElementById("adminForm").addEventListener("submit", async e => {
-  e.preventDefault(); const st = document.getElementById("adminStatus");
-  const ok = document.getElementById("a-user").value.trim() === ADMIN.user && await sha256(document.getElementById("a-pass").value) === ADMIN.hash;
-  if (!ok) { st.textContent = "Usuario o contraseña incorrectos."; return; }
-  st.textContent = ""; document.getElementById("a-pass").value = ""; try { sessionStorage.setItem("mey-admin", "1"); } catch {}
-  closeModal(); openAdmin();
+  e.preventDefault(); const st = document.getElementById("adminStatus"), btn = e.target.querySelector("button[type=submit]");
+  if (!REMOTE) { st.textContent = t("El panel de administración solo está disponible en www.meysociety.com."); return; }
+  const f = afails();
+  if (f.until > Date.now()) { st.textContent = t("Demasiados intentos. Vuelve a intentarlo en unos minutos."); return; }
+  btn.disabled = true; st.textContent = t("Entrando…");
+  try {
+    await SEC.signInPassword(document.getElementById("a-user").value, document.getElementById("a-pass").value);
+    document.getElementById("a-pass").value = "";
+    if (!(await SEC.isAdmin())) { SEC.signOut(); st.textContent = t("Este email no tiene acceso de administrador."); return; }
+    setAfails({ n: 0, until: 0 }); await enterRemote(st);
+  } catch {
+    const n = f.n + 1; setAfails(n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3 } : { n, until: 0 });
+    st.textContent = t("Email o contraseña incorrectos.");
+  } finally { btn.disabled = false; }
 });
 
 // ---- client dashboard ----
@@ -1708,6 +1719,20 @@ document.getElementById("exportItin").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(txt); document.getElementById("exportItin").textContent = "Copiado al portapapeles"; } catch { document.getElementById("exportItin").textContent = "No se pudo copiar"; }
   setTimeout(() => { document.getElementById("exportItin").textContent = "Exportar copia"; }, 2500);
 });
+/* admin: change the sign-in password (only with the database; at least 8 characters) */
+if (document.getElementById("pwForm")) { const f = document.getElementById("pwForm"), open = document.getElementById("pwOpen"), st = document.getElementById("pwStatus");
+  open.hidden = !REMOTE;
+  open.addEventListener("click", () => { f.hidden = false; open.hidden = true; st.textContent = ""; document.getElementById("pw1").focus(); });
+  document.getElementById("pwCancel").addEventListener("click", () => { f.hidden = true; open.hidden = false; f.reset(); });
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const a = document.getElementById("pw1").value, b = document.getElementById("pw2").value;
+    if (a.length < 8) { st.textContent = "Mínimo 8 caracteres."; return; }
+    if (a !== b) { st.textContent = "Las contraseñas no coinciden."; return; }
+    st.textContent = "Guardando…";
+    try { await SEC.setPassword(a); f.reset(); f.hidden = true; open.hidden = false; toast("Contraseña cambiada."); }
+    catch { st.textContent = "No se pudo cambiar. Sal y vuelve a entrar, y prueba de nuevo."; }
+  });
+}
 document.getElementById("adminOut").addEventListener("click", () => { try { sessionStorage.removeItem("mey-admin"); } catch {} if (REMOTE) SEC.signOut(); admin.hidden = true; document.body.style.overflow = ""; });
 
 /* ---------------- REVIEWS: CircularCarousel of client photos and videos ---------------- */

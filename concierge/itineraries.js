@@ -148,6 +148,16 @@ export async function verifyCode(email, token) {
   session = s; try { sessionStorage.setItem(SKEY, JSON.stringify(s)); } catch {}
   return s;
 }
+// admin: email + password (the password is set once in Supabase; it is never stored in this code)
+export async function signInPassword(email, password) {
+  const s = await call("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email: email.trim().toLowerCase(), password } });
+  session = s; try { sessionStorage.setItem(SKEY, JSON.stringify(s)); } catch {}
+  return s;
+}
+// signed-in admin changes their own password
+export async function setPassword(password) {
+  await call("/auth/v1/user", { method: "PUT", body: { password } });
+}
 export function signOut() {
   if (session && CFG) fetch(CFG.url + "/auth/v1/logout", { method: "POST", headers: { apikey: CFG.key, Authorization: "Bearer " + session.access_token } }).catch(() => {});
   session = null; try { sessionStorage.removeItem(SKEY); } catch {}
