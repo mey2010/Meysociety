@@ -142,6 +142,7 @@ X = {
            "fleetAll": "Alle Optionen auf der Website ansehen", "back": "Zurück zur Website"},
 }
 WA = "34711223048"
+MANIFEST = {"es": "site.webmanifest", "en": "site-en.webmanifest", "it": "site-it.webmanifest", "fr": "site-fr.webmanifest", "de": "site-de.webmanifest"}
 POS = {"juguetes": "50% 12%"}  # hero photo focus where the centre crop would cut the subject
 
 
@@ -209,7 +210,7 @@ def render(key, l):
 <meta property="og:url" content="{url}"><meta property="og:title" content="{esc(p["title"])}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="{DOMAIN}/{img}"><meta property="og:image:alt" content="{esc(p["alt"])}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/{MANIFEST[l]}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mey Society"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/{img}" as="image" fetchpriority="high">
 <link rel="stylesheet" href="/seo.css">

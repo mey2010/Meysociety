@@ -1334,6 +1334,8 @@ async function remoteSubmit(st) {
   finally { btn.disabled = false; }
 }
 // back from the sign-in link of the email: open the client area (or the admin panel) straight away
+/* app shortcut "Área cliente" (site.webmanifest): /#area-cliente opens the client login */
+if (location.hash === "#area-cliente") (window.__afterSplash || Promise.resolve()).then(() => { history.replaceState(history.state, "", location.pathname + location.search); openLogin(); });
 if (REMOTE && SEC.linkInUrl()) {
   const st = document.getElementById("loginStatus");
   (window.__afterSplash || Promise.resolve()).then(async () => {

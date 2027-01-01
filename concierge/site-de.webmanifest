@@ -1,0 +1,88 @@
+{
+  "id": "/",
+  "name": "Mey Society · Privater Concierge auf Ibiza",
+  "short_name": "Mey Society",
+  "description": "Villen, Yachten, VIP-Tische, Beach Clubs und Privatkoch auf Ibiza. Ein einziger Kontakt.",
+  "lang": "de",
+  "dir": "ltr",
+  "start_url": "/de/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0a38",
+  "theme_color": "#0d0a38",
+  "categories": [
+    "travel",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Yachten",
+      "short_name": "Yachten",
+      "url": "/de/?abrir=yates",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Villen",
+      "short_name": "Villen",
+      "url": "/de/?abrir=villas",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Formentera",
+      "short_name": "Formentera",
+      "url": "/de/?abrir=formentera",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kundenbereich",
+      "short_name": "Kundenbereich",
+      "url": "/de/#area-cliente",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
