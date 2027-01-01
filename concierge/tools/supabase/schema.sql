@@ -60,4 +60,4 @@ drop trigger if exists only_verified on auth.users;
 create trigger only_verified before insert on auth.users for each row execute function public.only_verified_emails();
 
 -- admin of the panel
-insert into public.admins (email) values ('meysociety@protonmail.com') on conflict do nothing;
+insert into public.admins (email) values (lower('Mey.society@protonmail.com')) on conflict do nothing;
