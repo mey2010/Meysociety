@@ -43,6 +43,7 @@ const TOYS = ["Seabob", "Moto de agua"];
 export const FLEET = [
   // ---- sin licencia ----
   { id: "divina", type: "sin-licencia", name: "Divina", len: "4,99 m", pax: 6, port: SANT_ANTONI, crew: "Sin titulación", incl: SMALL, photos: 4 },
+  { id: "aqua-yachts-590", type: "sin-licencia", name: "Aqua Yachts 590", len: "5,25 m", pax: 7, port: SANT_ANTONI, crew: "Sin titulación", extra: "15 CV", incl: ["Toldo bimini", "Solárium amplio", "Escalera de baño", "Audio Bluetooth", "Nevera", "Paddle surf", "Equipo de snorkel", "Seguro", "Limpieza"], photos: 1 },
   { id: "cata", type: "sin-licencia", name: "Cata", port: SANT_ANTONI, crew: "Sin titulación", incl: SMALL, photos: 2 },
   // ---- lanchas ----
   { id: "quicksilver-605", type: "lancha", name: "Quicksilver 605", len: "6,12 m", pax: 7, port: SANT_ANTONI, crew: "Patrón opcional", incl: SMALL, photos: 4 },
