@@ -23,7 +23,7 @@ L["en"] = {
 <p>In accordance with article 10 of Spanish Law 34/2002 on Information Society Services and Electronic Commerce (LSSI-CE), the details of the owner of this website are set out below.</p>
 <h2>Owner</h2>
 <table><tr><th>Name</th><td>Mario Álvarez, owner of the Mey Society project</td></tr>
-<tr><th>Tax ID (NIF)</th><td>****3282J</td></tr>
+<tr><th>Tax ID (NIF)</th><td>****3282*</td></tr>
 <tr><th>Location</th><td>Ibiza, Balearic Islands, Spain</td></tr>
 <tr><th>Email</th><td>{MAIL}</td></tr>
 <tr><th>Website</th><td>https://www.meysociety.com</td></tr></table>
@@ -171,7 +171,7 @@ L["it"] = {
 <p>Ai sensi dell'articolo 10 della legge spagnola 34/2002 sui servizi della società dell'informazione e sul commercio elettronico (LSSI-CE), si riportano i dati del titolare di questo sito web.</p>
 <h2>Titolare</h2>
 <table><tr><th>Nome</th><td>Mario Álvarez, titolare del progetto Mey Society</td></tr>
-<tr><th>Codice fiscale (NIF)</th><td>****3282J</td></tr>
+<tr><th>Codice fiscale (NIF)</th><td>****3282*</td></tr>
 <tr><th>Sede</th><td>Ibiza, Isole Baleari, Spagna</td></tr>
 <tr><th>Email</th><td>{MAIL}</td></tr>
 <tr><th>Sito web</th><td>https://www.meysociety.com</td></tr></table>
@@ -319,7 +319,7 @@ L["fr"] = {
 <p>Conformément à l'article 10 de la loi espagnole 34/2002 sur les services de la société de l'information et le commerce électronique (LSSI-CE), voici les informations sur le titulaire de ce site.</p>
 <h2>Titulaire</h2>
 <table><tr><th>Nom</th><td>Mario Álvarez, titulaire du projet Mey Society</td></tr>
-<tr><th>N° fiscal (NIF)</th><td>****3282J</td></tr>
+<tr><th>N° fiscal (NIF)</th><td>****3282*</td></tr>
 <tr><th>Localisation</th><td>Ibiza, îles Baléares, Espagne</td></tr>
 <tr><th>Email</th><td>{MAIL}</td></tr>
 <tr><th>Site web</th><td>https://www.meysociety.com</td></tr></table>
@@ -467,7 +467,7 @@ L["de"] = {
 <p>Gemäß Artikel 10 des spanischen Gesetzes 34/2002 über Dienste der Informationsgesellschaft und den elektronischen Geschäftsverkehr (LSSI-CE) werden hier die Angaben zum Inhaber dieser Website gemacht.</p>
 <h2>Inhaber</h2>
 <table><tr><th>Name</th><td>Mario Álvarez, Inhaber des Projekts Mey Society</td></tr>
-<tr><th>Steuernummer (NIF)</th><td>****3282J</td></tr>
+<tr><th>Steuernummer (NIF)</th><td>****3282*</td></tr>
 <tr><th>Ort</th><td>Ibiza, Balearen, Spanien</td></tr>
 <tr><th>E-Mail</th><td>{MAIL}</td></tr>
 <tr><th>Website</th><td>https://www.meysociety.com</td></tr></table>
