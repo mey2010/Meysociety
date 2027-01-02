@@ -196,7 +196,7 @@ export async function initMap3D(el, { venues, onPick, onList, onEmpty, onProgres
     const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
   }
   // ---- detail tiles: ~2.7 m/px aerial photo, loaded only around the focus when zoomed in ----
-  const detail = { index: null, live: new Map(), last: 0, max: small ? 8 : 30 };   // a phone keeps fewer sharp tiles in memory (iOS closes a tab that uses too much)
+  const detail = { index: null, live: new Map(), last: 0, max: small ? 12 : 30 };
   detail.index = TILE_INDEX;   // (the tile index ships inside this file: one request and one published file fewer)
   const tileMat = tex => {
     const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .93, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });

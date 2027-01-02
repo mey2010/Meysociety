@@ -16,7 +16,7 @@ const C_DONE = new THREE.Color("#c856e6"), C_NEXT = new THREE.Color("#b9bde0"), 
 export async function initRoute3D(el, { planeIcon = "" } = {}) {
   const small = matchMedia("(max-width: 900px)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 2, alpha: true, premultipliedAlpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.25 : 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0, 0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0, 0);
   renderer.domElement.className = "route3d__gl"; el.prepend(renderer.domElement);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .05, 400);
   scene.add(new THREE.HemisphereLight("#ffffff", "#6b6f86", 1.5));   // daylight: the aerial photo in its true colours
@@ -95,7 +95,7 @@ export async function initRoute3D(el, { planeIcon = "" } = {}) {
       m.customProgramCacheKey = () => "route-live"; return m; } });
   // ---- detail tiles (~2.7 m/px aerial photo), the same layer the home map uses between the whole-island view and
   // the street-level photo: loaded only around the focus once the camera comes down ----
-  const detail = { index: MAPDATA.TILE_INDEX, live: new Map(), last: 0, max: small ? 6 : 26 };
+  const detail = { index: MAPDATA.TILE_INDEX, live: new Map(), last: 0, max: small ? 10 : 26 };
   const tileMat = tex => {
     const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .93, metalness: 0, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     m.onBeforeCompile = sh => {
