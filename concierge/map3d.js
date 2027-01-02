@@ -196,7 +196,7 @@ export async function initMap3D(el, { venues, onPick, onList, onEmpty, onProgres
     const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
   }
   // ---- detail tiles: ~2.7 m/px aerial photo, loaded only around the focus when zoomed in ----
-  const detail = { index: null, live: new Map(), last: 0, max: small ? 12 : 30 };
+  const detail = { index: null, live: new Map(), last: 0, max: small ? 8 : 30 };   // a phone keeps fewer sharp tiles in memory (iOS closes a tab that uses too much)
   detail.index = TILE_INDEX;   // (the tile index ships inside this file: one request and one published file fewer)
   const tileMat = tex => {
     const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .93, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
@@ -252,7 +252,7 @@ export async function initMap3D(el, { venues, onPick, onList, onEmpty, onProgres
       }).catch(() => {});
     }
     // keep memory bounded: drop the tiles used longest ago
-    if (detail.live.size > detail.max * 1.6) {
+    if (detail.live.size > detail.max * (small ? 1.2 : 1.6)) {
       [...detail.live.entries()].sort((x, y) => x[1].used - y[1].used).slice(0, detail.live.size - detail.max).forEach(([k, t]) => {
         if (t.mesh) { scene.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); } t.tex?.dispose(); detail.live.delete(k);
       });
@@ -472,6 +472,9 @@ export async function initMap3D(el, { venues, onPick, onList, onEmpty, onProgres
   const flyDist = () => flight ? flight.toP.distanceTo(flight.toT) : camera.position.distanceTo(controls.target);
   const flyTarget = () => flight ? flight.toT.clone() : controls.target.clone();
   return {
+    /* free the sharp aerial tiles (they come back on their own when the visitor zooms in again): called when a
+       full-screen panel covers the map, so the phone never holds both maps' photos at once */
+    trim() { detail.live.forEach(t => { if (t.mesh) { scene.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); } t.tex?.dispose?.(); }); detail.live.clear(); detail.last = 0; },
     screenOf: v => screen.get(v),
     setTheme(dark) { PAGE_NOW.set(dark ? "#0b0930" : "#f3f4fa"); scene.fog.color.copy(PAGE_NOW); },
     setFilter(type, on) { pins.forEach(p => { if (p.v.type === type) p.on = on; }); },

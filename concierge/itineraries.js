@@ -120,13 +120,26 @@ export function configure(cfg) {
   if (!cfg || !cfg.url || !cfg.anonKey) return false;
   CFG = { url: cfg.url.replace(/\/+$/, ""), key: cfg.anonKey };
   try { session = JSON.parse(sessionStorage.getItem(SKEY)); } catch { session = null; }
-  if (session && session.expires_at * 1000 < Date.now()) signOut();
+  if (session && session.expires_at * 1000 < Date.now() && !session.refresh_token) signOut();   // with a refresh token it is renewed on the next call
   return true;
 }
 export const enabled = () => !!CFG;
 export const userEmail = () => session?.user?.email?.toLowerCase() || "";
 
+/* the sign-in lasts an hour: renew it quietly a minute before it ends, so a client reading their itinerary is never thrown out */
+let renewing = null;
+async function keepFresh() {
+  if (!session || !session.refresh_token || session.expires_at * 1000 - Date.now() > 60000) return;
+  renewing = renewing || fetch(CFG.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: CFG.key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: session.refresh_token }) })
+    .then(async r => { if (!r.ok) { if (r.status >= 400 && r.status < 500) signOut(); return; }
+      const s = await r.json(); session = { ...session, ...s, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600) };
+      try { sessionStorage.setItem(SKEY, JSON.stringify(session)); } catch {} })
+    .catch(() => {}).finally(() => { renewing = null; });
+  await renewing;
+}
+export const renew = () => keepFresh();
 async function call(path, { method = "GET", body, auth = true, prefer } = {}) {
+  if (auth) await keepFresh();
   const h = { apikey: CFG.key, "Content-Type": "application/json" };
   // the new publishable keys (sb_publishable_…) are not JWTs: they go only in "apikey"; a signed-in user adds their token.
   // An old-style anon key (a JWT) is still sent as the bearer too, as Supabase expects for it.

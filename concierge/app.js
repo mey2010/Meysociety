@@ -3065,3 +3065,44 @@ const backWipe = (() => {
     if (pushed > 0) { pushed--; backWipe(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); later(); }); }
   });
 }
+
+/* ---------------- phones: stay light, and come back where the visitor was ----------------
+   iOS closes a tab that uses too much memory (or that sat in the background) and reloads it from the top: on a
+   phone that looked like the site "crashing back to the home page". So: the sharp map photos are freed whenever
+   they are not on screen, and the open panel and the scroll position are remembered for this tab, so a reload
+   puts the visitor back in their itinerary, their admin panel or the part of the page they were reading. */
+{
+  const VK = "mey-view", SK = "mey-scroll";
+  const put = (k, v) => { try { v ? sessionStorage.setItem(k, JSON.stringify(v)) : sessionStorage.removeItem(k); } catch {} };
+  const get = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } };
+  const trimAll = () => { try { window.__map3d?.trim?.(); } catch {} try { route3d?.trim?.(); } catch {} };
+  // a full-screen panel covers the home map: its photos are not needed until it closes
+  document.addEventListener("coverchange", e => { if (e.detail) { try { window.__map3d?.trim?.(); } catch {} } });
+  // switching to another app: free both maps, so iOS has less reason to close the tab meanwhile
+  document.addEventListener("visibilitychange", () => { if (document.hidden) trimAll(); });
+  const before = get(VK), scrolled = get(SK);
+  // remember which panel is open
+  new MutationObserver(() => {
+    if (dash.hidden) { try { route3d?.trim?.(); } catch {} }
+    if (!dash.hidden && viewing) put(VK, { v: "dash", id: viewing.id, admin: fromAdmin });
+    else if (!admin.hidden) put(VK, { v: "admin" });
+    else put(VK, null);
+  }).observe(dash, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if (!admin.hidden) put(VK, { v: "admin" }); else if (dash.hidden) put(VK, null); }).observe(admin, { attributes: true, attributeFilter: ["hidden"] });
+  // remember how far down the page the visitor was
+  { let tm = 0; addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(() => put(SK, { y: Math.round(scrollY), p: location.pathname, at: Date.now() }), 400); }, { passive: true }); }
+  const fresh = !location.hash && !(REMOTE && SEC.linkInUrl());
+  const splash = window.__afterSplash || Promise.resolve();
+  if (fresh && before && REMOTE && SEC.signedIn()) {
+    // back into the panel the tab was showing (the sign-in is kept for this tab, and renewed on its own)
+    splash.then(async () => {
+      await enterRemote(document.getElementById("loginStatus"));
+      if (before.v === "dash" && before.id) {
+        const rec = loadAll().find(x => x.id === before.id);
+        if (rec && (dash.hidden || !viewing || viewing.id !== rec.id)) { fromAdmin = !!before.admin; openDash(rec); }
+      }
+    });
+  } else if (fresh && scrolled && scrolled.p === location.pathname && scrolled.y > 300 && Date.now() - scrolled.at < 30 * 60e3) {
+    splash.then(() => { if (scrollY < 50) scrollTo({ top: scrolled.y, behavior: "instant" }); });
+  }
+}
