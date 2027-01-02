@@ -1045,7 +1045,7 @@ const GEN = { // templates for venues without a custom description
 };
 const MSG = {
   booked: ["Opening WhatsApp with your message.", "Apriamo WhatsApp con il tuo messaggio.", "Ouverture de WhatsApp avec votre message.", "WhatsApp wird mit deiner Nachricht geöffnet."],
-  mailed: ["Opening your email with the message ready. If it doesn't open, write to meysociety@protonmail.com.", "Apriamo la tua email con il messaggio pronto. Se non si apre, scrivi a meysociety@protonmail.com.", "Ouverture de votre messagerie avec le message prêt. Si elle ne s'ouvre pas, écrivez à meysociety@protonmail.com.", "Dein E-Mail-Programm öffnet sich mit der fertigen Nachricht. Falls nicht, schreib an meysociety@protonmail.com."],
+  mailed: ["Opening your email with the message ready. If it doesn't open, write to ibiza@meysociety.com.", "Apriamo la tua email con il messaggio pronto. Se non si apre, scrivi a ibiza@meysociety.com.", "Ouverture de votre messagerie avec le message prêt. Si elle ne s'ouvre pas, écrivez à ibiza@meysociety.com.", "Dein E-Mail-Programm öffnet sich mit der fertigen Nachricht. Falls nicht, schreib an ibiza@meysociety.com."],
   name: ["Write your name so we know who to reply to.", "Scrivi il tuo nome così sappiamo a chi rispondere.", "Indiquez votre nom pour que nous sachions à qui répondre.", "Schreib deinen Namen, damit wir wissen, wem wir antworten."],
   hello: ["Hello", "Ciao", "Bonjour", "Hallo"],
 };

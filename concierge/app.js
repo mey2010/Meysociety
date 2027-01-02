@@ -980,7 +980,7 @@ function goWA(url) {
 const CONFIG = {
   aiEndpoint: "",   // live site: URL of a small server function that relays the assistant's questions to Claude (leave empty inside claude.ai)
   whatsapp: "34711223048",            // international digits, no "+" (e.g. "34600111222")
-  email: "meysociety@protonmail.com",
+  email: "ibiza@meysociety.com",
   analytics: { plausible: "", ga4: "" }, // plausible: your domain (cookieless); ga4: "G-XXXXXXX" (asks for consent first)
   // private client area: Supabase project URL + anon (public) key. Empty = local demo mode (this browser only).
   supabase: { url: "https://afvdbwowdqyixrzgekxn.supabase.co", anonKey: "sb_publishable_kGzeqcT1VuNnLY8qoiK9Dg_nH3iVze2" },
@@ -1272,7 +1272,7 @@ document.getElementById("form").addEventListener("submit", e => {
   const url = CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(lines)}` : `mailto:${CONFIG.email}?subject=${encodeURIComponent("Mi estancia en Ibiza")}&body=${encodeURIComponent(lines)}`;
   if (CONFIG.whatsapp) goWA(url); else window.open(url, "_blank", "noopener");
   track("generate_lead", { method: CONFIG.whatsapp ? "whatsapp" : "email", language: getLang() });
-  status.textContent = CONFIG.whatsapp ? msg("booked", "Abriendo WhatsApp con tu mensaje.") : msg("mailed", "Abriendo tu correo con el mensaje preparado. Si no se abre, escríbenos a meysociety@protonmail.com.");
+  status.textContent = CONFIG.whatsapp ? msg("booked", "Abriendo WhatsApp con tu mensaje.") : msg("mailed", "Abriendo tu correo con el mensaje preparado. Si no se abre, escríbenos a ibiza@meysociety.com.");
 });
 
 /* =====================================================================
@@ -1535,7 +1535,7 @@ async function downloadPDF() {
     const footer = () => {
       doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.line(M, H - 14, W - M, H - 14);
       doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...SOFT);
-      doc.text(pdfTxt(`Mey Society · Private concierge Ibiza · meysociety@protonmail.com`), M, H - 9);
+      doc.text(pdfTxt(`Mey Society · Private concierge Ibiza · ibiza@meysociety.com`), M, H - 9);
       doc.text(pdfTxt(`${rec.code} · ${page}`), W - M, H - 9, { align: "right" });
     };
     const header = (big) => {

@@ -10,7 +10,7 @@ import os, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SITE = "https://www.meysociety.com"
 PAGES = ["aviso-legal", "privacidad", "cookies", "terminos"]
-MAIL = '<a href="mailto:meysociety@protonmail.com">meysociety@protonmail.com</a>'
+MAIL = '<a href="mailto:ibiza@meysociety.com">ibiza@meysociety.com</a>'
 
 L = {}
 
