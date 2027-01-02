@@ -23,11 +23,12 @@ L["en"] = {
 <p>In accordance with article 10 of Spanish Law 34/2002 on Information Society Services and Electronic Commerce (LSSI-CE), the details of the owner of this website are set out below.</p>
 <h2>Owner</h2>
 <table><tr><th>Name</th><td>Mario Álvarez, owner of the Mey Society project</td></tr>
+<tr><th>Tax ID (NIF)</th><td>****3282J</td></tr>
 <tr><th>Location</th><td>Ibiza, Balearic Islands, Spain</td></tr>
 <tr><th>Email</th><td>{MAIL}</td></tr>
 <tr><th>Website</th><td>https://www.meysociety.com</td></tr></table>
 <h2>Project status</h2>
-<p>Mey Society is a project in preparation. For now it answers enquiries and does not yet handle bookings or charge any amount. When commercial activity begins, this notice will be completed with the owner's tax ID (NIF) and address.</p>
+<p>Mey Society is a project in preparation. For now it answers enquiries and does not yet handle bookings or charge any amount. When commercial activity begins, this notice will be completed with the owner's address.</p>
 <h2>Purpose</h2>
 <p>Mey Society provides a private concierge service: it designs and coordinates plans in Ibiza and Formentera and puts the client in touch with providers that hold the required licences (tourist accommodation, yacht charter, vehicle rental, transport, restaurants and leisure). Each provider supplies and invoices its own service. Mey Society charges the client no fee: it receives a commission from the provider, included in the price of the service.</p>
 <h2>Terms of use</h2>
@@ -170,11 +171,12 @@ L["it"] = {
 <p>Ai sensi dell'articolo 10 della legge spagnola 34/2002 sui servizi della società dell'informazione e sul commercio elettronico (LSSI-CE), si riportano i dati del titolare di questo sito web.</p>
 <h2>Titolare</h2>
 <table><tr><th>Nome</th><td>Mario Álvarez, titolare del progetto Mey Society</td></tr>
+<tr><th>Codice fiscale (NIF)</th><td>****3282J</td></tr>
 <tr><th>Sede</th><td>Ibiza, Isole Baleari, Spagna</td></tr>
 <tr><th>Email</th><td>{MAIL}</td></tr>
 <tr><th>Sito web</th><td>https://www.meysociety.com</td></tr></table>
 <h2>Stato del progetto</h2>
-<p>Mey Society è un progetto in preparazione. Per ora risponde alle richieste e non gestisce ancora prenotazioni né incassa alcun importo. Quando inizierà l'attività commerciale, queste note saranno completate con il codice fiscale (NIF) e l'indirizzo del titolare.</p>
+<p>Mey Society è un progetto in preparazione. Per ora risponde alle richieste e non gestisce ancora prenotazioni né incassa alcun importo. Quando inizierà l'attività commerciale, queste note saranno completate con l'indirizzo del titolare.</p>
 <h2>Oggetto</h2>
 <p>Mey Society offre un servizio di concierge privato: progetta e coordina piani a Ibiza e Formentera e mette in contatto il cliente con fornitori in possesso delle licenze necessarie (alloggi turistici, noleggio di imbarcazioni, noleggio di veicoli, trasporto, ristorazione e intrattenimento). Ogni fornitore presta e fattura il proprio servizio. Mey Society non applica alcuna tariffa al cliente: riceve una commissione dal fornitore, inclusa nel prezzo del servizio.</p>
 <h2>Condizioni d'uso</h2>
@@ -317,11 +319,12 @@ L["fr"] = {
 <p>Conformément à l'article 10 de la loi espagnole 34/2002 sur les services de la société de l'information et le commerce électronique (LSSI-CE), voici les informations sur le titulaire de ce site.</p>
 <h2>Titulaire</h2>
 <table><tr><th>Nom</th><td>Mario Álvarez, titulaire du projet Mey Society</td></tr>
+<tr><th>N° fiscal (NIF)</th><td>****3282J</td></tr>
 <tr><th>Localisation</th><td>Ibiza, îles Baléares, Espagne</td></tr>
 <tr><th>Email</th><td>{MAIL}</td></tr>
 <tr><th>Site web</th><td>https://www.meysociety.com</td></tr></table>
 <h2>État du projet</h2>
-<p>Mey Society est un projet en préparation. Pour l'instant, il répond aux demandes et ne gère pas encore de réservations ni n'encaisse aucun montant. Lorsque l'activité commerciale commencera, ces mentions seront complétées par le numéro fiscal (NIF) et l'adresse du titulaire.</p>
+<p>Mey Society est un projet en préparation. Pour l'instant, il répond aux demandes et ne gère pas encore de réservations ni n'encaisse aucun montant. Lorsque l'activité commerciale commencera, ces mentions seront complétées par l'adresse du titulaire.</p>
 <h2>Objet</h2>
 <p>Mey Society propose un service de concierge privé : il conçoit et coordonne des séjours à Ibiza et Formentera et met le client en relation avec des prestataires disposant des licences nécessaires (hébergement touristique, location de bateaux, location de véhicules, transport, restauration et loisirs). Chaque prestataire fournit et facture son propre service. Mey Society ne facture aucun frais au client : il reçoit une commission du prestataire, incluse dans le prix du service.</p>
 <h2>Conditions d'utilisation</h2>
@@ -464,11 +467,12 @@ L["de"] = {
 <p>Gemäß Artikel 10 des spanischen Gesetzes 34/2002 über Dienste der Informationsgesellschaft und den elektronischen Geschäftsverkehr (LSSI-CE) werden hier die Angaben zum Inhaber dieser Website gemacht.</p>
 <h2>Inhaber</h2>
 <table><tr><th>Name</th><td>Mario Álvarez, Inhaber des Projekts Mey Society</td></tr>
+<tr><th>Steuernummer (NIF)</th><td>****3282J</td></tr>
 <tr><th>Ort</th><td>Ibiza, Balearen, Spanien</td></tr>
 <tr><th>E-Mail</th><td>{MAIL}</td></tr>
 <tr><th>Website</th><td>https://www.meysociety.com</td></tr></table>
 <h2>Stand des Projekts</h2>
-<p>Mey Society ist ein Projekt im Aufbau. Derzeit beantwortet es Anfragen und wickelt noch keine Buchungen ab und nimmt keine Zahlungen entgegen. Sobald die gewerbliche Tätigkeit beginnt, wird dieses Impressum um die Steuernummer (NIF) und die Anschrift des Inhabers ergänzt.</p>
+<p>Mey Society ist ein Projekt im Aufbau. Derzeit beantwortet es Anfragen und wickelt noch keine Buchungen ab und nimmt keine Zahlungen entgegen. Sobald die gewerbliche Tätigkeit beginnt, wird dieses Impressum um die Anschrift des Inhabers ergänzt.</p>
 <h2>Gegenstand</h2>
 <p>Mey Society bietet einen privaten Concierge-Service: Es plant und koordiniert Aufenthalte auf Ibiza und Formentera und vermittelt den Kunden an Anbieter mit den erforderlichen Lizenzen (Ferienunterkünfte, Yachtcharter, Fahrzeugvermietung, Transport, Gastronomie und Freizeit). Jeder Anbieter erbringt und berechnet seine eigene Leistung. Mey Society berechnet dem Kunden keine Gebühr: Es erhält vom Anbieter eine Provision, die im Preis der Leistung enthalten ist.</p>
 <h2>Nutzungsbedingungen</h2>
