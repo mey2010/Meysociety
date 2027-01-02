@@ -1319,7 +1319,12 @@ async function remoteSubmit(st) {
   if (!email) return;
   btn.disabled = true; st.textContent = t("Enviando…");
   try { await SEC.sendCode(email); otpSent = true; remoteUI(); st.textContent = t("Listo. Te hemos enviado un enlace a tu email: ábrelo en este mismo dispositivo para entrar."); }
-  catch { st.textContent = t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso."); }
+  catch (err) {
+    const m = String(err && err.message || "");
+    st.textContent = err && err.status === 429 ? t("Espera un minuto antes de pedir otro enlace.")
+      : /sending|smtp|email/i.test(m) ? t("Ahora mismo no podemos enviar el email. Inténtalo de nuevo en unos minutos.")
+      : t("Tu email aún no ha sido verificado por Mey Society. Te avisaremos en cuanto tengas acceso.");
+  }
   finally { btn.disabled = false; }
 }
 // back from the sign-in link of the email: open the client area (or the admin panel) straight away
