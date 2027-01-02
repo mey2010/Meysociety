@@ -4335,7 +4335,7 @@ html #admin, html #dash {
     radial-gradient(55% 45% at 88% 2%, rgb(171 80 219 / .22), transparent 70%),
     radial-gradient(60% 55% at 4% 96%, rgb(120 199 228 / .34), transparent 70%),
     radial-gradient(45% 40% at 40% 45%, rgb(232 150 214 / .14), transparent 70%),
-    linear-gradient(165deg, #f8f9ff 0%, #eef1fb 55%, #f5f0fc 100%) fixed;
+    linear-gradient(165deg, #f8f9ff 0%, #eef1fb 55%, #f5f0fc 100%);
   color: #12102e; }
 html #login { background: rgb(230 234 250 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html #login .modal__card { color: #12102e;
@@ -4421,3 +4421,10 @@ html #dash :is(.route3d__stop.is-today, .route3d__stop--now, .route3d__stop--sta
 .admin__foot { display: flex; justify-content: center; margin-top: 22px; }
 html #admin .admin__pw { background: var(--glass) !important; -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: var(--glass-edge), var(--glass-drop) !important; }
 @media (max-width: 759px) { .admin__pw .grid2 { grid-template-columns: 1fr; } }
+/* iPhone / iPad (Safari engine): the frosted blur makes WebKit skip painting plain content inside the private area
+   (greeting, day title, map). There the glass keeps its look from the translucent gradient, rim light and shadow only. */
+@supports (-webkit-touch-callout: none) {
+  html :is(#admin, #dash, #login), html :is(#admin, #dash, #login) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html :is(#admin, #dash) :is(.mb-card, .arow, .admin__new, .ev__card, .dash__map, .day, .chip, .dash__ring, .admin__pw, .btn--glass) { background-color: rgb(255 255 255 / .82) !important; }
+  html #login .modal__card { background: linear-gradient(140deg, #ffffff, #f6f4ff) !important; }
+}
