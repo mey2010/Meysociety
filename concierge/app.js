@@ -425,42 +425,38 @@ function logoLoader(px = 130) {
   const easeOut = x => 1 - Math.pow(1 - x, 3), expo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
   const settle = x => { x = clamp(x); const s = 1.2; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };   // arrives with a soft seat
   const smoother = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
-  let shown = 0, doneAt = 0, mid = 0, readyAt = 0; const t0 = performance.now(), imgs = [...cam.querySelectorAll("img")];
-  const landed = new Map(); box.__spin = 0; box.__lift = 0;
-  box.querySelectorAll(".asm__p").forEach(e => { e.style.opacity = 0; });
-  (function frame(now) {
-    if (!box.isConnected && now - t0 > 3000) return;
-    // nothing moves until every part has arrived (inside claude.ai some come from the asset store a beat later)
-    if (!readyAt) { if (imgs.every(i => i.complete && i.naturalWidth) || now - t0 > 2500) readyAt = now; else { requestAnimationFrame(frame); return; } }
-    const host = box.parentElement, want = host ? parseFloat(host.style.getPropertyValue("--p")) || 0 : 0;
-    { const goal = Math.min(want, (now - readyAt) / 800), dt = Math.min(50, now - (frame.last || now)); frame.last = now;   // a steady pace: never jumps ahead when the page arrives in bursts
-      shown = Math.min(goal, shown + Math.max(0, goal - shown) * .14 + dt / 1000, shown + dt / 420); } if (want >= 1 && shown > .995) shown = 1;
-    const q = shown, cq = smoother(q), life = (now - t0) / 1000, calm = 1 - cq;
-    // camera: a slow crane from a high three-quarter view down to face-on, with a breath of hand-held drift that dies away
-    const ry = -64 * calm + box.__spin, rx = 18 * calm, roll = -6 * calm;   // one smooth camera move, no shake
-    cam.style.transform = `translateY(${(-box.__lift).toFixed(2)}px) scale(${(.56 + .44 * easeOut(cq)).toFixed(4)}) rotateZ(${roll.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${(-mid).toFixed(2)}px)`;   // turning about the middle of the parts keeps the group centred
-    let zsum = 0, zn = 0;
-    P.forEach(p => {
-      const k = p.k; if (k === 7) return;
-      const lin = clamp((q - START[k]) / DUR), e = smoother(lin), f = e, off = 1 - e;   // the same gentle ease in and out for every part
-      let z = (OUT[k] + (HOME[k] - OUT[k]) * f) * S, extra = "";
-      if (p.side || p.top) z += p.j * .007 * S;
-      const m = p.mir ? -1 : 1, a = parseFloat(p.el.style.getPropertyValue("--a")) || 0;
-      if (p.mir) z = 2 * ZP * S - z;   // the twin: the same distance on the other side of the plate
-      if (k === 1) extra = ` rotate(${m * a}deg) translateY(${(-.31 * S).toFixed(1)}px) rotateZ(${((1 - lin) * 1080 * m).toFixed(0)}deg)`;   // the screws drive home
-      const arc = 0;   // a gentle lift over the middle of the travel
-      p.el.style.transform = `translate3d(${(DX[k] * S * off).toFixed(2)}px, ${(DY[k] * S * off - arc * (DY[k] < 0 ? 1 : -1) * (k === 1 ? 0 : 1)).toFixed(2)}px, ${z.toFixed(2)}px) ${p.mir ? "rotateY(180deg) " : ""}rotateZ(${(ROT[k] * off * m).toFixed(2)}deg)${extra}`;
-      if (k !== 1) { zsum += z; zn++; }
-      p.el.style.opacity = clamp((now - readyAt - k * 55) / 420).toFixed(3);   // the parts appear one after the other, already apart
-      // depth of field on the parts still travelling, and a glint of light the moment each one seats
-      if (lin >= 1 && !landed.has(p.el)) landed.set(p.el, now);
-      const glow = landed.has(p.el) ? Math.exp(-(now - landed.get(p.el)) / 220) : 0, blur = (1 - lin) * Math.abs(OUT[k]) * 1.1;
-      p.el.style.filter = p.side ? "" : [blur > .05 ? `blur(${blur.toFixed(2)}px)` : "", glow > .02 ? `brightness(${(1 + glow * .45).toFixed(3)})` : ""].join(" ").trim();
+  /* The build is one fixed-length film (same pace on every visit, whatever the network does), played by the browser's
+     compositor: every part's path is worked out once and handed over as keyframes, so it stays fluid even while the
+     page is still busy loading underneath (a frame-by-frame script stuttered whenever the page was working). */
+  const BUILD = REDUCED ? 1 : 1900, N = 48, mid = ZP * S, imgs = [...cam.querySelectorAll("img")];
+  const camAt = (cq, spin = 0) => { const calm = 1 - cq;
+    return `translateY(0px) scale(${(.56 + .44 * easeOut(cq)).toFixed(4)}) rotateZ(${(-6 * calm).toFixed(2)}deg) rotateX(${(18 * calm).toFixed(2)}deg) rotateY(${(-64 * calm + spin).toFixed(2)}deg) translateZ(${(-mid).toFixed(2)}px)`; };
+  const partAt = (p, q) => {
+    const k = p.k, lin = clamp((q - START[k]) / DUR), e = smoother(lin), off = 1 - e;
+    let z = (OUT[k] + (HOME[k] - OUT[k]) * e) * S; if (p.side || p.top) z += p.j * .007 * S;
+    const m = p.mir ? -1 : 1, a = parseFloat(p.el.style.getPropertyValue("--a")) || 0;
+    if (p.mir) z = 2 * ZP * S - z;
+    const extra = k === 1 ? ` rotate(${m * a}deg) translateY(${(-.31 * S).toFixed(1)}px) rotateZ(${((1 - lin) * 1080 * m).toFixed(1)}deg)` : "";
+    return `translate3d(0px, 0px, ${z.toFixed(2)}px) ${p.mir ? "rotateY(180deg) " : "rotateY(0deg) "}rotateZ(${(ROT[k] * off * m).toFixed(2)}deg)${extra}`;
+  };
+  // where everything waits before the film starts: exploded, invisible
+  cam.style.transform = camAt(0); P.forEach(p => { if (p.k !== 7) { p.el.style.transform = partAt(p, 0); p.el.style.opacity = 0; } });
+  let camAnim = null;
+  const play = () => {
+    const offs = Array.from({ length: N + 1 }, (_, i) => i / N);
+    camAnim = cam.animate(offs.map(o => ({ offset: o, transform: camAt(smoother(o)) })), { duration: BUILD, fill: "forwards", easing: "linear" });
+    P.forEach(p => { if (p.k === 7) return;
+      // each part fades in one after the other (already apart), then travels home on its own eased path
+      const fadeA = p.k * 55 / BUILD, fadeB = fadeA + 420 / BUILD;
+      p.el.animate(offs.map(o => ({ offset: o, transform: partAt(p, o), opacity: clamp((o - fadeA) / (fadeB - fadeA)) })), { duration: BUILD, fill: "forwards", easing: "linear" });
     });
-    mid = ZP * S;   // the plate is the middle of the coin: it turns about it, before and after it is built
-    if (q >= 1 && !doneAt) { doneAt = now; box.classList.add("is-built"); }
-    requestAnimationFrame(frame);
-  })(t0);
+    camAnim.finished.then(() => box.classList.add("is-built")).catch(() => box.classList.add("is-built"));
+  };
+  // nothing moves until every part has arrived (inside claude.ai some come from the asset store a beat later)
+  const t0 = performance.now();
+  (function wait() { if (imgs.every(i => i.complete && i.naturalWidth) || performance.now() - t0 > 2500) play(); else setTimeout(wait, 40); })();
+  // the finished coin turns once about its own axis (the hand-off flight), also on the compositor
+  box.__turn = (dur, easing) => { const a = cam.animate([{ transform: camAt(1, 0) }, { transform: camAt(1, 360) }], { duration: dur, easing, fill: "forwards" }); return a; };
   return box;
 }
 const TURN = 1400; window.__logoLoader = logoLoader;
@@ -491,15 +487,16 @@ const TURN = 1400; window.__logoLoader = logoLoader;
     const to = fl?.getBoundingClientRect(), from = logo?.getBoundingClientRect();
     if (!fl || !logo || !to?.width || REDUCED) { splash.classList.add("is-out"); fl?.classList.add("is-handed"); setTimeout(end, 450); return; }
     const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2), k = to.width / from.width;
-    const DUR = 650, t1 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const DUR = 700, io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, N = 40;
     splash.classList.add("is-landing");
-    (function step(now) {
-      const t = Math.min(1, (now - t1) / DUR), e = io(t), lift = Math.sin(Math.PI * t) * Math.min(90, Math.abs(dy) * .35 + 30);
-      logo.style.transform = `translate(${(dx * e).toFixed(2)}px, ${(dy * e - lift).toFixed(2)}px) scale(${(1 + (k - 1) * e).toFixed(4)})`;
-      logo.__spin = 360 * e;
-      if (t > .86 && !fl.classList.contains("is-handed")) { fl.classList.add("is-handed"); logo.classList.add("is-handing"); }   // the page's logo takes over in the last few frames
-      if (t < 1) requestAnimationFrame(step); else setTimeout(end, 90);
-    })(t1);
+    // the whole toss is handed to the compositor as one film: an arc up and across, shrinking onto the page's logo, one turn
+    const lift = Math.min(90, Math.abs(dy) * .35 + 30);
+    const fr = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, e = io(t);
+      return { offset: t, transform: `translate(${(dx * e).toFixed(2)}px, ${(dy * e - Math.sin(Math.PI * t) * lift).toFixed(2)}px) scale(${(1 + (k - 1) * e).toFixed(4)})` }; });
+    const fly = logo.animate(fr, { duration: DUR, easing: "linear", fill: "forwards" });
+    logo.__turn?.(DUR, "cubic-bezier(.65, 0, .35, 1)");
+    setTimeout(() => { fl.classList.add("is-handed"); logo.classList.add("is-handing"); }, DUR * .86);   // the page's logo takes over in the last few frames
+    fly.finished.then(() => setTimeout(end, 90), () => setTimeout(end, 90));
   }
   (function tick(now) {
     // the build keeps moving while the page loads (pushed on by what has really arrived, never standing still) and
